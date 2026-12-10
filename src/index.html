@@ -33,14 +33,14 @@
             <p class="hero-sub">Total visits are <strong>+10%</strong> week over week, unique visitors steady, and bounce rate holding at 33%. Two new regions came online overnight.</p>
           </div>
           <div class="hero-actions">
-            <button class="btn btn--ghost">
-              <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
-              Export
-            </button>
-            <button class="btn btn--primary">
-              <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-              New report
-            </button>
+            <a class="btn btn--ghost" href="analyst.html" data-analyst-open>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H9l-5 4v-4H3zM7 13v-3m5 3V7m5 6V9"/></svg>
+              Ask sales analyst
+            </a>
+            <a class="btn btn--primary" href="sales.html">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v17h18M7 15l4-5 4 2 6-7"/></svg>
+              Sales report
+            </a>
           </div>
         </section>
 
@@ -317,6 +317,10 @@
           </section>
 
           <!-- SALES REPORT -->
+          <% const { getReport, formatMoney, salesUrl } = require('./assets/scripts/2026/sales-data.mjs');
+             const sales = getReport();
+             const weekLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
+               .formatRange(new Date(sales.start), new Date(sales.end)); %>
           <section class="col-6 card">
             <div class="card-head">
               <div class="card-title-wrap">
@@ -327,34 +331,33 @@
 
             <div class="sales-summary">
               <div class="sales-summary-label">
-                <span class="eyebrow">Period</span>
-                <h4>April 2026</h4>
+                <span class="eyebrow">Weekly revenue</span>
+                <h4><%- weekLabel %></h4>
               </div>
-              <div class="sales-summary-total"><sup>$</sup>6,000</div>
+              <div class="sales-summary-total"><%- formatMoney(sales.revenueCents) %></div>
             </div>
 
             <table class="table">
               <thead>
                 <tr>
-                  <th>Name</th>
-                  <th>Status</th>
-                  <th>Date</th>
-                  <th style="text-align:right">Price</th>
+                  <th scope="col">Channel</th>
+                  <th scope="col">Previous week</th>
+                  <th scope="col" style="text-align:right">Revenue</th>
                 </tr>
               </thead>
               <tbody>
-                <tr><td class="cell-name">Item #1</td><td><span class="tag t-unavail">Unavailable</span></td><td class="cell-date">Apr 18</td><td class="cell-price pos">$12</td></tr>
-                <tr><td class="cell-name">Item #2</td><td><span class="tag t-new">New</span></td><td class="cell-date">Apr 19</td><td class="cell-price pos">$34</td></tr>
-                <tr><td class="cell-name">Item #3</td><td><span class="tag t-new">New</span></td><td class="cell-date">Apr 20</td><td class="cell-price neg">−$45</td></tr>
-                <tr><td class="cell-name">Item #4</td><td><span class="tag t-unavail">Unavailable</span></td><td class="cell-date">Apr 21</td><td class="cell-price pos">$65</td></tr>
-                <tr><td class="cell-name">Item #5</td><td><span class="tag t-used">Used</span></td><td class="cell-date">Apr 22</td><td class="cell-price pos">$78</td></tr>
-                <tr><td class="cell-name">Item #6</td><td><span class="tag t-used">Used</span></td><td class="cell-date">Apr 23</td><td class="cell-price neg">−$88</td></tr>
-                <tr><td class="cell-name">Item #7</td><td><span class="tag t-old">Old</span></td><td class="cell-date">Apr 22</td><td class="cell-price pos">$56</td></tr>
+                <% for (const channel of sales.channels) { %>
+                  <tr>
+                    <td class="cell-name"><a class="card-action" href="<%- salesUrl('sales.html', { channel: channel.key }) %>"><%- channel.label %></a></td>
+                    <td class="cell-date"><%- formatMoney(channel.previousRevenueCents) %></td>
+                    <td class="cell-price"><%- formatMoney(channel.revenueCents) %></td>
+                  </tr>
+                <% } %>
               </tbody>
             </table>
 
             <div class="sales-all">
-              <a href="#">Check all sales <svg viewBox="0 0 24 24"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a>
+              <a href="sales.html#orders">Check all sales <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a>
             </div>
           </section>
 

@@ -156,7 +156,8 @@ function activate(item) {
     if (item.target === '_blank') {
       window.open(item.href, '_blank', 'noopener');
     } else {
-      window.location.href = item.href;
+      const reportContext = item.href === 'analyst.html' && document.querySelector('[data-analyst-open]');
+      window.location.href = reportContext ? reportContext.href : item.href;
     }
   }
 }
@@ -249,8 +250,8 @@ export function initPalette() {
   });
 
   document.addEventListener('keydown', (e) => {
-    if (e.defaultPrevented || e.target.closest?.('dialog[open]')) return;
-    // Cmd+K (Mac) / Ctrl+K (Windows/Linux)
+    if (document.querySelector('dialog[open]')) return;
+    // Cmd+K (Mac) / Ctrl+K (Windows/Linux): open from anywhere
     if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
       e.preventDefault();
       isOpen() ? close() : open();

@@ -5,6 +5,8 @@ const
 
 const titles = {
   'index': 'Adminator · Dashboard',
+  'sales': 'Adminator · Sales report',
+  'analyst': 'Adminator · Sales analyst',
   'email': 'Adminator · Email',
   'calendar': 'Adminator · Calendar',
   'chat': 'Adminator · Chat',

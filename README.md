@@ -9,7 +9,7 @@
 [![No jQuery](https://img.shields.io/badge/jQuery-free-success.svg)](#tech-stack)
 [![Dark mode](https://img.shields.io/badge/dark%20mode-ready-5a0fc8.svg)](#theming)
 
-**Adminator 4** is a vanilla-JS admin dashboard template with a token-driven CSS-variable design system, dark mode, and zero framework dependencies. **No jQuery. No Bootstrap.** The template includes a working member directory with local demo data.
+**Adminator 4** is a vanilla-JS dashboard template with 21 pages. Explore sales with a built-in analyst, manage workspace members, and switch between light and dark themes. Both demos run locally without an API key.
 
 > **Heads up — v4.0.0 is a ground-up rewrite.** New design system, new shell architecture, Bootstrap removed. If you prefer the previous design, the v3 codebase lives on the [`legacy-v3`](https://github.com/puikinsh/Adminator-admin-dashboard/tree/legacy-v3) branch and will continue to receive security updates.
 
@@ -261,6 +261,8 @@ Dashboard pages share a sidebar, topbar, footer, and theme. Authentication and e
 | Page              | Description                                                          |
 | ----------------- | -------------------------------------------------------------------- |
 | Dashboard         | KPIs, real Chart.js monthly chart, regional stats, todo, weather     |
+| Sales report      | Compare weekly revenue, explore orders by day and channel, save a view, export filtered CSV |
+| AI sales analyst  | Ask about a report from its chart or the full-page analyst and open the contributing orders |
 | Email             | 3-pane inbox with folders, message list, reader pane, attachments    |
 | Calendar          | Real FullCalendar (Day/Week/Month/Agenda) with seed events           |
 | Chat              | 2-pane conversation list + thread with typing indicator              |
@@ -278,9 +280,37 @@ Dashboard pages share a sidebar, topbar, footer, and theme. Authentication and e
 | Sign In / Sign Up | Split-screen auth with social buttons                                |
 | 404 / 500         | Themed error pages with gradient codes                               |
 
+### Members and settings
+
 Open `workspace.html` to try managing a team. Invite a member, change a role, or suspend and restore access. The activity tab and the topbar notifications show those changes. The directory on `datatable.html` reads the same records. The demo stores changes in this browser on this origin. Invites and roles are simulated locally. A deployed app needs its own email and authorization services.
 
 ![Workspace member directory](screenshots/adminator-2026-workspace.png)
+
+### Sales report and analyst
+
+Open **Sales report** from the dashboard or command palette. Set a period and channel, then select a day on the chart to see its orders. **Explain this chart** opens an analyst with those filters. Each supported answer links to the orders behind it. The dashboard's sales card is rendered at build time from the same sample data.
+
+<table>
+  <tr>
+    <td width="50%"><img src="screenshots/adminator-2026-sales.png" alt="Sales report with current and previous daily revenue"></td>
+    <td width="50%"><img src="screenshots/adminator-2026-analyst.png" alt="Sales analyst with a revenue comparison and a link to contributing orders"></td>
+  </tr>
+</table>
+
+The local demo answers questions about revenue changes, leading channels, order count, and average order value. Filters are shareable in the URL. **Save view** remembers one selection in this browser.
+
+#### Optional model connection
+
+For a local preview using OpenAI, set `OPENAI_API_KEY` and `OPENAI_MODEL` in the server environment, choosing a model available to your account that supports Chat Completions. Build the site and start the opt-in preview:
+
+```sh
+npm run build
+npm run preview -- --analyst
+```
+
+Open the loopback address printed by the server. Submitted questions and aggregate sales figures go to the model. The adapter computes the figures from the selected sample orders on the server. The initial briefing is computed locally in both modes. Model requests use your provider account.
+
+For another backend, add `<meta name="adminator-analyst-endpoint" content="/api/sales-analyst">` to the pages that host the analyst (dashboard, report, and analyst). The client posts JSON with `question`, `filters` (period, channel, day), and a numeric `summary`, and expects `{"answer":"plain text"}`. Use a same-origin route on your authenticated backend and compute its report from data the caller can access. The included [adapter](scripts/sales-analyst.mjs) is for loopback development.
 
 ## Architecture
 
@@ -290,14 +320,17 @@ The full architecture is documented in [CLAUDE.md](CLAUDE.md). The short version
 src/
 ├── *.html                       # Page templates
 └── assets/
-    ├── scripts/2026/            # The only JS — 6 modules
+    ├── scripts/2026/            # Runtime modules
     │   ├── index.js             # entry: imports SCSS, mounts shell, runs init
     │   ├── Shell.js             # NAV manifest + sidebar/topbar/footer renderers
     │   ├── init.js              # theme toggle, dropdowns, accordions, tabs, etc.
+    │   ├── sales-data.mjs        # shared orders and report totals
+    │   ├── sales-report.js      # filters, chart drill-down and CSV
+    │   ├── analyst.js           # sales analyst page and side panel
     │   ├── charts.js            # Chart.js seeds, theme-aware
     │   ├── calendar.js          # FullCalendar 7, theme-aware
     │   └── maps.js              # jsvectormap, theme-aware
-    └── styles/2026/             # The only SCSS — 18 partials
+    └── styles/2026/             # SCSS for the shell, pages and widgets
         ├── index.scss           # entry, @use's everything below
         ├── _tokens.scss         # CSS variables (light + dark)
         ├── _shell.scss          # sidebar, topbar, footer chrome
