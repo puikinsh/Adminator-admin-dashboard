@@ -19,6 +19,46 @@ import { initVectorMaps } from './maps.js';
 import { initCalendarPage } from './calendar.js';
 import { initPalette } from './palette.js';
 
+function loadAnalyst() {
+  return import(/* webpackChunkName: "sales-analyst" */ './analyst.js');
+}
+
+function showLoadError(host) {
+  const notice = document.createElement('p');
+  notice.setAttribute('role', 'alert');
+  notice.textContent = 'This workspace could not load. ';
+  const retry = document.createElement('button');
+  retry.type = 'button';
+  retry.className = 'btn btn--ghost';
+  retry.addEventListener('click', () => window.location.reload());
+  retry.textContent = 'Reload page';
+  notice.append(retry);
+  host.prepend(notice);
+}
+
+function initSalesWorkspace() {
+  const report = document.querySelector('[data-sales-report]');
+  if (report) {
+    const explain = report.querySelector('a[data-analyst-open]');
+    if (explain) explain.search = window.location.search;
+    import(/* webpackChunkName: "sales-report" */ './sales-report.js')
+      .then(module => module.initSalesReport())
+      .catch(() => showLoadError(report));
+  }
+  const analyst = document.querySelector('[data-analyst-page]');
+  if (analyst) {
+    loadAnalyst().then(module => module.initAnalystPage()).catch(() => showLoadError(analyst));
+  }
+  if (!report && !document.querySelector('[data-analyst-open]')) return;
+  document.addEventListener('click', event => {
+    const link = event.target.closest('a[data-analyst-open]');
+    if (!link || event.defaultPrevented || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    if (typeof HTMLDialogElement === 'undefined' || !HTMLDialogElement.prototype.showModal) return;
+    event.preventDefault();
+    loadAnalyst().then(module => module.openAnalystPanel(link)).catch(() => window.location.assign(link.href));
+  });
+}
+
 function start() {
   mountShell();
   initShellBehaviors();
@@ -26,6 +66,7 @@ function start() {
   initCharts();
   initVectorMaps();
   initCalendarPage();
+  initSalesWorkspace();
 }
 
 if (document.readyState === 'loading') {

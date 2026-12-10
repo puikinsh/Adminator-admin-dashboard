@@ -30,6 +30,8 @@ const SHOTS = [
   { slug: 'charts',          path: '/charts.html',    viewport: { width: 1440, height: 900 } },
   { slug: 'forms',           path: '/forms.html',     viewport: { width: 1440, height: 900 } },
   { slug: 'datatable',       path: '/datatable.html', viewport: { width: 1440, height: 900 } },
+  { slug: 'sales',           path: '/sales.html',     viewport: { width: 1440, height: 900 } },
+  { slug: 'analyst',         path: '/analyst.html',   viewport: { width: 1440, height: 900 }, dark: true },
   { slug: 'signin',          path: '/signin.html',    viewport: { width: 1440, height: 900 } },
 ];
 

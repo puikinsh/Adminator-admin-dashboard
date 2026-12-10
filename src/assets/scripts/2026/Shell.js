@@ -27,6 +27,10 @@ export const NAV = [
     items: [
       { key: 'dashboard', text: 'Dashboard', href: 'index.html',
         icon: '<path d="M3 12 12 3l9 9"/><path d="M5 10v10h14V10"/>' },
+      { key: 'sales', text: 'Sales report', href: 'sales.html',
+        icon: '<path d="M3 3v17h18M7 15l4-5 4 2 6-7"/>' },
+      { key: 'analyst', text: 'AI sales analyst', href: 'analyst.html',
+        icon: '<path d="M3 4h18v13H9l-5 4v-4H3zM7 13v-3m5 3V7m5 6V9"/>' },
       { key: 'docs', text: 'Documentation', href: 'https://adminator.colorlib.com/docs/', badge: { kind: 'new', text: 'DOCS' },
         icon: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>' },
       { key: 'pro', text: 'Go Pro', href: 'https://dashboardpack.com/?utm_source=colorlib&utm_medium=adminator-demo&utm_campaign=sidebar-go-pro', badge: { kind: 'pro', text: 'PRO' },

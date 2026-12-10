@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readdir, mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { startPreview } from './preview.mjs';
+import { checkAnalystConversation, checkDashboardSalesLinks, checkSalesWorkflow } from './sales-smoke.mjs';
 
 const pages = (await readdir(new URL('../src/', import.meta.url))).filter(f => f.endsWith('.html'));
 assert(pages.length > 0, 'Expected page templates in src/');
@@ -25,7 +26,7 @@ try {
       for (const file of pages) {
         const page = await context.newPage();
         const errors = [];
-        const vendors = new Set();
+        const features = new Set();
         page.on('pageerror', error => errors.push(error.message));
         page.on('response', response => {
           if (response.url().startsWith(base) && response.status() >= 400) errors.push(`${response.status()} ${response.url()}`);
@@ -34,8 +35,8 @@ try {
           if (request.url().startsWith(base)) errors.push(`Failed request: ${request.url()}`);
         });
         page.on('request', request => {
-          const vendor = request.url().match(/vendor-(chartjs|fullcalendar|jsvectormap).*\.js/);
-          if (vendor) vendors.add(vendor[1]);
+          const feature = new URL(request.url()).pathname.match(/\/(?:vendor-)?(chartjs|fullcalendar|jsvectormap|sales-report|sales-analyst)(?:\.[\w-]+)?\.(?:js|css)$/);
+          if (feature) features.add(feature[1]);
         });
         try {
           assert.equal((await page.goto(`${base}/${file}`)).status(), 200);
@@ -75,7 +76,18 @@ try {
             await page.locator('#themeToggle').click();
             assert.equal(await page.locator('html').getAttribute('data-theme'), theme);
           }
-          assert.deepEqual([...vendors].sort(), expected.sort(), 'Only required widget libraries should load');
+          if (file === 'sales.html') {
+            expected.push('sales-report');
+            await page.locator('[data-sales-report][data-ready="true"]').waitFor();
+          }
+          if (file === 'analyst.html') {
+            expected.push('sales-analyst');
+            await page.locator('[data-analyst-answer]').first().waitFor();
+          }
+          assert.deepEqual([...features].sort(), expected.sort(), 'Only features required by this page should load initially');
+          if (file === 'index.html') await checkDashboardSalesLinks(page);
+          if (file === 'sales.html') await checkSalesWorkflow(page);
+          if (file === 'analyst.html') await checkAnalystConversation(page);
           assert.deepEqual(errors, [], 'No runtime errors or failed local assets');
           count++;
         } catch (error) {

@@ -9,7 +9,7 @@
 [![No jQuery](https://img.shields.io/badge/jQuery-free-success.svg)](#tech-stack)
 [![Dark mode](https://img.shields.io/badge/dark%20mode-ready-5a0fc8.svg)](#theming)
 
-**Adminator 4** is a vanilla-JS admin dashboard template with a token-driven CSS-variable design system, dark mode, and zero framework dependencies. **No jQuery. No Bootstrap.** Just clean HTML, modern CSS, and ~700 KB of production JS for the entire 18-page template.
+**Adminator 4** is a 20-page vanilla-JS admin dashboard template with a token-driven CSS-variable design system, dark mode, and a sales analyst demo that works without an API key.
 
 > **Heads up — v4.0.0 is a ground-up rewrite.** New design system, new shell architecture, Bootstrap removed. If you prefer the previous design, the v3 codebase lives on the [`legacy-v3`](https://github.com/puikinsh/Adminator-admin-dashboard/tree/legacy-v3) branch and will continue to receive security updates.
 
@@ -25,7 +25,7 @@
 
 ![Adminator 2026 — Dark Mode](screenshots/adminator-2026-dashboard-dark.png)
 
-### A few of the 18 pages
+### A few of the 20 pages
 
 <table>
   <tr>
@@ -195,7 +195,7 @@ npm run check
 # Serve the existing production build without recompiling (port 3001)
 npm run preview
 
-# Browser checks: all 18 pages in both themes at desktop/mobile widths
+# Check all 20 pages in both themes at desktop and mobile widths
 npx playwright install chromium
 npm run test:browser
 
@@ -256,11 +256,13 @@ Useful for design-system inspection, quick prototyping, or embedding a single pa
 
 ## Pages Included
 
-All 18 pages share the same shell (sidebar + topbar + footer) and theme system. Standalone pages (auth, errors) skip the shell.
+All 20 pages use the same theme system. The workspace pages share a sidebar, topbar, and footer.
 
 | Page              | Description                                                          |
 | ----------------- | -------------------------------------------------------------------- |
 | Dashboard         | KPIs, real Chart.js monthly chart, regional stats, todo, weather     |
+| Sales report      | Compare weekly revenue, explore orders by day and channel, save a view, export filtered CSV |
+| AI sales analyst  | Ask about a report from its chart or the full-page analyst and open the contributing orders |
 | Email             | 3-pane inbox with folders, message list, reader pane, attachments    |
 | Calendar          | Real FullCalendar (Day/Week/Month/Agenda) with seed events           |
 | Chat              | 2-pane conversation list + thread with typing indicator              |
@@ -277,22 +279,51 @@ All 18 pages share the same shell (sidebar + topbar + footer) and theme system. 
 | Sign In / Sign Up | Split-screen auth with social buttons                                |
 | 404 / 500         | Themed error pages with gradient codes                               |
 
+### Sales report and analyst
+
+Open **Sales report** from the dashboard or command palette. Set a period and channel, then select a day on the chart to see its orders. **Explain this chart** opens an analyst with those filters. Each supported answer links to the orders behind it. The dashboard's sales card is rendered at build time from the same sample data.
+
+<table>
+  <tr>
+    <td width="50%"><img src="screenshots/adminator-2026-sales.png" alt="Sales report with current and previous daily revenue"></td>
+    <td width="50%"><img src="screenshots/adminator-2026-analyst.png" alt="Sales analyst with a revenue comparison and a link to contributing orders"></td>
+  </tr>
+</table>
+
+The local demo answers questions about revenue changes, leading channels, order count, and average order value. Filters are shareable in the URL. **Save view** remembers one selection in this browser.
+
+#### Optional model connection
+
+For a local preview using OpenAI, set `OPENAI_API_KEY` and `OPENAI_MODEL` in the server environment, choosing a model available to your account that supports Chat Completions. Build the site and start the opt-in preview:
+
+```sh
+npm run build
+npm run preview -- --analyst
+```
+
+Open the loopback address printed by the server. Submitted questions and aggregate sales figures go to the model. The adapter computes the figures from the selected sample orders on the server. The initial briefing is computed locally in both modes. Model requests use your provider account.
+
+For another backend, add `<meta name="adminator-analyst-endpoint" content="/api/sales-analyst">` to the pages that host the analyst (dashboard, report, and analyst). The client posts JSON with `question`, `filters` (period, channel, day), and a numeric `summary`, and expects `{"answer":"plain text"}`. Use a same-origin route on your authenticated backend and compute its report from data the caller can access. The included [adapter](scripts/sales-analyst.mjs) is for loopback development.
+
 ## Architecture
 
 The full architecture is documented in [CLAUDE.md](CLAUDE.md). The short version:
 
 ```text
 src/
-├── *.html                       # 18 pages, ~500 lines each
+├── *.html                       # 20 page templates
 └── assets/
-    ├── scripts/2026/            # The only JS — 6 modules
+    ├── scripts/2026/            # Runtime modules
     │   ├── index.js             # entry: imports SCSS, mounts shell, runs init
     │   ├── Shell.js             # NAV manifest + sidebar/topbar/footer renderers
     │   ├── init.js              # theme toggle, dropdowns, accordions, tabs, etc.
+    │   ├── sales-data.mjs        # shared orders and report totals
+    │   ├── sales-report.js      # filters, chart drill-down and CSV
+    │   ├── analyst.js           # sales analyst page and side panel
     │   ├── charts.js            # Chart.js seeds, theme-aware
     │   ├── calendar.js          # FullCalendar 7, theme-aware
     │   └── maps.js              # jsvectormap, theme-aware
-    └── styles/2026/             # The only SCSS — 18 partials
+    └── styles/2026/             # SCSS for the shell, pages and widgets
         ├── index.scss           # entry, @use's everything below
         ├── _tokens.scss         # CSS variables (light + dark)
         ├── _shell.scss          # sidebar, topbar, footer chrome

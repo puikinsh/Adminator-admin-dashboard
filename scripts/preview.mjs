@@ -12,25 +12,33 @@ const types = {
   '.ttf': 'font/ttf', '.woff': 'font/woff', '.woff2': 'font/woff2',
 };
 
-export async function startPreview(port = 3001) {
+export async function startPreview(port = 3001, { analyst } = {}) {
   try {
     await stat(resolve(root, 'index.html'));
   } catch {
     throw new Error('Build first: npm run release:minified');
   }
   const server = createServer(async (req, res) => {
-    if (!['GET', 'HEAD'].includes(req.method)) {
-      res.writeHead(405, { Allow: 'GET, HEAD' }).end();
-      return;
-    }
     try {
+      if (analyst && req.url === '/api/sales-analyst') {
+        await analyst(req, res);
+        return;
+      }
+      if (!['GET', 'HEAD'].includes(req.method)) {
+        res.writeHead(405, { Allow: 'GET, HEAD' }).end();
+        return;
+      }
       const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
       const file = resolve(root, `.${pathname === '/' ? '/index.html' : pathname}`);
       if (!file.startsWith(root + sep)) {
         res.writeHead(403).end();
         return;
       }
-      const body = await readFile(file);
+      let body = await readFile(file);
+      if (analyst && extname(file) === '.html') {
+        const meta = '<meta name="adminator-analyst-endpoint" content="/api/sales-analyst">';
+        body = Buffer.from(body.toString('utf8').replace('</head>', `${meta}</head>`));
+      }
       res.writeHead(200, {
         'Content-Type': types[extname(file)] || 'application/octet-stream',
         'Content-Length': body.length,
@@ -50,6 +58,11 @@ export async function startPreview(port = 3001) {
 }
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const server = await startPreview(Number(process.env.PORT || 3001));
+  let analyst;
+  if (process.argv.includes('--analyst')) {
+    const { createSalesAnalyst } = await import('./sales-analyst.mjs');
+    analyst = createSalesAnalyst({ apiKey: process.env.OPENAI_API_KEY, model: process.env.OPENAI_MODEL });
+  }
+  const server = await startPreview(Number(process.env.PORT || 3001), { analyst });
   console.log(`Preview: http://127.0.0.1:${server.address().port}`);
 }
