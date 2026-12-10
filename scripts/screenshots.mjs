@@ -28,7 +28,8 @@ const SHOTS = [
   { slug: 'usage',           path: '/usage.html',       viewport: { width: 1440, height: 900 } },
   { slug: 'automations',     path: '/automations.html', viewport: { width: 1440, height: 900 }, dark: true },
   { slug: 'workspace',       path: '/workspace.html', viewport: { width: 1440, height: 900 } },
-  { slug: 'email',           path: '/email.html',     viewport: { width: 1440, height: 900 } },
+  { slug: 'email',           path: '/email.html?thread=dependencies', viewport: { width: 1440, height: 900 } },
+  { slug: 'compose-mobile', path: '/compose.html?reply=dependencies', viewport: { width: 390, height: 844 }, dark: true },
   { slug: 'calendar',        path: '/calendar.html',  viewport: { width: 1440, height: 900 } },
   { slug: 'charts',          path: '/charts.html',    viewport: { width: 1440, height: 900 } },
   { slug: 'forms',           path: '/forms.html',     viewport: { width: 1440, height: 900 } },
@@ -55,6 +56,13 @@ async function capture(browser, shot) {
   process.stdout.write(`  → ${url}${shot.dark ? ' (dark)' : ''} ... `);
 
   await page.goto(url, { waitUntil: 'networkidle', timeout: 30000 });
+  if (shot.slug === 'compose-mobile') {
+    await page.locator('[data-compose-page][data-ready="true"]').waitFor();
+    await page.getByRole('textbox', { name: 'Message', exact: true })
+      .fill('Thanks for the update. I checked the dashboard on my phone and everything looks good.');
+    await page.getByRole('textbox', { name: 'Message', exact: true }).blur();
+    await page.evaluate(() => window.scrollTo(0, 0));
+  }
   if (shot.slug === 'automations') {
     await page.locator('[data-automations-page][data-ready="true"]').waitFor();
     await page.getByRole('button', { name: 'Run rules', exact: true }).click();

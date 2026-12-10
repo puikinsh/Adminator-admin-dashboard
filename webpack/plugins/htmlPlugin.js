@@ -9,7 +9,7 @@ const titles = {
   'usage': 'Adminator · AI usage & costs',
   'automations': 'Adminator · Automations',
   'analyst': 'Adminator · Sales analyst',
-  'email': 'Adminator · Email',
+  'email': 'Adminator · Email inbox',
   'calendar': 'Adminator · Calendar',
   'chat': 'Adminator · Chat',
   'compose': 'Adminator · Compose',

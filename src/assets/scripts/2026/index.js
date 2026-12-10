@@ -102,6 +102,21 @@ function start() {
   initShellBehaviors();
   initPalette();
   initWorkspaceFeatures();
+  const inbox = document.querySelector('[data-inbox-page]');
+  if (inbox) {
+    import(/* webpackChunkName: "mail-inbox" */ './inbox.js')
+      .then(({ initInbox }) => initInbox())
+      .catch(() => showLoadError(inbox));
+  }
+  const compose = document.querySelector('[data-compose-page]');
+  if (compose) {
+    import(/* webpackChunkName: "mail-compose" */ './compose.js')
+      .then(({ initCompose }) => initCompose())
+      .catch(() => {
+        compose.querySelector('[data-compose-loading]')?.remove();
+        showLoadError(compose);
+      });
+  }
   initCharts();
   initVectorMaps();
   initCalendarPage();
