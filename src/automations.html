@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Inter+Tight:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+    <title>Automations · Adminator</title>
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('dash26-theme');
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          document.documentElement.setAttribute('data-theme', saved || (prefersDark ? 'dark' : 'light'));
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      })();
+    </script>
+  </head>
+  <body data-active="automations" data-crumbs="Operations | Automations">
+    <div class="shell">
+      <div data-shell-sidebar></div>
+      <div class="main">
+        <div data-shell-topbar></div>
+        <main class="content" data-automations-page>
+          <header class="au-heading">
+            <div>
+              <h1 class="hero-title">Automations</h1>
+              <p class="hero-sub">Run rules against your AI usage and review flagged activity.</p>
+            </div>
+            <button type="button" class="btn btn--primary" data-run-rules>
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m7 4 13 8-13 8z"/></svg>Run rules
+            </button>
+          </header>
+
+          <section class="au-snapshot" aria-labelledby="au-snapshot-title">
+            <div class="au-source">
+              <span class="au-symbol" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 8 9-5 9 5-9 5zM3 12l9 5 9-5M3 16l9 5 9-5"/></svg></span>
+              <div><h2 id="au-snapshot-title">Usage snapshot</h2><p data-snapshot-date></p></div>
+            </div>
+            <dl class="au-readings">
+              <div><dt>Monthly budget used</dt><dd data-budget-reading>—</dd></div>
+              <div><dt>Monthly requests</dt><dd data-requests-reading>—</dd></div>
+            </dl>
+            <a class="au-link" href="usage.html">View AI usage <span aria-hidden="true">↗</span></a>
+          </section>
+
+          <p class="au-feedback" role="status" data-automation-status></p>
+          <div class="au-columns">
+            <section class="card au-card" aria-labelledby="au-rules-title">
+              <header class="au-section-head">
+                <h2 id="au-rules-title">Rules</h2>
+                <button class="btn btn--ghost" type="button" data-new-rule><span aria-hidden="true">+</span> New rule</button>
+              </header>
+              <form class="au-editor" data-rule-form hidden>
+                <h3 data-editor-title>New rule</h3>
+                <label class="field"><span class="field-label">Rule name</span><input class="input" type="text" name="ruleName" required maxlength="72"></label>
+                <div class="au-form-grid">
+                  <div class="field"><label class="field-label" for="au-metric">Metric</label><select class="select" id="au-metric" name="metric">
+                    <option value="budget">Monthly budget used (%)</option><option value="requests">Monthly requests</option>
+                  </select></div>
+                  <label class="field"><span class="field-label">Threshold</span><input class="input" type="number" step="1" min="1" max="9007199254740991" name="threshold" required aria-describedby="au-condition"></label>
+                </div>
+                <p id="au-condition" class="au-note">A value at or above the threshold raises a review flag.</p>
+                <p class="au-error" role="alert" data-rule-error></p>
+                <div class="au-actions"><button class="btn btn--primary" type="submit">Save rule</button><button class="btn btn--ghost" type="button" data-cancel-rule>Cancel</button></div>
+              </form>
+              <ul class="au-rules" data-rule-list></ul>
+            </section>
+            <section class="card au-card" aria-labelledby="au-queue-title">
+              <header class="au-section-head"><h2 id="au-queue-title" tabindex="-1">Review queue</h2><span class="au-count" data-queue-count>0</span></header>
+              <div data-review-queue></div>
+            </section>
+          </div>
+          <section class="card au-card au-history" aria-labelledby="au-history-title">
+            <header class="au-section-head"><h2 id="au-history-title">Run history</h2><span class="au-note" data-run-count></span></header>
+            <div data-run-history></div>
+          </section>
+          <p class="au-local">Rules run on demand with sample usage. Rules, flags and run history stay in this browser.</p>
+        </main>
+        <div data-shell-footer></div>
+      </div>
+    </div>
+  </body>
+</html>

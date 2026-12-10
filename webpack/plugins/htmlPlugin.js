@@ -6,6 +6,8 @@ const
 const titles = {
   'index': 'Adminator · Dashboard',
   'sales': 'Adminator · Sales report',
+  'usage': 'Adminator · AI usage & costs',
+  'automations': 'Adminator · Automations',
   'analyst': 'Adminator · Sales analyst',
   'email': 'Adminator · Email',
   'calendar': 'Adminator · Calendar',
