@@ -1,3 +1,4 @@
+import { checkWorkspace } from './workspace-smoke.mjs';
 import assert from 'node:assert/strict';
 import { readdir, mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
@@ -62,6 +63,7 @@ try {
               assert.equal(await page.locator('.cal-view-tab.is-active').textContent(), view);
             }
           }
+          if (file === 'workspace.html') await checkWorkspace(page, base);
           if (hasShell) {
             if (width === 390) {
               await page.locator('[data-drawer-open]').click();

@@ -249,7 +249,8 @@ export function initPalette() {
   });
 
   document.addEventListener('keydown', (e) => {
-    // Cmd+K (Mac) / Ctrl+K (Windows/Linux): open from anywhere
+    if (e.defaultPrevented || e.target.closest?.('dialog[open]')) return;
+    // Cmd+K (Mac) / Ctrl+K (Windows/Linux)
     if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
       e.preventDefault();
       isOpen() ? close() : open();

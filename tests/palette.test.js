@@ -70,6 +70,14 @@ describe('palette.js', () => {
       expect(isOpen()).toBe(true);
     });
 
+    it('leaves keyboard shortcuts inside member dialogs alone', () => {
+      const dialog = document.createElement('dialog');
+      dialog.setAttribute('open', '');
+      document.body.append(dialog);
+      dialog.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true }));
+      expect(document.body.classList.contains('has-palette-open')).toBe(false);
+    });
+
     it('opens on Ctrl+K', () => {
       document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true }));
       expect(isOpen()).toBe(true);
