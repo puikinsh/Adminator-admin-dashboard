@@ -51,7 +51,7 @@ export const NAV = [
   {
     label: 'Communications',
     items: [
-      { key: 'email', text: 'Email', href: 'email.html',
+      { key: 'email', text: 'Email inbox', href: 'email.html',
         icon: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>' },
       { key: 'compose', text: 'Compose', href: 'compose.html',
         icon: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4z"/>' },

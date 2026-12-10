@@ -1,0 +1,68 @@
+[data-compose-page] {
+  [hidden] { display: none; }
+
+  :focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+}
+
+.compose-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.compose-header .hero-sub { margin: 0; }
+
+.compose-editor {
+  display: block;
+  width: min(100%, 980px);
+  padding: 0;
+  overflow: visible;
+}
+
+.compose-addresses, .compose-body, .compose-footer, .compose-confirm { padding: 18px 22px; }
+.compose-addresses { display: grid; gap: 13px; border-bottom: 1px solid var(--border-soft); }
+.compose-field, .compose-from { display: grid; grid-template-columns: 58px minmax(0, 1fr); align-items: center; gap: 12px; }
+.compose-field label, .compose-field dt, .compose-label, .compose-body label { font-size: 13px; font-weight: 600; }
+.compose-from .compose-email { color: var(--t-muted); margin-inline-start: 4px; }
+.compose-from { font-size: 13px; overflow-wrap: anywhere; }
+.compose-reply-headers { display: grid; gap: 13px; margin: 0; }
+.compose-reply-headers .compose-field { align-items: baseline; }
+.compose-reply-headers dd { margin: 0; color: var(--t-base); overflow-wrap: anywhere; }
+.compose-body { display: grid; gap: 8px; }
+.compose-body textarea { display: block; min-height: 160px; }
+.compose-original { margin-bottom: 10px; padding: 8px 12px; border-left: 2px solid var(--primary); color: var(--t-muted); overflow-wrap: anywhere; }
+.compose-original summary { width: fit-content; color: var(--primary); font-weight: 600; cursor: pointer; }
+.compose-original strong { display: block; margin-top: 8px; font-size: 13px; }
+.compose-original p { margin: 3px 0; white-space: pre-wrap; }
+
+.compose-footer {
+  border-top: 1px solid var(--border-soft);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.compose-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.compose-actions .btn--primary { color: var(--t-inverse); }
+.compose-status { color: var(--t-muted); font-size: 13px; }
+.compose-confirm { border-top: 1px solid var(--border-soft); }
+.compose-confirm p { margin: 0 0 8px; font-weight: 600; }
+.compose-confirm button + button { margin-left: 6px; }
+.compose-error:not(:empty) { max-width: 980px; background: var(--danger-soft); color: var(--t-base); padding: 12px; border-left: 3px solid var(--danger); }
+.compose-error:empty { margin: 0; }
+[data-compose-recover] { display: inline-block; margin-bottom: 12px; }
+
+@media (max-width: 600px) {
+  .compose-header { gap: 8px; margin-bottom: 14px; }
+  .compose-addresses, .compose-body, .compose-footer, .compose-confirm { padding: 14px; }
+  .compose-field, .compose-from { grid-template-columns: 50px minmax(0, 1fr); gap: 6px; }
+  .compose-from .compose-email { display: block; margin: 0; }
+  .compose-editor input, .compose-editor textarea { font-size: 16px; }
+  .compose-footer { align-items: flex-start; flex-direction: column; }
+  .compose-actions .btn, .compose-header .btn, .compose-confirm .btn { min-height: 44px; }
+}

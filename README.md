@@ -29,7 +29,7 @@
 
 <table>
   <tr>
-    <td align="center" width="33%"><img src="screenshots/adminator-2026-email.png" alt="Email"><br><strong>Email</strong> — 3-pane inbox</td>
+    <td align="center" width="33%"><img src="screenshots/adminator-2026-email.png" alt="Email"><br><strong>Email</strong> — responsive inbox and thread reader</td>
     <td align="center" width="33%"><img src="screenshots/adminator-2026-calendar.png" alt="Calendar"><br><strong>Calendar</strong> — full FullCalendar</td>
     <td align="center" width="33%"><img src="screenshots/adminator-2026-charts.png" alt="Charts"><br><strong>Charts</strong> — themed Chart.js</td>
   </tr>
@@ -263,10 +263,10 @@ Dashboard pages share a sidebar, topbar, footer, and theme. Authentication and e
 | Dashboard         | KPIs, real Chart.js monthly chart, regional stats, todo, weather     |
 | Sales report      | Compare weekly revenue, explore orders by day and channel, save a view, export filtered CSV |
 | AI sales analyst  | Ask about a report from its chart or the full-page analyst and open the contributing orders |
-| Email             | 3-pane inbox with folders, message list, reader pane, attachments    |
+| Email             | Responsive thread reader with search, drafts, Sent, and archive    |
 | Calendar          | Real FullCalendar (Day/Week/Month/Agenda) with seed events           |
 | Chat              | 2-pane conversation list + thread with typing indicator              |
-| Compose           | Rich-text email composer with attachments and scheduling             |
+| Compose           | Local message and reply editor with persistent drafts             |
 | Charts            | 6 themed Chart.js examples (line, bar, doughnut, radar, area, stack) |
 | Forms             | Inputs, selects, switches, checkboxes, validation states             |
 | UI Elements       | Alerts, badges, progress, spinners, tabs, accordion, modal, tooltips |
@@ -281,6 +281,10 @@ Dashboard pages share a sidebar, topbar, footer, and theme. Authentication and e
 | Blank             | Starter page with hero + empty card                                  |
 | Sign In / Sign Up | Split-screen auth with social buttons                                |
 | 404 / 500         | Themed error pages with gradient codes                               |
+
+### Inbox and Compose
+
+Open **Email inbox**, select a thread, and choose **Reply**. Compose saves your edits as you type. Leave the editor and reopen the reply from the thread or **Drafts**. Choose **Send** to add it to the conversation and **Sent**, where it remains after a reload. **Compose** starts a separate message. The demo keeps mail in this browser on this origin and simulates delivery locally.
 
 ### AI usage and automations
 

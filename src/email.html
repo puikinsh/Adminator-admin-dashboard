@@ -6,7 +6,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Inter+Tight:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
-    <title>Email · 2026 Redesign Preview</title>
+    <title>Mail · Adminator</title>
     <script>
       (function () {
         try {
@@ -19,461 +19,62 @@
       })();
     </script>
   </head>
-  <body data-active="email" data-crumbs="Communications | Email | Inbox">
+  <body data-active="email" data-crumbs="Communications | Email">
     <div class="shell">
       <div data-shell-sidebar></div>
       <div class="main">
         <div data-shell-topbar></div>
-        <main class="content">
-        <!-- HERO -->
-        <section class="hero mail-hero">
-          <div class="hero-text">
-            <span class="eyebrow" id="heroDate">Thursday · April 23 · 2026</span>
-            <h1 class="hero-title">Inbox · <span class="accent">12 unread</span></h1>
-            <p class="hero-sub">You're caught up on everything before today. <strong>3 new threads</strong> need a reply, and <em>2 invoices</em> are awaiting your approval.</p>
-          </div>
-          <div class="hero-actions">
-            <button class="btn btn--ghost">
-              <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
-              Refresh
-            </button>
-            <button class="btn btn--primary">
-              <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4z"/></svg>
-              Compose
-            </button>
-          </div>
-        </section>
-
-        <!-- ============ EMAIL 3-PANE ============ -->
-        <section class="mail-shell" aria-label="Email">
-
-          <!-- ===== Folder rail ===== -->
-          <aside class="mail-rail">
-            <a class="mail-compose" href="#">
-              <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 1 1 3 3L7 19l-4 1 1-4z"/></svg>
-              Compose
+        <main class="content" data-inbox-page>
+          <header class="mail-hero">
+            <div class="hero-text">
+              <h1 class="hero-title">Mail</h1>
+              <p class="hero-sub" data-mail-summary></p>
+            </div>
+            <a class="btn btn--primary inbox-compose" href="compose.html">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>Compose
             </a>
-
-            <div class="mail-rail-section">
-              <div class="mail-rail-label">Folders</div>
-              <a class="mail-folder is-active" href="#">
-                <svg viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></svg>
-                <span class="mail-folder-name">Inbox</span>
-                <span class="mail-folder-count is-strong">12</span>
-              </a>
-              <a class="mail-folder" href="#">
-                <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                <span class="mail-folder-name">Starred</span>
-                <span class="mail-folder-count">5</span>
-              </a>
-              <a class="mail-folder" href="#">
-                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-                <span class="mail-folder-name">Snoozed</span>
-                <span class="mail-folder-count">3</span>
-              </a>
-              <a class="mail-folder" href="#">
-                <svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
-                <span class="mail-folder-name">Sent</span>
-                <span class="mail-folder-count">128</span>
-              </a>
-              <a class="mail-folder" href="#">
-                <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
-                <span class="mail-folder-name">Drafts</span>
-                <span class="mail-folder-count">2</span>
-              </a>
-              <a class="mail-folder" href="#">
-                <svg viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-                <span class="mail-folder-name">Spam</span>
-                <span class="mail-folder-count">9</span>
-              </a>
-              <a class="mail-folder" href="#">
-                <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6 18 20a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
-                <span class="mail-folder-name">Trash</span>
-              </a>
-            </div>
-
-            <div class="mail-rail-section">
-              <div class="mail-rail-label">Labels</div>
-              <a class="mail-folder" href="#">
-                <span class="mail-label-dot" style="background: var(--primary);"></span>
-                <span class="mail-folder-name">Work</span>
-                <span class="mail-folder-count">42</span>
-              </a>
-              <a class="mail-folder" href="#">
-                <span class="mail-label-dot" style="background: var(--success);"></span>
-                <span class="mail-folder-name">Team</span>
-                <span class="mail-folder-count">28</span>
-              </a>
-              <a class="mail-folder" href="#">
-                <span class="mail-label-dot" style="background: var(--purple);"></span>
-                <span class="mail-folder-name">Finance</span>
-                <span class="mail-folder-count">11</span>
-              </a>
-              <a class="mail-folder" href="#">
-                <span class="mail-label-dot" style="background: var(--warning);"></span>
-                <span class="mail-folder-name">Invoices</span>
-                <span class="mail-folder-count">6</span>
-              </a>
-              <a class="mail-folder" href="#">
-                <span class="mail-label-dot" style="background: var(--info);"></span>
-                <span class="mail-folder-name">Travel</span>
-                <span class="mail-folder-count">4</span>
-              </a>
-            </div>
-
-            <div class="mail-rail-storage">
-              <div class="mail-storage-head">
-                <span>Storage</span>
-                <span class="num">7.4 / 15 GB</span>
+          </header>
+          <div class="inbox-feedback" data-mail-feedback hidden>
+            <span role="status" data-mail-status></span>
+            <button type="button" class="card-action" data-mail-undo hidden>Undo</button>
+          </div>
+          <div class="mail-shell">
+            <nav class="mail-rail" aria-label="Mail folders">
+              <div class="mail-rail-section">
+                <span class="mail-rail-label">Folders</span>
+                <a class="mail-folder" href="email.html?folder=inbox" data-folder="inbox" aria-label="Inbox">
+                  <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2M5.5 5.2 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.8A2 2 0 0 0 16.7 4H7.3a2 2 0 0 0-1.8 1.2z"/></svg>
+                  <span class="mail-folder-name">Inbox</span><span class="mail-folder-count"></span>
+                </a>
+                <a class="mail-folder" href="email.html?folder=drafts" data-folder="drafts" aria-label="Drafts">
+                  <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6"/></svg>
+                  <span class="mail-folder-name">Drafts</span><span class="mail-folder-count"></span>
+                </a>
+                <a class="mail-folder" href="email.html?folder=sent" data-folder="sent" aria-label="Sent">
+                  <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4zM11 13 22 2"/></svg>
+                  <span class="mail-folder-name">Sent</span><span class="mail-folder-count"></span>
+                </a>
+                <a class="mail-folder" href="email.html?folder=archive" data-folder="archive" aria-label="Archive">
+                  <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="4" rx="1"/><path d="M5 7v13h14V7M9 11h6"/></svg>
+                  <span class="mail-folder-name">Archive</span><span class="mail-folder-count"></span>
+                </a>
               </div>
-              <div class="mail-storage-bar"><div class="mail-storage-bar-fill" style="width: 49%;"></div></div>
-              <div class="mail-storage-foot">49% used · <a href="#">Upgrade</a></div>
-            </div>
-          </aside>
-
-          <!-- ===== Message list ===== -->
-          <section class="mail-list">
-            <div class="mail-list-head">
-              <div class="mail-list-toptools">
-                <div class="mail-list-title">Inbox<span class="meta">12 UNREAD · 246 TOTAL</span></div>
-                <div class="mail-list-tools">
-                  <button class="mail-tool" aria-label="Filter">
-                    <svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
-                  </button>
-                  <button class="mail-tool" aria-label="Sort">
-                    <svg viewBox="0 0 24 24"><path d="M3 6h18M6 12h12M10 18h4"/></svg>
-                  </button>
+            </nav>
+            <section class="mail-list" aria-labelledby="mail-list-title">
+              <header class="mail-list-head">
+                <div class="mail-list-toptools">
+                  <h2 class="mail-list-title" id="mail-list-title" tabindex="-1">Inbox</h2>
+                  <button type="button" class="inbox-unread" data-mail-unread aria-pressed="false">Unread only</button>
                 </div>
-              </div>
-              <div class="mail-search">
-                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-                <input type="text" placeholder="Search mail…">
-              </div>
-            </div>
-
-            <div class="mail-tabs">
-              <a class="mail-tab is-active" href="#">Primary <span class="num">8</span></a>
-              <a class="mail-tab" href="#">Updates <span class="num">3</span></a>
-              <a class="mail-tab" href="#">Promotions <span class="num">1</span></a>
-            </div>
-
-            <div class="mail-list-scroll">
-              <article class="mail-row is-unread">
-                <div class="mail-row-avatar ma-1">SK</div>
-                <div class="mail-row-body">
-                  <div class="mail-row-top">
-                    <div class="mail-row-from">Sara Kim</div>
-                    <div class="mail-row-time">10:42</div>
-                  </div>
-                  <div class="mail-row-subject">Q2 launch plan — review before Thursday</div>
-                  <div class="mail-row-preview">Hey John, attaching the latest deck and revised timeline. Two open questions on pricing — would love your call before…</div>
-                  <div class="mail-row-tags">
-                    <span class="mail-tag work">Work</span>
-                    <span class="mail-tag attach">
-                      <svg viewBox="0 0 24 24"><path d="m21 12-9 9a6 6 0 0 1-8-8l9-9a4 4 0 0 1 6 6l-9 9a2 2 0 0 1-3-3l9-9"/></svg>
-                      2
-                    </span>
-                  </div>
-                </div>
-                <div class="mail-star is-on" aria-label="Starred"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
-              </article>
-
-              <article class="mail-row is-active is-unread">
-                <div class="mail-row-avatar ma-2">LR</div>
-                <div class="mail-row-body">
-                  <div class="mail-row-top">
-                    <div class="mail-row-from">Leo Reyes</div>
-                    <div class="mail-row-time">09:18</div>
-                  </div>
-                  <div class="mail-row-subject">Dependency bump merged — all green</div>
-                  <div class="mail-row-preview">Morning! Just pushed the dependency upgrade to master. All 10 stale Dependabot PRs are closed and CI passed on first run. Quick…</div>
-                  <div class="mail-row-tags">
-                    <span class="mail-tag team">Team</span>
-                    <span class="mail-tag work">Work</span>
-                  </div>
-                </div>
-                <div class="mail-star" aria-label="Star"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
-              </article>
-
-              <article class="mail-row is-unread">
-                <div class="mail-row-avatar ma-3">MD</div>
-                <div class="mail-row-body">
-                  <div class="mail-row-top">
-                    <div class="mail-row-from">Mira Doe</div>
-                    <div class="mail-row-time">08:05</div>
-                  </div>
-                  <div class="mail-row-subject">Invoice #INV-2026-104 ready for approval</div>
-                  <div class="mail-row-preview">Your monthly invoice from Northwind Studio is ready. Total $4,820.00 due May 7. Click below to review and approve before…</div>
-                  <div class="mail-row-tags">
-                    <span class="mail-tag finance">Finance</span>
-                    <span class="mail-tag invoice">Invoice</span>
-                    <span class="mail-tag attach">
-                      <svg viewBox="0 0 24 24"><path d="m21 12-9 9a6 6 0 0 1-8-8l9-9a4 4 0 0 1 6 6l-9 9a2 2 0 0 1-3-3l9-9"/></svg>
-                      1
-                    </span>
-                  </div>
-                </div>
-                <div class="mail-star" aria-label="Star"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
-              </article>
-
-              <article class="mail-row">
-                <div class="mail-row-avatar ma-4">AT</div>
-                <div class="mail-row-body">
-                  <div class="mail-row-top">
-                    <div class="mail-row-from">Anya Trent</div>
-                    <div class="mail-row-time">Yesterday</div>
-                  </div>
-                  <div class="mail-row-subject">Re: Brand workshop notes</div>
-                  <div class="mail-row-preview">Thanks for sharing — added a few comments inline. Big +1 on consolidating the secondary palette. Should we ping Marcus before…</div>
-                  <div class="mail-row-tags">
-                    <span class="mail-tag work">Work</span>
-                  </div>
-                </div>
-              </article>
-
-              <article class="mail-row is-unread">
-                <div class="mail-row-avatar ma-5">PV</div>
-                <div class="mail-row-body">
-                  <div class="mail-row-top">
-                    <div class="mail-row-from">Paolo Vega</div>
-                    <div class="mail-row-time">Yesterday</div>
-                  </div>
-                  <div class="mail-row-subject">Lisbon meetup — confirmed venue</div>
-                  <div class="mail-row-preview">Locked in the rooftop venue for May 22. Capacity 80, full A/V, and they can host the after-party until midnight. Need your…</div>
-                  <div class="mail-row-tags">
-                    <span class="mail-tag travel">Travel</span>
-                  </div>
-                </div>
-                <div class="mail-star is-on" aria-label="Starred"><svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></div>
-              </article>
-
-              <article class="mail-row">
-                <div class="mail-row-avatar ma-6">JC</div>
-                <div class="mail-row-body">
-                  <div class="mail-row-top">
-                    <div class="mail-row-from">Jess Choi</div>
-                    <div class="mail-row-time">Tue</div>
-                  </div>
-                  <div class="mail-row-subject">Newsletter draft v3 — your edits welcome</div>
-                  <div class="mail-row-preview">Hey, I incorporated all the feedback from Friday's review. Could you take a final pass on the founder note section before we…</div>
-                  <div class="mail-row-tags">
-                    <span class="mail-tag team">Team</span>
-                  </div>
-                </div>
-              </article>
-
-              <article class="mail-row">
-                <div class="mail-row-avatar ma-1">FB</div>
-                <div class="mail-row-body">
-                  <div class="mail-row-top">
-                    <div class="mail-row-from">Finance Bot</div>
-                    <div class="mail-row-time">Mon</div>
-                  </div>
-                  <div class="mail-row-subject">March card statement available</div>
-                  <div class="mail-row-preview">Your March card statement is ready. Total spend $3,210.55 across 47 transactions. Auto-pay scheduled for April 28. View details…</div>
-                  <div class="mail-row-tags">
-                    <span class="mail-tag finance">Finance</span>
-                    <span class="mail-tag attach">
-                      <svg viewBox="0 0 24 24"><path d="m21 12-9 9a6 6 0 0 1-8-8l9-9a4 4 0 0 1 6 6l-9 9a2 2 0 0 1-3-3l9-9"/></svg>
-                      1
-                    </span>
-                  </div>
-                </div>
-              </article>
-
-              <article class="mail-row is-unread">
-                <div class="mail-row-avatar ma-2">RG</div>
-                <div class="mail-row-body">
-                  <div class="mail-row-top">
-                    <div class="mail-row-from">Rita Gomez</div>
-                    <div class="mail-row-time">Apr 19</div>
-                  </div>
-                  <div class="mail-row-subject">Coffee next week?</div>
-                  <div class="mail-row-preview">Long time no chat! I'll be in town Tue–Thu and would love to grab coffee if you're free. Mornings work best for me…</div>
-                </div>
-              </article>
-
-              <article class="mail-row">
-                <div class="mail-row-avatar ma-3">NS</div>
-                <div class="mail-row-body">
-                  <div class="mail-row-top">
-                    <div class="mail-row-from">Notion · Shared</div>
-                    <div class="mail-row-time">Apr 18</div>
-                  </div>
-                  <div class="mail-row-subject">3 pages updated in "Q2 OKRs"</div>
-                  <div class="mail-row-preview">Sara, Leo, and Mira made edits to pages you follow. View a summary of the changes and jump back into the docs…</div>
-                </div>
-              </article>
-
-              <article class="mail-row">
-                <div class="mail-row-avatar ma-4">GH</div>
-                <div class="mail-row-body">
-                  <div class="mail-row-top">
-                    <div class="mail-row-from">GitHub</div>
-                    <div class="mail-row-time">Apr 17</div>
-                  </div>
-                  <div class="mail-row-subject">[adminator] PR #482 merged into master</div>
-                  <div class="mail-row-preview">puikinsh merged "Add 2026 dashboard preview page" into master. 1 reviewer approved. CI passed all checks…</div>
-                  <div class="mail-row-tags">
-                    <span class="mail-tag work">Work</span>
-                  </div>
-                </div>
-              </article>
-            </div>
-          </section>
-
-          <!-- ===== Reader pane ===== -->
-          <section class="mail-reader">
-            <div class="reader-toolbar">
-              <div class="reader-tools-group">
-                <button class="mail-tool" aria-label="Back">
-                  <svg viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-                </button>
-                <span class="sep"></span>
-                <button class="mail-tool" aria-label="Archive">
-                  <svg viewBox="0 0 24 24"><polyline points="21 8 21 21 3 21 3 8"/><rect x="1" y="3" width="22" height="5"/><line x1="10" y1="12" x2="14" y2="12"/></svg>
-                </button>
-                <button class="mail-tool" aria-label="Delete">
-                  <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6 18 20a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6M14 11v6"/></svg>
-                </button>
-                <button class="mail-tool" aria-label="Mark unread">
-                  <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
-                </button>
-                <button class="mail-tool" aria-label="Snooze">
-                  <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
-                </button>
-                <span class="sep"></span>
-                <button class="mail-tool" aria-label="Move to folder">
-                  <svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
-                </button>
-                <button class="mail-tool" aria-label="Label">
-                  <svg viewBox="0 0 24 24"><path d="M20.59 13.41 13.42 20.58a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
-                </button>
-              </div>
-              <div class="reader-tools-group">
-                <button class="mail-tool" aria-label="Previous">
-                  <svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
-                </button>
-                <button class="mail-tool" aria-label="Next">
-                  <svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
-                </button>
-                <span class="sep"></span>
-                <button class="mail-tool" aria-label="More">
-                  <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg>
-                </button>
-              </div>
-            </div>
-
-            <div class="reader-scroll">
-              <header class="reader-head">
-                <h1 class="reader-subject">Dependency bump merged — all green</h1>
-                <div class="reader-meta-row">
-                  <span class="mail-tag team">Team</span>
-                  <span class="mail-tag work">Work</span>
-                  <span class="mail-tag attach">
-                    <svg viewBox="0 0 24 24"><path d="m21 12-9 9a6 6 0 0 1-8-8l9-9a4 4 0 0 1 6 6l-9 9a2 2 0 0 1-3-3l9-9"/></svg>
-                    3 attachments
-                  </span>
+                <div class="mail-search">
+                  <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
+                  <input type="search" aria-label="Search mail" placeholder="Search mail" data-mail-search>
                 </div>
               </header>
-
-              <article class="reader-card">
-                <div class="reader-card-head">
-                  <div class="reader-avatar ma-2">LR</div>
-                  <div class="reader-from-block">
-                    <div class="reader-from-name">Leo Reyes</div>
-                    <div class="reader-from-email">leo@adminator.app</div>
-                    <div class="reader-from-meta">to <strong>me</strong>, Sara Kim, Mira Doe</div>
-                  </div>
-                  <div class="reader-time-block">
-                    Today, 09:18
-                    <span class="mono">42 MIN AGO</span>
-                  </div>
-                  <div class="reader-actions">
-                    <button class="mail-tool" aria-label="Reply">
-                      <svg viewBox="0 0 24 24"><polyline points="9 17 4 12 9 7"/><path d="M20 18v-2a4 4 0 0 0-4-4H4"/></svg>
-                    </button>
-                    <button class="mail-tool" aria-label="Forward">
-                      <svg viewBox="0 0 24 24"><polyline points="15 17 20 12 15 7"/><path d="M4 18v-2a4 4 0 0 1 4-4h12"/></svg>
-                    </button>
-                  </div>
-                </div>
-
-                <div class="reader-body">
-                  <p>Morning, John —</p>
-                  <p>Just pushed the big dependency upgrade to <strong>master</strong>. Quick rundown of what changed and what's coming next:</p>
-                  <ul>
-                    <li>All <strong>10 stale Dependabot PRs</strong> are now closed.</li>
-                    <li>Webpack bumped to <strong>5.101.3</strong>, Bootstrap to <strong>5.3.8</strong>, Chart.js to <strong>4.5.0</strong>.</li>
-                    <li>Removed the last jQuery references in the calendar component (~14kb saved).</li>
-                    <li>CI passed on first run, no flaky tests this time around 🎉</li>
-                  </ul>
-                  <p>I've attached the bundle-size delta and the migration notes. The only thing I'd flag — the new FullCalendar release moves a few CSS variables around, so the dark-mode preview will need a quick visual pass. Sara already has a draft fix in <a href="#">PR #487</a>.</p>
-                  <div class="reader-quote">
-                    "Wins of the week: cleaner dependency graph, faster cold-start, and we finally retired the legacy build scripts."
-                  </div>
-                  <p>Let me know if you spot anything off in staging — happy to roll back individual packages if needed.</p>
-                  <p>— Leo</p>
-                </div>
-
-                <div class="reader-attach">
-                  <div class="reader-attach-head">
-                    <svg viewBox="0 0 24 24"><path d="m21 12-9 9a6 6 0 0 1-8-8l9-9a4 4 0 0 1 6 6l-9 9a2 2 0 0 1-3-3l9-9"/></svg>
-                    3 Attachments
-                  </div>
-                  <div class="reader-attach-grid">
-                    <div class="reader-attach-item">
-                      <div class="attach-ico pdf">PDF</div>
-                      <div class="attach-meta">
-                        <div class="attach-name">migration-notes.pdf</div>
-                        <div class="attach-size">428 KB</div>
-                      </div>
-                    </div>
-                    <div class="reader-attach-item">
-                      <div class="attach-ico xls">XLS</div>
-                      <div class="attach-meta">
-                        <div class="attach-name">bundle-size-delta.xlsx</div>
-                        <div class="attach-size">62 KB</div>
-                      </div>
-                    </div>
-                    <div class="reader-attach-item">
-                      <div class="attach-ico img">PNG</div>
-                      <div class="attach-meta">
-                        <div class="attach-name">ci-screenshot.png</div>
-                        <div class="attach-size">1.1 MB</div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </article>
-
-              <div class="reader-card">
-                <div class="reader-collapsed">
-                  <div class="reader-avatar ma-1">SK</div>
-                  <div class="reader-collapsed-from">Sara Kim</div>
-                  <div class="reader-collapsed-preview">Looks great, Leo. I'll handle the FullCalendar dark-mode pass today and ping when staging is ready.</div>
-                  <div class="reader-collapsed-time">09:24</div>
-                </div>
-              </div>
-
-              <div class="reader-card">
-                <div class="reader-collapsed">
-                  <div class="reader-avatar ma-3">MD</div>
-                  <div class="reader-collapsed-from">Mira Doe</div>
-                  <div class="reader-collapsed-preview">Nice work — the bundle delta looks clean. Two small notes inline on the migration doc.</div>
-                  <div class="reader-collapsed-time">09:36</div>
-                </div>
-              </div>
-
-              <div class="reader-replybar">
-                <input type="text" placeholder="Reply to Leo, Sara, Mira…">
-                <button class="reply-send" aria-label="Send reply">
-                  <svg viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg>
-                </button>
-              </div>
-            </div>
-          </section>
-        </section>
+              <div class="mail-list-scroll" data-mail-results></div>
+            </section>
+            <section class="mail-reader" aria-label="Thread reader" data-mail-reader></section>
+          </div>
         </main>
         <div data-shell-footer></div>
       </div>
