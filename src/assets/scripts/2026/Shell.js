@@ -40,6 +40,15 @@ export const NAV = [
     ],
   },
   {
+    label: 'Operations',
+    items: [
+      { key: 'usage', text: 'AI usage & costs', href: 'usage.html',
+        icon: '<path d="M3 3v18h18M6 16l4-6 4 3 6-8"/><circle cx="20" cy="5" r="1"/>' },
+      { key: 'automations', text: 'Automations', href: 'automations.html',
+        icon: '<rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="15" y="15" width="6" height="6" rx="1.5"/><path d="M6 9v6a3 3 0 0 0 3 3h6M9 6h6a3 3 0 0 1 3 3v6"/>' },
+    ],
+  },
+  {
     label: 'Communications',
     items: [
       { key: 'email', text: 'Email', href: 'email.html',

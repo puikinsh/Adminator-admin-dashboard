@@ -25,6 +25,8 @@ mkdirSync(OUT, { recursive: true });
 const SHOTS = [
   { slug: 'dashboard-light', path: '/index.html',     viewport: { width: 1440, height: 900 } },
   { slug: 'dashboard-dark',  path: '/index.html',     viewport: { width: 1440, height: 900 }, dark: true },
+  { slug: 'usage',           path: '/usage.html',       viewport: { width: 1440, height: 900 } },
+  { slug: 'automations',     path: '/automations.html', viewport: { width: 1440, height: 900 }, dark: true },
   { slug: 'workspace',       path: '/workspace.html', viewport: { width: 1440, height: 900 } },
   { slug: 'email',           path: '/email.html',     viewport: { width: 1440, height: 900 } },
   { slug: 'calendar',        path: '/calendar.html',  viewport: { width: 1440, height: 900 } },
@@ -53,6 +55,11 @@ async function capture(browser, shot) {
   process.stdout.write(`  → ${url}${shot.dark ? ' (dark)' : ''} ... `);
 
   await page.goto(url, { waitUntil: 'networkidle', timeout: 30000 });
+  if (shot.slug === 'automations') {
+    await page.locator('[data-automations-page][data-ready="true"]').waitFor();
+    await page.getByRole('button', { name: 'Run rules', exact: true }).click();
+    await page.locator('[data-review-queue]').getByRole('button', { name: /Acknowledge/ }).first().waitFor();
+  }
   // Let entry animations and chart/calendar/map renders settle.
   await page.waitForTimeout(1500);
 

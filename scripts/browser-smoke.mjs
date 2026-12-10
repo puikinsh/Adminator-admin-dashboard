@@ -3,6 +3,7 @@ import { readdir, mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { startPreview } from './preview.mjs';
 import { checkAnalystConversation, checkDashboardSalesLinks, checkSalesWorkflow } from './sales-smoke.mjs';
+import { checkOperations } from './operations-smoke.mjs';
 import { checkWorkspace } from './workspace-smoke.mjs';
 
 const pages = (await readdir(new URL('../src/', import.meta.url))).filter(f => f.endsWith('.html'));
@@ -36,7 +37,7 @@ try {
           if (request.url().startsWith(base)) errors.push(`Failed request: ${request.url()}`);
         });
         page.on('request', request => {
-          const feature = new URL(request.url()).pathname.match(/\/(?:vendor-)?(chartjs|fullcalendar|jsvectormap|sales-report|sales-analyst|workspace|member-directory|workspace-notifications)(?:\.[\w-]+)?\.(?:js|css)$/);
+          const feature = new URL(request.url()).pathname.match(/\/(?:vendor-)?(chartjs|fullcalendar|jsvectormap|sales-report|sales-analyst|ai-usage|automations|workspace|member-directory|workspace-notifications)(?:\.[\w-]+)?\.(?:js|css)$/);
           if (feature) features.add(feature[1]);
         });
         try {
@@ -89,7 +90,12 @@ try {
             expected.push(file === 'workspace.html' ? 'workspace' : 'member-directory');
             await page.getByRole('table', { name: 'Workspace members' }).waitFor();
           }
+          if (file === 'usage.html' || file === 'automations.html') {
+            expected.push(file === 'usage.html' ? 'ai-usage' : 'automations');
+            await page.locator('[data-ready="true"]').first().waitFor();
+          }
           assert.deepEqual([...features].sort(), expected.sort(), 'Only features required by this page should load initially');
+          if (file === 'usage.html') await checkOperations(page, base);
           if (file === 'workspace.html') await checkWorkspace(page, base);
           if (file === 'index.html') await checkDashboardSalesLinks(page);
           if (file === 'sales.html') await checkSalesWorkflow(page);

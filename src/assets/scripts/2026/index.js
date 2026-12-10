@@ -72,6 +72,18 @@ function initWorkspaceFeatures() {
       .then(({ initWorkspace }) => initWorkspace())
       .catch(() => showLoadError(workspace));
   }
+  const usage = document.querySelector('[data-usage-page]');
+  if (usage) {
+    import(/* webpackChunkName: "ai-usage" */ './usage.js')
+      .then(({ initUsage }) => initUsage())
+      .catch(() => showLoadError(usage));
+  }
+  const automations = document.querySelector('[data-automations-page]');
+  if (automations) {
+    import(/* webpackChunkName: "automations" */ './automations.js')
+      .then(({ initAutomations }) => initAutomations())
+      .catch(() => showLoadError(automations));
+  }
   const notifications = document.querySelector('[data-workspace-notifications]');
   const list = document.querySelector('[data-notification-list]');
   function loadNotifications() {

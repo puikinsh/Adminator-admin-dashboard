@@ -9,7 +9,7 @@
 [![No jQuery](https://img.shields.io/badge/jQuery-free-success.svg)](#tech-stack)
 [![Dark mode](https://img.shields.io/badge/dark%20mode-ready-5a0fc8.svg)](#theming)
 
-**Adminator 4** is a vanilla-JS dashboard template with 21 pages. Explore sales with a built-in analyst, manage workspace members, and switch between light and dark themes. Both demos run locally without an API key.
+**Adminator 4** is a vanilla-JS dashboard template with 23 pages. Explore sales with a built-in analyst, manage workspace members, and track AI usage against a budget. The demos run locally without an API key.
 
 > **Heads up — v4.0.0 is a ground-up rewrite.** New design system, new shell architecture, Bootstrap removed. If you prefer the previous design, the v3 codebase lives on the [`legacy-v3`](https://github.com/puikinsh/Adminator-admin-dashboard/tree/legacy-v3) branch and will continue to receive security updates.
 
@@ -273,12 +273,27 @@ Dashboard pages share a sidebar, topbar, footer, and theme. Authentication and e
 | Buttons           | Solid/soft/outline/ghost variants, sizes, icons, button groups       |
 | Basic Table       | Striped table with status tags and trend indicators                  |
 | Data Table        | Shared member directory with search, filters, sorting, selection, and CSV export |
+| AI usage & costs  | Filter sample spend, requests, and tokens by period and model, and set a monthly budget |
+| Automations       | Evaluate usage rules, inspect run history, and acknowledge flagged results |
 | Members & settings | Workspace preferences, invitations, access changes, and activity history |
 | Google Maps       | Embedded Google Map with offices table                               |
 | Vector Maps       | Real jsvectormap with city markers and continent KPIs                |
 | Blank             | Starter page with hero + empty card                                  |
 | Sign In / Sign Up | Split-screen auth with social buttons                                |
 | 404 / 500         | Themed error pages with gradient codes                               |
+
+### AI usage and automations
+
+In **AI usage & costs**, select a period or model to explore the report. Expand **Sample model rates** to see how input and output tokens are priced. The budget always covers all models for the current sample month. In **Automations**, set a budget threshold, choose **Run rules**, and inspect the measured value recorded for each rule. A triggered rule creates a flag you can acknowledge.
+
+The two pages use the same sample usage and fictional model prices. Budgets, rules, and run results stay in browser storage. Runs start on demand.
+
+<table>
+  <tr>
+    <td width="50%"><img src="screenshots/adminator-2026-usage.png" alt="AI usage report showing spend and budget"></td>
+    <td width="50%"><img src="screenshots/adminator-2026-automations.png" alt="Automation rules and run history"></td>
+  </tr>
+</table>
 
 ### Members and settings
 
