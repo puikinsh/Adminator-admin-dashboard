@@ -150,12 +150,14 @@
   /* Trim avatar margin */
   .avatar { margin-left: 2px; }
 
-  /* ---- Dropdowns: prevent off-screen overflow ---- */
+  /* Anchor open menus to the topbar so every trigger fits the viewport. */
+  .topbar-actions .dd-wrap { position: static; }
   .dd-menu {
     min-width: 0;
     width: calc(100vw - 16px);
     max-width: 360px;
-    right: -8px;            /* pin to viewport edge minus topbar padding (12px) */
+    top: calc(100% + 4px);
+    right: 8px;
   }
   .dd-menu.dd-profile {
     width: calc(100vw - 16px);

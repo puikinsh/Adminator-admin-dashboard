@@ -33,6 +33,8 @@ export const NAV = [
         icon: '<path d="M3 4h18v13H9l-5 4v-4H3zM7 13v-3m5 3V7m5 6V9"/>' },
       { key: 'docs', text: 'Documentation', href: 'https://adminator.colorlib.com/docs/', badge: { kind: 'new', text: 'DOCS' },
         icon: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>' },
+      { key: 'workspace', text: 'Members & settings', href: 'workspace.html',
+        icon: '<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 4v2"/>' },
       { key: 'pro', text: 'Go Pro', href: 'https://dashboardpack.com/?utm_source=colorlib&utm_medium=adminator-demo&utm_campaign=sidebar-go-pro', badge: { kind: 'pro', text: 'PRO' },
         icon: '<path d="M12 2 15 8l6.5 1-4.8 4.6L18 20l-6-3-6 3 1.3-6.4L2.5 9 9 8z"/>' },
     ],
@@ -102,7 +104,7 @@ function renderNavLink(item, activeKey) {
     : '';
   const external = /^https?:\/\//.test(item.href) ? ' target="_blank" rel="noopener noreferrer"' : '';
   return `
-    <a class="nav-link${active}" href="${item.href}"${external}>
+    <a class="nav-link${active}" href="${item.href}" aria-label="${item.text}"${active ? ' aria-current="page"' : ''}${external}>
       <svg viewBox="0 0 24 24">${item.icon}</svg>
       <span>${item.text}</span>
       ${badge}
@@ -116,7 +118,7 @@ function renderNavGroup(item, activeKey) {
     .join('');
   return `
     <div class="nav-item-group${open}" data-nav-group>
-      <a class="nav-link" href="javascript:void(0)" data-nav-toggle>
+      <a class="nav-link" href="javascript:void(0)" aria-label="${item.text}" data-nav-toggle>
         <svg viewBox="0 0 24 24">${item.icon}</svg>
         <span>${item.text}</span>
         ${CHEV}
@@ -149,16 +151,16 @@ function renderSidebar(activeKey) {
       </div>
       ${sections}
       <div class="sidebar-footer">
-        <div class="workspace">
+        <a class="workspace" href="workspace.html#profile" aria-label="View John Doe’s profile">
           <div class="workspace-avatar">JD</div>
           <div class="workspace-text">
             <div class="workspace-name">John Doe</div>
-            <div class="workspace-role">admin</div>
+            <div class="workspace-role">Owner</div>
           </div>
           <svg class="workspace-chev" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <path d="m7 9 5-5 5 5"/><path d="m7 15 5 5 5-5"/>
           </svg>
-        </div>
+        </a>
       </div>
     </aside>`;
 }
@@ -190,39 +192,16 @@ function renderTopbar(crumbsAttr) {
         </button>
 
         <div class="dd-wrap">
-          <button class="icon-btn" data-dropdown aria-label="Notifications">
+          <button class="icon-btn" data-dropdown data-workspace-notifications aria-controls="workspace-notifications" aria-label="Notifications">
             <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-            <span class="count danger">3</span>
           </button>
-          <div class="dd-menu" role="menu">
+          <div class="dd-menu" id="workspace-notifications" role="region" aria-label="Recent workspace activity">
             <div class="dd-head">
               <svg viewBox="0 0 24 24"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
               Notifications
             </div>
-            <div class="dd-list">
-              <a class="dd-item" href="#">
-                <div class="dd-avatar a1">JD</div>
-                <div class="dd-body">
-                  <div class="dd-text"><strong>John Doe</strong> liked your <em>post</em></div>
-                  <div class="dd-time">5 MIN AGO</div>
-                </div>
-              </a>
-              <a class="dd-item" href="#">
-                <div class="dd-avatar a2">MD</div>
-                <div class="dd-body">
-                  <div class="dd-text"><strong>Moo Doe</strong> liked your <em>cover image</em></div>
-                  <div class="dd-time">7 MIN AGO</div>
-                </div>
-              </a>
-              <a class="dd-item" href="#">
-                <div class="dd-avatar a3">LD</div>
-                <div class="dd-body">
-                  <div class="dd-text"><strong>Lee Doe</strong> commented on your <em>video</em></div>
-                  <div class="dd-time">10 MIN AGO</div>
-                </div>
-              </a>
-            </div>
-            <a class="dd-footer" href="#">View all notifications →</a>
+            <div class="dd-list" data-notification-list></div>
+            <a class="dd-footer" href="workspace.html#activity">View workspace activity →</a>
           </div>
         </div>
 
@@ -266,17 +245,17 @@ function renderTopbar(crumbsAttr) {
         <button class="icon-btn" id="themeToggle" aria-label="Toggle theme"></button>
 
         <div class="dd-wrap">
-          <div class="avatar" data-dropdown tabindex="0" role="button" aria-label="Account menu">JD</div>
-          <div class="dd-menu dd-profile" role="menu">
+          <button type="button" class="avatar" data-dropdown aria-controls="account-links" aria-label="Account menu">JD</button>
+          <div class="dd-menu dd-profile" id="account-links" role="navigation" aria-label="Account links">
             <div class="dd-profile-head">
               <div class="dd-profile-name">John Doe</div>
               <div class="dd-profile-email">john@adminator.app</div>
             </div>
-            <a class="dd-menu-item" href="#">
+            <a class="dd-menu-item" href="workspace.html#settings">
               <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
               Settings
             </a>
-            <a class="dd-menu-item" href="#">
+            <a class="dd-menu-item" href="workspace.html#profile">
               <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
               Profile
             </a>

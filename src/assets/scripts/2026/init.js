@@ -99,26 +99,32 @@ function initNavGroups() {
 function initDropdowns() {
   const closeAll = (except) => {
     document.querySelectorAll('.dd-wrap.is-open').forEach((w) => {
-      if (w !== except) w.classList.remove('is-open');
+      if (w === except) return;
+      w.classList.remove('is-open');
+      w.querySelector('[data-dropdown]').setAttribute('aria-expanded', 'false');
     });
   };
 
   document.querySelectorAll('[data-dropdown]').forEach((trigger) => {
     const wrap = trigger.closest('.dd-wrap');
     if (!wrap) return;
+    trigger.setAttribute('aria-expanded', 'false');
     trigger.addEventListener('click', (e) => {
       e.stopPropagation();
       const willOpen = !wrap.classList.contains('is-open');
       closeAll(wrap);
       wrap.classList.toggle('is-open', willOpen);
+      trigger.setAttribute('aria-expanded', String(willOpen));
     });
   });
 
   document.addEventListener('click', (e) => {
-    if (!e.target.closest('.dd-wrap')) closeAll();
+    if (!e.target.closest('.dd-wrap') || e.target.closest('.dd-menu a')) closeAll();
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') closeAll();
+    if (e.key !== 'Escape') return;
+    document.querySelector('.dd-wrap.is-open [data-dropdown]')?.focus();
+    closeAll();
   });
 }
 

@@ -59,10 +59,37 @@ function initSalesWorkspace() {
   });
 }
 
+function initWorkspaceFeatures() {
+  const directory = document.querySelector('[data-directory-demo]');
+  if (directory) {
+    import(/* webpackChunkName: "member-directory" */ './member-directory.js')
+      .then(({ mountMemberDirectory }) => mountMemberDirectory(directory))
+      .catch(() => showLoadError(directory));
+  }
+  const workspace = document.querySelector('[data-workspace]');
+  if (workspace) {
+    import(/* webpackChunkName: "workspace" */ './workspace.js')
+      .then(({ initWorkspace }) => initWorkspace())
+      .catch(() => showLoadError(workspace));
+  }
+  const notifications = document.querySelector('[data-workspace-notifications]');
+  const list = document.querySelector('[data-notification-list]');
+  function loadNotifications() {
+    import(/* webpackChunkName: "workspace-notifications" */ './workspace-notifications.js')
+      .then(({ initWorkspaceNotifications }) => initWorkspaceNotifications(list))
+      .catch(() => {
+        list.textContent = 'Activity could not load. Reopen notifications to retry.';
+        notifications.addEventListener('click', loadNotifications, { once: true });
+      });
+  }
+  notifications?.addEventListener('click', loadNotifications, { once: true });
+}
+
 function start() {
   mountShell();
   initShellBehaviors();
   initPalette();
+  initWorkspaceFeatures();
   initCharts();
   initVectorMaps();
   initCalendarPage();

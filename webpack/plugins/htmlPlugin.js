@@ -16,6 +16,7 @@ const titles = {
   'ui': 'Adminator · UI Elements',
   'buttons': 'Adminator · Buttons',
   'basic-table': 'Adminator · Basic Table',
+  'workspace': 'Adminator · Members & settings',
   'datatable': 'Adminator · Data Table',
   'google-maps': 'Adminator · Google Maps',
   'vector-maps': 'Adminator · Vector Maps',

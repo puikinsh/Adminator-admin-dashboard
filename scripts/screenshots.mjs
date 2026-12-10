@@ -25,6 +25,7 @@ mkdirSync(OUT, { recursive: true });
 const SHOTS = [
   { slug: 'dashboard-light', path: '/index.html',     viewport: { width: 1440, height: 900 } },
   { slug: 'dashboard-dark',  path: '/index.html',     viewport: { width: 1440, height: 900 }, dark: true },
+  { slug: 'workspace',       path: '/workspace.html', viewport: { width: 1440, height: 900 } },
   { slug: 'email',           path: '/email.html',     viewport: { width: 1440, height: 900 } },
   { slug: 'calendar',        path: '/calendar.html',  viewport: { width: 1440, height: 900 } },
   { slug: 'charts',          path: '/charts.html',    viewport: { width: 1440, height: 900 } },

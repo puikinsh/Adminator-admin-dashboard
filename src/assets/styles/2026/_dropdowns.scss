@@ -66,6 +66,7 @@
   color: var(--t-muted);
   line-height: 1.4;
   margin-bottom: 3px;
+  overflow-wrap: anywhere;
 }
 .dd-text strong { color: var(--t-base); font-weight: 600; }
 .dd-text em { color: var(--primary); font-style: normal; }

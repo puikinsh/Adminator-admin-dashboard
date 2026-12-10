@@ -9,7 +9,7 @@
 [![No jQuery](https://img.shields.io/badge/jQuery-free-success.svg)](#tech-stack)
 [![Dark mode](https://img.shields.io/badge/dark%20mode-ready-5a0fc8.svg)](#theming)
 
-**Adminator 4** is a 20-page vanilla-JS admin dashboard template with a token-driven CSS-variable design system, dark mode, and a sales analyst demo that works without an API key.
+**Adminator 4** is a vanilla-JS dashboard template with 21 pages. Explore sales with a built-in analyst, manage workspace members, and switch between light and dark themes. Both demos run locally without an API key.
 
 > **Heads up — v4.0.0 is a ground-up rewrite.** New design system, new shell architecture, Bootstrap removed. If you prefer the previous design, the v3 codebase lives on the [`legacy-v3`](https://github.com/puikinsh/Adminator-admin-dashboard/tree/legacy-v3) branch and will continue to receive security updates.
 
@@ -25,7 +25,7 @@
 
 ![Adminator 2026 — Dark Mode](screenshots/adminator-2026-dashboard-dark.png)
 
-### A few of the 20 pages
+### A few of the included pages
 
 <table>
   <tr>
@@ -195,7 +195,7 @@ npm run check
 # Serve the existing production build without recompiling (port 3001)
 npm run preview
 
-# Check all 20 pages in both themes at desktop and mobile widths
+# Browser checks for every page in both themes at desktop/mobile widths
 npx playwright install chromium
 npm run test:browser
 
@@ -231,7 +231,7 @@ The package ships both `src/` and a pre-built `dist/`. Import the source stylesh
 ```js
 // In a Sass-enabled bundler / app
 import 'adminator-admin-dashboard/src/assets/styles/2026/index.scss';
-// dist/index.html + 17 other prebuilt pages are also in node_modules
+// dist/index.html and the other prebuilt pages are also in node_modules
 ```
 
 Or copy the prebuilt files out of `node_modules/adminator-admin-dashboard/dist/` and serve them statically. Built CSS/JS filenames contain content hashes; use the references in the generated HTML instead of assuming a fixed `dist/style.css` filename.
@@ -256,7 +256,7 @@ Useful for design-system inspection, quick prototyping, or embedding a single pa
 
 ## Pages Included
 
-All 20 pages use the same theme system. The workspace pages share a sidebar, topbar, and footer.
+Dashboard pages share a sidebar, topbar, footer, and theme. Authentication and error pages use the same theme in a standalone layout.
 
 | Page              | Description                                                          |
 | ----------------- | -------------------------------------------------------------------- |
@@ -272,12 +272,19 @@ All 20 pages use the same theme system. The workspace pages share a sidebar, top
 | UI Elements       | Alerts, badges, progress, spinners, tabs, accordion, modal, tooltips |
 | Buttons           | Solid/soft/outline/ghost variants, sizes, icons, button groups       |
 | Basic Table       | Striped table with status tags and trend indicators                  |
-| Data Table        | Sortable + paginated table with filters, search, row selection       |
+| Data Table        | Shared member directory with search, filters, sorting, selection, and CSV export |
+| Members & settings | Workspace preferences, invitations, access changes, and activity history |
 | Google Maps       | Embedded Google Map with offices table                               |
 | Vector Maps       | Real jsvectormap with city markers and continent KPIs                |
 | Blank             | Starter page with hero + empty card                                  |
 | Sign In / Sign Up | Split-screen auth with social buttons                                |
 | 404 / 500         | Themed error pages with gradient codes                               |
+
+### Members and settings
+
+Open `workspace.html` to try managing a team. Invite a member, change a role, or suspend and restore access. The activity tab and the topbar notifications show those changes. The directory on `datatable.html` reads the same records. The demo stores changes in this browser on this origin. Invites and roles are simulated locally. A deployed app needs its own email and authorization services.
+
+![Workspace member directory](screenshots/adminator-2026-workspace.png)
 
 ### Sales report and analyst
 
@@ -311,7 +318,7 @@ The full architecture is documented in [CLAUDE.md](CLAUDE.md). The short version
 
 ```text
 src/
-├── *.html                       # 20 page templates
+├── *.html                       # Page templates
 └── assets/
     ├── scripts/2026/            # Runtime modules
     │   ├── index.js             # entry: imports SCSS, mounts shell, runs init

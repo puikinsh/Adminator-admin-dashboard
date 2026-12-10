@@ -3,6 +3,7 @@ import { readdir, mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { startPreview } from './preview.mjs';
 import { checkAnalystConversation, checkDashboardSalesLinks, checkSalesWorkflow } from './sales-smoke.mjs';
+import { checkWorkspace } from './workspace-smoke.mjs';
 
 const pages = (await readdir(new URL('../src/', import.meta.url))).filter(f => f.endsWith('.html'));
 assert(pages.length > 0, 'Expected page templates in src/');
@@ -35,7 +36,7 @@ try {
           if (request.url().startsWith(base)) errors.push(`Failed request: ${request.url()}`);
         });
         page.on('request', request => {
-          const feature = new URL(request.url()).pathname.match(/\/(?:vendor-)?(chartjs|fullcalendar|jsvectormap|sales-report|sales-analyst)(?:\.[\w-]+)?\.(?:js|css)$/);
+          const feature = new URL(request.url()).pathname.match(/\/(?:vendor-)?(chartjs|fullcalendar|jsvectormap|sales-report|sales-analyst|workspace|member-directory|workspace-notifications)(?:\.[\w-]+)?\.(?:js|css)$/);
           if (feature) features.add(feature[1]);
         });
         try {
@@ -84,7 +85,12 @@ try {
             expected.push('sales-analyst');
             await page.locator('[data-analyst-answer]').first().waitFor();
           }
+          if (file === 'workspace.html' || file === 'datatable.html') {
+            expected.push(file === 'workspace.html' ? 'workspace' : 'member-directory');
+            await page.getByRole('table', { name: 'Workspace members' }).waitFor();
+          }
           assert.deepEqual([...features].sort(), expected.sort(), 'Only features required by this page should load initially');
+          if (file === 'workspace.html') await checkWorkspace(page, base);
           if (file === 'index.html') await checkDashboardSalesLinks(page);
           if (file === 'sales.html') await checkSalesWorkflow(page);
           if (file === 'analyst.html') await checkAnalystConversation(page);
