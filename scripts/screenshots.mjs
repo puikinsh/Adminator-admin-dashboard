@@ -30,6 +30,7 @@ const SHOTS = [
   { slug: 'workspace',       path: '/workspace.html', viewport: { width: 1440, height: 900 } },
   { slug: 'email',           path: '/email.html?thread=dependencies', viewport: { width: 1440, height: 900 } },
   { slug: 'compose-mobile', path: '/compose.html?reply=dependencies', viewport: { width: 390, height: 844 }, dark: true },
+  { slug: 'chat-members-mobile', path: '/chat.html', viewport: { width: 390, height: 844 }, dark: true },
   { slug: 'chat-mobile',     path: '/chat.html?thread=sara', viewport: { width: 390, height: 844 }, dark: true },
   { slug: 'tasks-mobile',    path: '/index.html#tasks', viewport: { width: 390, height: 844 } },
   { slug: 'calendar',        path: '/calendar.html',  viewport: { width: 1440, height: 900 } },
@@ -72,6 +73,15 @@ async function capture(browser, shot) {
     const tasks = page.locator('[data-dashboard-tasks][data-ready="true"]');
     await tasks.waitFor();
     await tasks.evaluate(card => card.scrollIntoView({ block: 'start' }));
+  }
+  if (shot.slug === 'chat-members-mobile') {
+    await page.locator('[data-chat-page][data-ready="true"]').waitFor();
+    await page.getByRole('button', { name: 'New message', exact: true }).click();
+    await page.getByRole('dialog', { name: 'New message' }).waitFor();
+  }
+  if (shot.slug === 'charts') {
+    await page.locator('[data-chart-explorer][data-ready="true"]').waitFor();
+    await page.getByRole('button', { name: 'Quarter', exact: true }).click();
   }
   if (shot.slug === 'chat-mobile') {
     await page.locator('[data-chat-page][data-ready="true"]').waitFor();

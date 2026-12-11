@@ -28,6 +28,17 @@ describe('member directory', () => {
     vi.unstubAllGlobals();
   });
 
+  it('opens the canonical chat for eligible members and omits the action for self, pending and suspended profiles', () => {
+    directory.openMember('USR-1042');
+    expect(find('a[aria-label="Message Sara Kim"]').getAttribute('href')).toBe('chat.html?thread=sara');
+    directory.openMember('USR-1033');
+    expect(find('a[aria-label="Message Carla Brun"]').getAttribute('href')).toBe('chat.html?thread=USR-1033');
+    for (const id of [OWNER_ID, 'USR-1038', 'USR-1034']) {
+      directory.openMember(id);
+      expect(find('dialog a[href^="chat.html"]')).toBeNull();
+    }
+  });
+
   it('combines search, role, and status filters and clears an empty result', () => {
     update('[data-role]', 'admin');
     update('[data-status]', 'active');

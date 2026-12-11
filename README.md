@@ -31,7 +31,7 @@
   <tr>
     <td align="center" width="33%"><img src="screenshots/adminator-2026-email.png" alt="Email"><br><strong>Email</strong> — responsive inbox and thread reader</td>
     <td align="center" width="33%"><img src="screenshots/adminator-2026-calendar.png" alt="Calendar"><br><strong>Calendar</strong> — editable events and calendar views</td>
-    <td align="center" width="33%"><img src="screenshots/adminator-2026-charts.png" alt="Charts"><br><strong>Charts</strong> — themed Chart.js</td>
+    <td align="center" width="33%"><img src="screenshots/adminator-2026-charts.png" alt="Charts"><br><strong>Charts</strong> — revenue by month, quarter, or year</td>
   </tr>
   <tr>
     <td align="center"><img src="screenshots/adminator-2026-forms.png" alt="Forms"><br><strong>Forms</strong> — profile settings and drafts</td>
@@ -265,9 +265,9 @@ Dashboard pages share a sidebar, topbar, footer, and theme. Authentication and e
 | AI sales analyst  | Ask about a report from its chart or the full-page analyst and open the contributing orders |
 | Email             | Responsive thread reader with search, drafts, Sent, and archive    |
 | Calendar          | Create, edit, filter, and delete events in FullCalendar day, week, month, and agenda views           |
-| Chat              | Searchable conversations with per-thread drafts and persistent message history              |
+| Chat              | Direct messages from the workspace directory, saved drafts, and conversation history              |
 | Compose           | Local message and reply editor with persistent drafts             |
-| Charts            | 6 themed Chart.js examples (line, bar, doughnut, radar, area, stack) |
+| Charts            | Six themed charts with a revenue table, shareable grouping, and PNG export |
 | Forms             | Edit a local profile, resume a draft, and fix field validation errors |
 | UI Elements       | Keyboard-accessible tabs, disclosures, tooltips, and a confirmation dialog with undo |
 | Buttons           | Solid/soft/outline/ghost variants, sizes, icons, button groups       |
@@ -292,9 +292,15 @@ In **UI Elements**, use the arrow keys to switch tabs. Open the sample project's
 
 In **Tasks**, choose **Add task**, select a workspace member, and set a due date. Select the due date to open the same task in Calendar. Reschedule it by editing its due date or dragging it on the calendar. Completing or reopening the task on either page updates both. Tasks are saved in this browser on this origin.
 
+### Charts
+
+In **Charts**, choose **Month**, **Quarter**, or **Year** to group the sample revenue for 2025 and 2026. **View data** shows the figures behind the chart. The page URL keeps the grouping when you reload or share it. **Export PNG** downloads an image of the selected revenue view in the current theme.
+
 ### Chat and Calendar
 
-In **Chat**, pick a conversation and start typing. Switch to another thread or reload the page, then return to finish the draft. **Send** adds the message to that conversation. The topbar **Messages** button opens your most recent chats from any dashboard page. In the sample conversation with Sara Kim, **Open in calendar** takes you to the pricing meeting she shared.
+In **Chat**, choose **New message** and search for an active workspace member. You can also open a member’s profile in **Members & settings** or **Data Table** and choose **Message** to reach the same conversation.
+
+Pick a conversation and start typing. Switch to another thread or reload the page, then return to finish the draft. **Send** adds the message to that conversation. The topbar **Messages** button opens your most recent chats from any dashboard page. In the sample conversation with Sara Kim, **Open in calendar** takes you to the pricing meeting she shared.
 
 In **Calendar**, choose **New event** or open an existing event to edit it. Use the calendar filters and the day, week, month, or agenda view to find it again. Chat and calendar changes are stored in the current browser on this origin.
 

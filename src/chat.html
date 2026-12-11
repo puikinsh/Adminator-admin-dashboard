@@ -35,7 +35,10 @@
           <section class="chat-shell" aria-label="Team chat" data-chat-shell hidden>
             <aside class="chat-rail" aria-label="Conversations">
               <div class="chat-rail-head">
-                <h2 class="chat-rail-title">Direct messages<span class="meta" data-chat-count></span></h2>
+                <div class="chat-rail-title-row">
+                  <h2 class="chat-rail-title">Direct messages<span class="meta" data-chat-count></span></h2>
+                  <button type="button" class="btn btn--ghost btn--sm chat-new" data-chat-new aria-haspopup="dialog">New message</button>
+                </div>
                 <div class="chat-search">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
                   <input type="search" aria-label="Search conversations" placeholder="Search conversations…" data-chat-search>
@@ -66,6 +69,17 @@
               </form>
             </section>
           </section>
+          <dialog class="chat-member-picker" aria-labelledby="chat-picker-title" data-chat-picker>
+            <div class="chat-picker-head">
+              <h2 class="card-title" id="chat-picker-title">New message</h2>
+              <button type="button" class="btn btn--ghost" data-chat-cancel>Cancel</button>
+            </div>
+            <label class="field">
+              <span class="field-label">Search members</span>
+              <input class="input" type="search" placeholder="Name, email or department" autocomplete="off" data-chat-member-search>
+            </label>
+            <nav class="chat-member-results" aria-label="Workspace members" data-chat-members></nav>
+          </dialog>
         </main>
         <div data-shell-footer></div>
       </div>

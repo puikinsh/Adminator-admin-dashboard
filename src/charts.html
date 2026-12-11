@@ -24,50 +24,48 @@
       <div data-shell-sidebar></div>
       <div class="main">
         <div data-shell-topbar></div>
-        <main class="content">
+        <main class="content" data-chart-explorer>
         <section class="hero">
           <div class="hero-text">
-            <span class="eyebrow">Components · 04</span>
             <h1 class="hero-title">Charts</h1>
-            <p class="hero-sub">Real Chart.js charts wired to the 2026 tokens — line, bar, area, doughnut, radar, stacked. They re-render automatically on theme toggle.</p>
-          </div>
-          <div class="hero-actions">
-            <button class="btn btn--ghost">
-              <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
-              Export PNG
-            </button>
-            <button class="btn btn--primary">
-              <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-              New chart
-            </button>
+            <p class="hero-sub">Compare sample revenue for 2025 and 2026, then explore acquisition, device use and engagement.</p>
           </div>
         </section>
 
         <div class="grid">
-
-          <!-- Revenue line -->
-          <section class="col-12 card">
+          <section class="col-12 card revenue-explorer" aria-labelledby="revenue-title">
             <div class="card-head">
-              <div class="card-title-wrap">
-                <span class="eyebrow">Revenue</span>
-                <h2 class="card-title">Year-over-year</h2>
-              </div>
-              <div class="demo-row" style="gap: 6px;">
-                <div class="btn-group">
-                  <button class="btn btn--ghost btn--sm">M</button>
-                  <button class="btn btn--ghost btn--sm is-active">Q</button>
-                  <button class="btn btn--ghost btn--sm">Y</button>
-                </div>
+              <h2 class="card-title" id="revenue-title">Year-over-year revenue</h2>
+              <div class="revenue-periods" role="group" aria-label="Group revenue by">
+                <button class="btn btn--ghost" type="button" data-revenue-group="month" aria-pressed="true" disabled>Month</button>
+                <button class="btn btn--ghost" type="button" data-revenue-group="quarter" aria-pressed="false" disabled>Quarter</button>
+                <button class="btn btn--ghost" type="button" data-revenue-group="year" aria-pressed="false" disabled>Year</button>
               </div>
             </div>
             <div class="chart-canvas-wrap" style="height: 280px;">
-              <canvas data-chart-key="revenue-line"></canvas>
+              <canvas data-chart-key="revenue-line" role="img" aria-label="Revenue by month for 2026 and 2025"></canvas>
             </div>
-            <div class="chart-meta-row">
-              <div class="chart-meta-cell"><span class="chart-meta-label">Total · 2026</span><span class="chart-meta-value">$1.24M</span></div>
-              <div class="chart-meta-cell"><span class="chart-meta-label">YoY</span><span class="chart-meta-value up">+38.2%</span></div>
-              <div class="chart-meta-cell"><span class="chart-meta-label">Best month</span><span class="chart-meta-value">Dec</span></div>
-              <div class="chart-meta-cell"><span class="chart-meta-label">Forecast</span><span class="chart-meta-value">$2.1M</span></div>
+            <div class="revenue-footer">
+              <dl class="chart-meta-row">
+                <div class="chart-meta-cell"><dt class="chart-meta-label">2026 revenue</dt><dd class="chart-meta-value" data-revenue-current></dd></div>
+                <div class="chart-meta-cell"><dt class="chart-meta-label">2025 revenue</dt><dd class="chart-meta-value" data-revenue-previous></dd></div>
+                <div class="chart-meta-cell"><dt class="chart-meta-label">Year-over-year</dt><dd class="chart-meta-value" data-revenue-change></dd></div>
+              </dl>
+              <div class="revenue-actions">
+                <button class="btn btn--ghost" type="button" data-revenue-toggle aria-controls="revenue-data" aria-expanded="false" disabled>View data</button>
+                <button class="btn btn--primary" type="button" data-revenue-export disabled>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                  Export PNG
+                </button>
+              </div>
+            </div>
+            <p class="chart-export-status" role="status" data-export-status></p>
+            <div class="table-scroll" id="revenue-data" hidden>
+              <table class="table chart-data-table">
+                <caption>Revenue by month</caption>
+                <thead><tr><th scope="col">Period</th><th scope="col">2026</th><th scope="col">2025</th></tr></thead>
+                <tbody></tbody>
+              </table>
             </div>
           </section>
 
@@ -78,11 +76,17 @@
                 <span class="eyebrow">Acquisition</span>
                 <h2 class="card-title">Channels</h2>
               </div>
-              <a class="card-action" href="#">View all <svg viewBox="0 0 24 24"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a>
             </div>
             <div class="chart-canvas-wrap" style="height: 240px;">
-              <canvas data-chart-key="channels-bar"></canvas>
+              <canvas data-chart-key="channels-bar" role="img" aria-label="Visitors by acquisition channel"></canvas>
             </div>
+            <details class="chart-channel-data">
+              <summary>View channel data</summary>
+              <table class="table chart-data-table" aria-label="Visitors by acquisition channel">
+                <thead><tr><th scope="col">Channel</th><th scope="col">Visitors</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </details>
           </section>
 
           <!-- Devices doughnut -->
@@ -95,7 +99,7 @@
               <span class="badge primary">42K SESSIONS</span>
             </div>
             <div class="chart-canvas-wrap" style="height: 240px;">
-              <canvas data-chart-key="devices-doughnut"></canvas>
+              <canvas data-chart-key="devices-doughnut" role="img" aria-label="Sessions by device"></canvas>
             </div>
           </section>
 
@@ -108,7 +112,7 @@
               </div>
             </div>
             <div class="chart-canvas-wrap" style="height: 280px;">
-              <canvas data-chart-key="sources-radar"></canvas>
+              <canvas data-chart-key="sources-radar" role="img" aria-label="Product scores compared with a competitor"></canvas>
             </div>
           </section>
 
@@ -121,7 +125,7 @@
               </div>
             </div>
             <div class="chart-canvas-wrap" style="height: 280px;">
-              <canvas data-chart-key="mrr-stacked"></canvas>
+              <canvas data-chart-key="mrr-stacked" role="img" aria-label="Quarterly recurring revenue by plan"></canvas>
             </div>
           </section>
 
@@ -133,12 +137,12 @@
                 <h2 class="card-title">Sessions trend</h2>
               </div>
               <div class="chart-meta-row" style="border: 0; padding: 0; margin: 0; gap: 24px;">
-                <div class="chart-meta-cell"><span class="chart-meta-label">Today</span><span class="chart-meta-value">432</span></div>
-                <div class="chart-meta-cell"><span class="chart-meta-label">7d avg</span><span class="chart-meta-value">388</span></div>
+                <div class="chart-meta-cell"><span class="chart-meta-label">Today</span><span class="chart-meta-value" data-latest-sessions></span></div>
+                <div class="chart-meta-cell"><span class="chart-meta-label">7d avg</span><span class="chart-meta-value" data-weekly-sessions></span></div>
               </div>
             </div>
             <div class="chart-canvas-wrap" style="height: 220px;">
-              <canvas data-chart-key="sessions-area"></canvas>
+              <canvas data-chart-key="sessions-area" role="img" aria-label="Sessions over the last 30 days"></canvas>
             </div>
           </section>
         </div>

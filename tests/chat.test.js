@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import template from '../src/chat.html?raw';
 import { initChat } from '../src/assets/scripts/2026/chat.js';
+import { setMemberStatus } from '../src/assets/scripts/2026/workspace-store.js';
 import { readChats, saveChatDraft, sendChatDraft } from '../src/assets/scripts/2026/chat-store.js';
 
 const find = name => document.querySelector(`[data-chat-${name}]`);
@@ -13,6 +14,9 @@ function mount(query = '') {
   history.replaceState(null, '', `/chat.html${query}`);
   const html = new DOMParser().parseFromString(template, 'text/html');
   document.body.replaceChildren(html.querySelector('[data-chat-page]'));
+  const dialog = find('picker');
+  dialog.showModal = () => { dialog.open = true; };
+  dialog.close = () => { dialog.open = false; };
   dispose = initChat();
 }
 
@@ -36,7 +40,7 @@ describe('Team chat', () => {
     expect(find('page').dataset.view).toBe('list');
     expect(find('list').children).toHaveLength(8);
     type('search', 'engineering');
-    expect(find('list').children).toHaveLength(1);
+    expect(find('list').children).toHaveLength(2);
     expect(threadLink('leo').getAttribute('href')).toBe('chat.html?thread=leo');
     threadLink('leo').click();
     expect(find('page').dataset.view).toBe('thread');
@@ -105,6 +109,114 @@ describe('Team chat', () => {
     submit();
     expect(get('sara').messages.at(-1).body).toBe('Keep my working copy.');
     expect(get('sara').draft).toBeNull();
+  });
+
+  it('starts a new workspace contact without adding an empty conversation and reuses the same draft and history', () => {
+    mount();
+    find('new').click();
+    expect(find('picker').open).toBe(true);
+    type('member-search', 'c.brun@');
+    const link = find('members').querySelector('a');
+    expect(link.getAttribute('aria-label')).toBe('Carla Brun');
+    link.click();
+    expect(location.search).toBe('?thread=USR-1033');
+    expect(find('name').textContent).toBe('Carla Brun');
+    expect(find('messages').textContent).toContain('Start a conversation');
+    expect(threadLink('USR-1033')).toBeNull();
+    expect(get('USR-1033')).toBeUndefined();
+    type('input', 'Could you review the report?');
+    expect(threadLink('USR-1033').textContent).toContain('Draft');
+    mount('?thread=USR-1033');
+    expect(find('input').value).toBe('Could you review the report?');
+    submit();
+    mount();
+    expect(readChats()[0].id).toBe('USR-1033');
+    expect(readChats().filter(thread => thread.id === 'USR-1033')).toHaveLength(1);
+    threadLink('USR-1033').click();
+    expect(find('messages').querySelectorAll('article')).toHaveLength(1);
+    expect(find('input').value).toBe('');
+  });
+
+  it('recovers the first unsaved message from the picker when browser storage is full', () => {
+    mount('?thread=USR-1033');
+    const storage = window.localStorage;
+    const owner = Object.hasOwn(storage, 'setItem') ? storage : Object.getPrototypeOf(storage);
+    const blocked = vi.spyOn(owner, 'setItem').mockImplementation(() => { throw new Error('Quota'); });
+    type('input', 'Retain the first note');
+    find('back').click();
+    expect(threadLink('USR-1033')).toBeNull();
+    find('new').click();
+    type('member-search', 'Carla');
+    find('members').querySelector('a').click();
+    expect(find('input').value).toBe('Retain the first note');
+    expect(find('status').textContent).toContain('Could not save');
+    blocked.mockRestore();
+    submit();
+    expect(get('USR-1033').messages[0].body).toBe('Retain the first note');
+  });
+
+  it('dismisses the picker on the first Escape with a populated search and restores launcher focus', () => {
+    mount();
+    find('new').click();
+    type('member-search', 'Engineering');
+    const key = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+    find('member-search').dispatchEvent(key);
+    expect(key.defaultPrevented).toBe(true);
+    expect(find('picker').open).toBe(false);
+    expect(document.activeElement).toBe(find('new'));
+    find('new').click();
+    find('cancel').click();
+    expect(document.activeElement).toBe(find('new'));
+    find('new').click();
+    find('picker').dispatchEvent(new Event('cancel', { cancelable: true }));
+    expect(find('picker').open).toBe(false);
+    expect(document.activeElement).toBe(find('new'));
+  });
+
+  it('uses the existing seeded identity and excludes self, inactive members and the bot from the member picker', () => {
+    mount();
+    find('new').click();
+    expect(find('members').textContent).not.toMatch(/John Doe|Yuki Tanaka|Paolo Vega|Finance Bot/);
+    type('member-search', 'not found');
+    expect(find('members').textContent).toContain('No matching members');
+    type('member-search', 'Sara');
+    expect(find('members').querySelector('a').getAttribute('href')).toBe('chat.html?thread=sara');
+    find('members').querySelector('a').click();
+    expect(find('messages').querySelector('a').textContent).toBe('Open in calendar');
+    expect(document.activeElement).toBe(find('name'));
+  });
+
+  it('closes messaging access on suspension, preserves history and resumes the draft on reactivation', () => {
+    mount('?thread=USR-1033');
+    type('input', 'Initial note');
+    submit();
+    type('input', 'Keep this draft');
+    const draft = get('USR-1033').draft;
+    setMemberStatus('USR-1033', 'suspended');
+    expect(find('input').readOnly).toBe(true);
+    expect(find('input').value).toBe('Keep this draft');
+    expect(find('messages').textContent).toContain('Initial note');
+    expect(() => sendChatDraft('USR-1033', draft)).toThrow('unavailable');
+    expect(() => saveChatDraft('USR-1033', draft, 'new text')).toThrow('unavailable');
+    setMemberStatus('USR-1033', 'active');
+    expect(find('input').readOnly).toBe(false);
+    submit();
+    expect(get('USR-1033').messages).toHaveLength(2);
+  });
+
+  it('does not expose a different recipient for unknown, self or newly suspended empty links', () => {
+    for (const id of ['unrecognized', '__proto__', 'USR-1043', 'USR-1034']) {
+      mount(`?thread=${id}`);
+      expect(find('name').textContent).toBe('Conversation unavailable');
+      expect(find('form').hidden).toBe(true);
+    }
+    mount('?thread=USR-1033');
+    setMemberStatus('USR-1033', 'suspended');
+    expect(find('form').hidden).toBe(true);
+    expect(find('messages').querySelector('a').href).toMatch(/chat.html$/);
+    setMemberStatus('USR-1033', 'active');
+    expect(find('form').hidden).toBe(false);
+    expect(find('name').textContent).toBe('Carla Brun');
   });
 
   it('rejects stale drafts and makes retrying a sent draft idempotent', () => {
