@@ -24,16 +24,16 @@
       <div data-shell-sidebar></div>
       <div class="main">
         <div data-shell-topbar></div>
-        <main class="content">
+        <main class="content" data-basic-table>
         <section class="hero">
           <div class="hero-text">
             <span class="eyebrow">Components · Tables</span>
             <h1 class="hero-title">Basic table</h1>
-            <p class="hero-sub">A clean, theme-aware table — striped, hover-aware, with status badges and trend indicators.</p>
+            <p class="hero-sub">Find an April order, export the results, or check which services need attention.</p>
           </div>
           <div class="hero-actions">
-            <button class="btn btn--ghost">
-              <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
+            <button type="button" class="btn btn--ghost" data-orders-export disabled>
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
               Export CSV
             </button>
           </div>
@@ -44,20 +44,35 @@
             <div class="card-head">
               <div class="card-title-wrap">
                 <span class="eyebrow">Sales · April 2026</span>
-                <h2 class="card-title">Monthly orders</h2>
+                <h2 class="card-title" id="orders-title">Monthly orders</h2>
               </div>
-              <span class="badge primary">14 RECORDS</span>
             </div>
-            <div class="table-scroll">
-            <table class="table">
+            <div class="orders-toolbar">
+              <label class="field">
+                <span class="field-label">Search orders</span>
+                <input type="search" class="input" placeholder="Order number or customer" data-orders-search>
+              </label>
+              <label class="field">
+                <span class="field-label" id="orders-status-label">Order status</span>
+                <select class="select" aria-labelledby="orders-status-label" data-orders-status>
+                  <option value="">All statuses</option>
+                  <option>Active</option>
+                  <option>Past due</option>
+                  <option>Cancelled</option>
+                </select>
+              </label>
+              <button type="button" class="card-action" data-orders-reset disabled>Reset table</button>
+            </div>
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Scroll monthly orders">
+            <table class="table" id="orders-table" aria-labelledby="orders-title">
               <thead>
                 <tr>
-                  <th>Order</th>
-                  <th>Customer</th>
-                  <th>Plan</th>
-                  <th>Status</th>
-                  <th>Date</th>
-                  <th style="text-align: right;">Amount</th>
+                  <th scope="col"><button type="button" data-orders-sort="order">Order <span class="sort-indicator" aria-hidden="true"></span></button></th>
+                  <th scope="col"><button type="button" data-orders-sort="customer">Customer <span class="sort-indicator" aria-hidden="true"></span></button></th>
+                  <th scope="col"><button type="button" data-orders-sort="plan">Plan <span class="sort-indicator" aria-hidden="true"></span></button></th>
+                  <th scope="col"><button type="button" data-orders-sort="status">Status <span class="sort-indicator" aria-hidden="true"></span></button></th>
+                  <th scope="col"><button type="button" data-orders-sort="date">Date <span class="sort-indicator" aria-hidden="true"></span></button></th>
+                  <th scope="col"><button type="button" data-orders-sort="amount">Amount <span class="sort-indicator" aria-hidden="true"></span></button></th>
                 </tr>
               </thead>
               <tbody>
@@ -66,101 +81,152 @@
                   <td>Sara Kim</td>
                   <td><span class="tag t-info">Pro · annual</span></td>
                   <td><span class="tag t-active">Active</span></td>
-                  <td class="cell-date">Apr 22</td>
-                  <td class="cell-price pos">$228</td>
+                  <td class="cell-date"><time datetime="2026-04-22">Apr 22</time></td>
+                  <td class="cell-price pos"><data value="228">$228</data></td>
                 </tr>
                 <tr>
                   <td class="cell-name">#1041</td>
                   <td>Leo Reyes</td>
                   <td><span class="tag t-new">Team · monthly</span></td>
                   <td><span class="tag t-active">Active</span></td>
-                  <td class="cell-date">Apr 22</td>
-                  <td class="cell-price pos">$49</td>
+                  <td class="cell-date"><time datetime="2026-04-22">Apr 22</time></td>
+                  <td class="cell-price pos"><data value="49">$49</data></td>
                 </tr>
                 <tr>
                   <td class="cell-name">#1040</td>
                   <td>Mira Doe</td>
                   <td><span class="tag t-info">Pro · annual</span></td>
                   <td><span class="tag t-old">Past due</span></td>
-                  <td class="cell-date">Apr 20</td>
-                  <td class="cell-price">$228</td>
+                  <td class="cell-date"><time datetime="2026-04-20">Apr 20</time></td>
+                  <td class="cell-price"><data value="228">$228</data></td>
                 </tr>
                 <tr>
                   <td class="cell-name">#1039</td>
                   <td>Anya Trent</td>
                   <td><span class="tag t-used">Free</span></td>
                   <td><span class="tag t-active">Active</span></td>
-                  <td class="cell-date">Apr 19</td>
-                  <td class="cell-price">$0</td>
+                  <td class="cell-date"><time datetime="2026-04-19">Apr 19</time></td>
+                  <td class="cell-price"><data value="0">$0</data></td>
                 </tr>
                 <tr>
                   <td class="cell-name">#1038</td>
                   <td>Paolo Vega</td>
                   <td><span class="tag t-new">Team · monthly</span></td>
                   <td><span class="tag t-active">Active</span></td>
-                  <td class="cell-date">Apr 18</td>
-                  <td class="cell-price pos">$49</td>
+                  <td class="cell-date"><time datetime="2026-04-18">Apr 18</time></td>
+                  <td class="cell-price pos"><data value="49">$49</data></td>
                 </tr>
                 <tr>
                   <td class="cell-name">#1037</td>
                   <td>Jess Choi</td>
                   <td><span class="tag t-info">Pro · monthly</span></td>
                   <td><span class="tag t-unavail">Cancelled</span></td>
-                  <td class="cell-date">Apr 17</td>
-                  <td class="cell-price neg">−$19</td>
+                  <td class="cell-date"><time datetime="2026-04-17">Apr 17</time></td>
+                  <td class="cell-price neg"><data value="-19">−$19</data></td>
                 </tr>
                 <tr>
                   <td class="cell-name">#1036</td>
                   <td>Rita Gomez</td>
                   <td><span class="tag t-info">Pro · annual</span></td>
                   <td><span class="tag t-active">Active</span></td>
-                  <td class="cell-date">Apr 17</td>
-                  <td class="cell-price pos">$228</td>
+                  <td class="cell-date"><time datetime="2026-04-17">Apr 17</time></td>
+                  <td class="cell-price pos"><data value="228">$228</data></td>
                 </tr>
                 <tr>
                   <td class="cell-name">#1035</td>
                   <td>Marcus Wei</td>
                   <td><span class="tag t-new">Team · annual</span></td>
                   <td><span class="tag t-active">Active</span></td>
-                  <td class="cell-date">Apr 16</td>
-                  <td class="cell-price pos">$540</td>
+                  <td class="cell-date"><time datetime="2026-04-16">Apr 16</time></td>
+                  <td class="cell-price pos"><data value="540">$540</data></td>
+                </tr>
+                <tr>
+                  <td class="cell-name">#1034</td>
+                  <td>Jules Park</td>
+                  <td><span class="tag t-info">Pro · monthly</span></td>
+                  <td><span class="tag t-old">Past due</span></td>
+                  <td class="cell-date"><time datetime="2026-04-15">Apr 15</time></td>
+                  <td class="cell-price"><data value="19">$19</data></td>
+                </tr>
+                <tr>
+                  <td class="cell-name">#1033</td>
+                  <td>Carla Silva</td>
+                  <td><span class="tag t-new">Team · annual</span></td>
+                  <td><span class="tag t-active">Active</span></td>
+                  <td class="cell-date"><time datetime="2026-04-13">Apr 13</time></td>
+                  <td class="cell-price pos"><data value="540">$540</data></td>
+                </tr>
+                <tr>
+                  <td class="cell-name">#1032</td>
+                  <td>Theo Walsh</td>
+                  <td><span class="tag t-new">Team · monthly</span></td>
+                  <td><span class="tag t-unavail">Cancelled</span></td>
+                  <td class="cell-date"><time datetime="2026-04-11">Apr 11</time></td>
+                  <td class="cell-price neg"><data value="-49">−$49</data></td>
+                </tr>
+                <tr>
+                  <td class="cell-name">#1031</td>
+                  <td>Inez Cruz</td>
+                  <td><span class="tag t-info">Pro · monthly</span></td>
+                  <td><span class="tag t-active">Active</span></td>
+                  <td class="cell-date"><time datetime="2026-04-08">Apr 8</time></td>
+                  <td class="cell-price pos"><data value="19">$19</data></td>
+                </tr>
+                <tr>
+                  <td class="cell-name">#1030</td>
+                  <td>Omar Ali</td>
+                  <td><span class="tag t-used">Free</span></td>
+                  <td><span class="tag t-active">Active</span></td>
+                  <td class="cell-date"><time datetime="2026-04-05">Apr 5</time></td>
+                  <td class="cell-price"><data value="0">$0</data></td>
+                </tr>
+                <tr>
+                  <td class="cell-name">#1029</td>
+                  <td>Noa Cohen</td>
+                  <td><span class="tag t-new">Team · monthly</span></td>
+                  <td><span class="tag t-old">Past due</span></td>
+                  <td class="cell-date"><time datetime="2026-04-02">Apr 2</time></td>
+                  <td class="cell-price"><data value="49">$49</data></td>
                 </tr>
               </tbody>
             </table>
             </div>
-            <div style="display: flex; justify-content: space-between; align-items: center; padding-top: 18px; margin-top: 8px; border-top: 1px solid var(--border-soft); font-size: 12px; color: var(--t-muted);">
-              <span>Showing <strong style="color: var(--t-base);">8 of 14</strong> orders</span>
-              <a class="card-action" href="#">View all <svg viewBox="0 0 24 24"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a>
+            <p class="orders-empty" data-orders-empty hidden>No orders match your search and status.</p>
+            <div class="data-foot">
+              <span data-orders-count role="status">14 orders</span>
+              <button type="button" class="card-action" aria-controls="orders-table" data-orders-expand hidden>Show all orders</button>
             </div>
           </section>
 
           <section class="col-12 card">
             <div class="card-head">
               <div class="card-title-wrap">
-                <span class="eyebrow">Striped variant</span>
-                <h2 class="card-title">Server status</h2>
+                <span class="eyebrow">Infrastructure</span>
+                <h2 class="card-title" id="services-title">Server status</h2>
               </div>
+              <button type="button" class="btn btn--ghost" aria-pressed="false" aria-controls="services-table" data-services-attention>Needs attention</button>
             </div>
-            <div class="table-scroll">
-            <table class="table">
+            <div class="table-scroll" tabindex="0" role="region" aria-label="Scroll server status">
+            <table class="table" id="services-table" aria-labelledby="services-title">
               <thead>
                 <tr>
-                  <th>Service</th>
-                  <th>Region</th>
-                  <th>Latency</th>
-                  <th>Uptime · 30d</th>
-                  <th>Status</th>
+                  <th scope="col">Service</th>
+                  <th scope="col">Region</th>
+                  <th scope="col">Latency</th>
+                  <th scope="col">Uptime · 30d</th>
+                  <th scope="col">Status</th>
                 </tr>
               </thead>
               <tbody>
-                <tr><td class="cell-name">api-gateway</td><td>eu-west-1</td><td><span class="data-cell-mono">42 ms</span></td><td><div class="progress thin" style="width: 120px;"><div class="progress-fill success" style="width: 99%;"></div></div></td><td><span class="badge success dot">Up</span></td></tr>
-                <tr><td class="cell-name">postgres-primary</td><td>eu-west-1</td><td><span class="data-cell-mono">8 ms</span></td><td><div class="progress thin" style="width: 120px;"><div class="progress-fill success" style="width: 100%;"></div></div></td><td><span class="badge success dot">Up</span></td></tr>
-                <tr><td class="cell-name">postgres-replica</td><td>us-east-2</td><td><span class="data-cell-mono">94 ms</span></td><td><div class="progress thin" style="width: 120px;"><div class="progress-fill warning" style="width: 96%;"></div></div></td><td><span class="badge warning dot">Degraded</span></td></tr>
-                <tr><td class="cell-name">redis-cache</td><td>eu-west-1</td><td><span class="data-cell-mono">2 ms</span></td><td><div class="progress thin" style="width: 120px;"><div class="progress-fill success" style="width: 100%;"></div></div></td><td><span class="badge success dot">Up</span></td></tr>
-                <tr><td class="cell-name">worker-pool</td><td>eu-west-1</td><td><span class="data-cell-mono">—</span></td><td><div class="progress thin" style="width: 120px;"><div class="progress-fill danger" style="width: 78%;"></div></div></td><td><span class="badge danger dot">Down</span></td></tr>
+                <tr><td class="cell-name">api-gateway</td><td>eu-west-1</td><td><span class="data-cell-mono">42 ms</span></td><td><div class="service-uptime"><span>99%</span><div class="progress thin" aria-hidden="true"><div class="progress-fill success" style="width: 99%;"></div></div></div></td><td><span class="badge success dot">Up</span></td></tr>
+                <tr><td class="cell-name">postgres-primary</td><td>eu-west-1</td><td><span class="data-cell-mono">8 ms</span></td><td><div class="service-uptime"><span>100%</span><div class="progress thin" aria-hidden="true"><div class="progress-fill success" style="width: 100%;"></div></div></div></td><td><span class="badge success dot">Up</span></td></tr>
+                <tr><td class="cell-name">postgres-replica</td><td>us-east-2</td><td><span class="data-cell-mono">94 ms</span></td><td><div class="service-uptime"><span>96%</span><div class="progress thin" aria-hidden="true"><div class="progress-fill warning" style="width: 96%;"></div></div></div></td><td><span class="badge warning dot">Degraded</span></td></tr>
+                <tr><td class="cell-name">redis-cache</td><td>eu-west-1</td><td><span class="data-cell-mono">2 ms</span></td><td><div class="service-uptime"><span>100%</span><div class="progress thin" aria-hidden="true"><div class="progress-fill success" style="width: 100%;"></div></div></div></td><td><span class="badge success dot">Up</span></td></tr>
+                <tr><td class="cell-name">worker-pool</td><td>eu-west-1</td><td><span class="data-cell-mono">—</span></td><td><div class="service-uptime"><span>78%</span><div class="progress thin" aria-hidden="true"><div class="progress-fill danger" style="width: 78%;"></div></div></div></td><td><span class="badge danger dot">Down</span></td></tr>
               </tbody>
             </table>
             </div>
+            <div class="data-foot"><span data-services-count role="status">Showing all 5 services</span></div>
           </section>
         </div>
         </main>

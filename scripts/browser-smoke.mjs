@@ -7,6 +7,7 @@ import { checkCalendar, checkChat } from './communications-smoke.mjs';
 import { checkTaskWorkflow } from './tasks-smoke.mjs';
 import { checkProfileForm, checkUiElements } from './components-smoke.mjs';
 import { checkChartExplorer, checkMemberChat } from './chat-charts-smoke.mjs';
+import { checkButtonPlayground, checkBasicTable } from './buttons-tables-smoke.mjs';
 import { checkMail } from './mail-smoke.mjs';
 import { checkOperations } from './operations-smoke.mjs';
 import { checkWorkspace } from './workspace-smoke.mjs';
@@ -42,7 +43,7 @@ try {
           if (request.url().startsWith(base)) errors.push(`Failed request: ${request.url()}`);
         });
         page.on('request', request => {
-          const feature = new URL(request.url()).pathname.match(/\/(?:vendor-)?(chartjs|fullcalendar|jsvectormap|sales-report|sales-analyst|ai-usage|automations|workspace|member-directory|workspace-notifications|mail-inbox|mail-compose|team-chat|calendar-page|recent-chats|dashboard-tasks|profile-form|ui-elements|chart-explorer)(?:\.[\w-]+)?\.(?:js|css)$/);
+          const feature = new URL(request.url()).pathname.match(/\/(?:vendor-)?(chartjs|fullcalendar|jsvectormap|sales-report|sales-analyst|ai-usage|automations|workspace|member-directory|workspace-notifications|mail-inbox|mail-compose|team-chat|calendar-page|recent-chats|dashboard-tasks|profile-form|ui-elements|chart-explorer|button-playground|basic-table)(?:\.[\w-]+)?\.(?:js|css)$/);
           if (feature) features.add(feature[1]);
         });
         try {
@@ -92,6 +93,14 @@ try {
             expected.push(editor ? 'mail-compose' : 'mail-inbox');
             await page.locator(editor ? '[data-compose-page][data-ready="true"]' : '[data-inbox-page][data-ready="true"]').waitFor();
           }
+          if (file === 'buttons.html') {
+            expected.push('button-playground');
+            await page.locator('[data-button-playground][data-ready="true"]').waitFor();
+          }
+          if (file === 'basic-table.html') {
+            expected.push('basic-table');
+            await page.locator('[data-basic-table][data-ready="true"]').waitFor();
+          }
           if (file === 'charts.html') {
             expected.push('chart-explorer');
             await page.locator('[data-chart-explorer][data-ready="true"]').waitFor();
@@ -130,6 +139,8 @@ try {
             await page.locator('[data-ready="true"]').first().waitFor();
           }
           assert.deepEqual([...features].sort(), expected.sort(), 'Only features required by this page should load initially');
+          if (file === 'buttons.html') await checkButtonPlayground(page);
+          if (file === 'basic-table.html') await checkBasicTable(page);
           if (file === 'calendar.html') await checkCalendar(page, base);
           if (file === 'charts.html') await checkChartExplorer(page);
           if (file === 'chat.html') {

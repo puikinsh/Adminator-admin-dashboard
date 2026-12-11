@@ -133,6 +133,18 @@ function start() {
       .then(({ initUiElements }) => initUiElements())
       .catch(() => showLoadError(elements));
   }
+  const buttons = document.querySelector('[data-button-playground]');
+  if (buttons) {
+    import(/* webpackChunkName: "button-playground" */ './button-playground.js')
+      .then(({ initButtonPlayground }) => initButtonPlayground())
+      .catch(() => showLoadError(buttons));
+  }
+  const basicTable = document.querySelector('[data-basic-table]');
+  if (basicTable) {
+    import(/* webpackChunkName: "basic-table" */ './basic-table.js')
+      .then(({ initBasicTable }) => initBasicTable())
+      .catch(() => showLoadError(basicTable));
+  }
   const inbox = document.querySelector('[data-inbox-page]');
   if (inbox) {
     import(/* webpackChunkName: "mail-inbox" */ './inbox.js')

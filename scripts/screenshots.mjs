@@ -37,6 +37,8 @@ const SHOTS = [
   { slug: 'charts',          path: '/charts.html',    viewport: { width: 1440, height: 900 } },
   { slug: 'forms',           path: '/forms.html',     viewport: { width: 1440, height: 1050 } },
   { slug: 'ui-modal-mobile', path: '/ui.html#modal',  viewport: { width: 390, height: 844 }, dark: true },
+  { slug: 'buttons',         path: '/buttons.html',   viewport: { width: 1440, height: 900 } },
+  { slug: 'orders-mobile',   path: '/basic-table.html', viewport: { width: 390, height: 844 }, dark: true },
   { slug: 'datatable',       path: '/datatable.html', viewport: { width: 1440, height: 900 } },
   { slug: 'sales',           path: '/sales.html',     viewport: { width: 1440, height: 900 } },
   { slug: 'analyst',         path: '/analyst.html',   viewport: { width: 1440, height: 900 }, dark: true },
@@ -60,6 +62,16 @@ async function capture(browser, shot) {
   process.stdout.write(`  → ${url}${shot.dark ? ' (dark)' : ''} ... `);
 
   await page.goto(url, { waitUntil: 'networkidle', timeout: 30000 });
+  if (shot.slug === 'buttons') {
+    await page.locator('[data-button-playground][data-ready="true"]').waitFor();
+    await page.getByLabel('Button label').fill('Create project');
+    await page.getByRole('radio', { name: 'Soft success' }).press('Space');
+    await page.getByLabel('Icon', { exact: true }).selectOption('leading');
+  }
+  if (shot.slug === 'orders-mobile') {
+    await page.locator('[data-basic-table][data-ready="true"]').waitFor();
+    await page.getByLabel('Order status').selectOption({ label: 'Past due' });
+  }
   if (shot.slug === 'forms') {
     await page.locator('[data-profile-form][data-ready="true"]').waitFor();
     await page.getByLabel('First name', { exact: false }).fill('Alex');

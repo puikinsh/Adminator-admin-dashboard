@@ -8,32 +8,34 @@
 }
 .btn--secondary:hover { background: var(--bg-hover); border-color: var(--t-light); }
 
-.btn--success { background: var(--success); color: #fff; }
-.btn--success:hover { background: color-mix(in oklab, var(--success) 90%, black); }
-.btn--danger  { background: var(--danger); color: #fff; }
-.btn--danger:hover { background: color-mix(in oklab, var(--danger) 90%, black); }
-.btn--warning { background: var(--warning); color: #fff; }
-.btn--warning:hover { background: color-mix(in oklab, var(--warning) 90%, black); }
-.btn--info    { background: var(--info); color: #fff; }
-.btn--info:hover { background: color-mix(in oklab, var(--info) 90%, black); }
+.btn--success { background: var(--success); color: var(--button-on-bright); }
+.btn--success:hover { background: color-mix(in srgb, var(--success) 88%, white); }
+.btn--danger  { background: var(--danger); color: var(--button-on-bright); }
+.btn--danger:hover { background: color-mix(in srgb, var(--danger) 88%, white); }
+.btn--warning { background: var(--warning); color: var(--button-on-bright); }
+.btn--warning:hover { background: color-mix(in srgb, var(--warning) 88%, white); }
+.btn--info    { background: var(--info); color: var(--button-on-bright); }
+.btn--info:hover { background: color-mix(in srgb, var(--info) 88%, white); }
 
-.btn--soft-primary { background: var(--primary-soft); color: var(--primary); }
+.btn--soft-primary { background: var(--primary-soft); color: color-mix(in srgb, var(--primary) 75%, var(--t-base)); }
 .btn--soft-primary:hover { background: color-mix(in oklab, var(--primary-soft) 80%, var(--primary) 8%); }
-.btn--soft-success { background: var(--success-soft); color: var(--success); }
-.btn--soft-danger  { background: var(--danger-soft);  color: var(--danger); }
-.btn--soft-warning { background: var(--warning-soft); color: var(--warning); }
-.btn--soft-info    { background: var(--info-soft);    color: var(--info); }
+.btn--soft-success { background: var(--success-soft); color: color-mix(in srgb, var(--success) 50%, var(--t-base)); }
+.btn--soft-danger  { background: var(--danger-soft);  color: color-mix(in srgb, var(--danger) 50%, var(--t-base)); }
+.btn--soft-warning { background: var(--warning-soft); color: color-mix(in srgb, var(--warning) 50%, var(--t-base)); }
+.btn--soft-info    { background: var(--info-soft);    color: color-mix(in srgb, var(--info) 50%, var(--t-base)); }
 
 .btn--outline-primary { background: transparent; color: var(--primary); border-color: var(--primary); }
 .btn--outline-primary:hover { background: var(--primary-soft); }
-.btn--outline-danger  { background: transparent; color: var(--danger); border-color: var(--danger); }
+.btn--outline-danger  { background: transparent; color: color-mix(in srgb, var(--danger) 50%, var(--t-base)); border-color: currentColor; }
 .btn--outline-danger:hover { background: var(--danger-soft); }
-.btn--outline-success { background: transparent; color: var(--success); border-color: var(--success); }
+.btn--outline-success { background: transparent; color: color-mix(in srgb, var(--success) 50%, var(--t-base)); border-color: currentColor; }
 .btn--outline-success:hover { background: var(--success-soft); }
 
 .btn--lg { padding: 12px 18px; font-size: 14px; }
 .btn--sm { padding: 6px 10px; font-size: 11.5px; }
 .btn--icon { padding: 9px; }
+.btn--icon.btn--sm { padding: 6px; }
+.btn--icon.btn--lg { padding: 12px; }
 .btn--icon svg { margin: 0; }
 
 .btn-group {
@@ -49,9 +51,17 @@
   border-right: 1px solid var(--border);
 }
 .btn-group .btn:last-child { border-right: 0; }
-.btn-group .btn.is-active {
+.btn-group .btn.is-active, .btn-group :checked + .btn {
   background: var(--primary-soft);
   color: var(--primary);
+}
+
+.btn:disabled { opacity: 0.6; cursor: not-allowed; }
+.btn[aria-busy="true"]:disabled { opacity: 1; cursor: progress; }
+.btn .spinner { border-color: color-mix(in srgb, currentColor 32%, transparent); border-top-color: currentColor; }
+
+@media (prefers-reduced-motion: reduce) {
+  .btn .spinner { animation: none; }
 }
 
 /* ---- Alert ---- */
