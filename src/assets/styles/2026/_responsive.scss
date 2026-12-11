@@ -1,3 +1,5 @@
+@use 'page-layout';
+
 /* ============ RESPONSIVE ============ */
 
 /* Auth pages: collapse the marketing aside when the split-screen no longer fits.
@@ -7,23 +9,24 @@
   .auth-aside { display: none; }
 }
 
-@media (max-width: 1200px) {
-  /* Dashboard */
+@include page-layout.compact(899px, 1100px) {
+  .col-6 { grid-column: span 12; }
+}
+
+@include page-layout.compact(899px, 1200px) {
   .sv-regions { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
   .sv-radials { grid-template-columns: 1fr; gap: 18px; }
   .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 
-  /* Email */
-  .mail-shell { grid-template-columns: 200px 1fr; height: auto; min-height: 0; }
-  .mail-reader { display: none; }
-
+@media (max-width: 1200px) {
   /* Calendar */
   .cal-shell { grid-template-columns: 240px 1fr; }
   .cal-grid { grid-auto-rows: minmax(96px, 1fr); }
 }
 
 @media (max-width: 1100px) {
-  .shell { grid-template-columns: 72px 1fr; }
+  .shell { grid-template-columns: 72px minmax(0, 1fr); }
   .d-sidebar {
     padding: 20px 10px;
     overflow-y: auto;   /* allow scroll on short viewports (e.g. 750×590) */
@@ -36,7 +39,6 @@
   .nav-link { justify-content: center; padding: 10px; }
   .nav-link.is-active::before { left: -10px; }
   .workspace { justify-content: center; padding: 6px; }
-  .col-6 { grid-column: span 12; }
 
   /* Rail-mode flyout submenu: positioned via JS as position:fixed so the
      sidebar can scroll (overflow-y: auto above) without clipping the flyout,
@@ -68,8 +70,6 @@
   .nav-submenu a { padding: 8px 14px; font-size: 13px; border-radius: 6px; margin: 0 6px; }
   .nav-submenu a:hover { padding-left: 14px; }
 
-  /* Chat */
-  .chat-shell { grid-template-columns: 240px 1fr; }
 }
 
 @media (max-width: 720px) {
@@ -165,8 +165,9 @@
   }
 
   /* ---- Content / hero / footer ---- */
-  .content { padding: 20px 16px 16px; }
-  .d-footer { padding: 20px 16px; flex-direction: column; gap: 10px; align-items: flex-start; }
+  .main { --page-gutter: 16px; }
+  .content { padding-block: 20px 16px; }
+  .d-footer { padding-block: 20px; flex-direction: column; gap: 10px; align-items: flex-start; }
   .hero { flex-direction: column; align-items: flex-start; gap: 20px; }
   .hero-actions { flex-wrap: wrap; }
 
@@ -194,9 +195,6 @@
   .data-toolbar-left, .data-toolbar-right { min-width: 0; flex-wrap: wrap; }
   .data-foot { flex-direction: column; gap: 12px; align-items: flex-start; }
 
-  /* ---- Email ---- */
-  .mail-shell { grid-template-columns: 1fr; }
-  .mail-rail { display: none; }
   .mail-hero { flex-direction: column; align-items: flex-start; gap: 16px; }
 
   /* ---- Chat ----

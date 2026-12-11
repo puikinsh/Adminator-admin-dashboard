@@ -44,49 +44,51 @@
 
           <noscript><p>Enable JavaScript to edit and download your page. You can also use <code>src/blank.html</code> as a starting point in the template source.</p></noscript>
 
-          <section class="starter-library" aria-labelledby="starter-library-title">
-            <h2 id="starter-library-title">Section library</h2>
-            <div class="starter-options">
-              <button type="button" class="starter-option" aria-label="Add metric" data-starter-add="metric" disabled>
-                <span class="starter-sample starter-sample--metric" aria-hidden="true">
-                  <span class="starter-mini-metric"><b>12</b><span></span></span>
-                </span>
-                <span class="starter-option-text"><strong>Metric</strong><small>Highlight a key number</small></span>
-                <span class="starter-plus" aria-hidden="true">+</span>
-              </button>
-              <button type="button" class="starter-option" aria-label="Add note" data-starter-add="note" disabled>
-                <span class="starter-sample starter-sample--note" aria-hidden="true">
-                  <span class="starter-mini-note"><i></i><i></i><i></i></span>
-                </span>
-                <span class="starter-option-text"><strong>Note</strong><small>Write a team update</small></span>
-                <span class="starter-plus" aria-hidden="true">+</span>
-              </button>
-              <button type="button" class="starter-option" aria-label="Add checklist" data-starter-add="checklist" disabled>
-                <span class="starter-sample starter-sample--checklist" aria-hidden="true">
-                  <span class="starter-mini-checklist"><i></i><i></i><i></i></span>
-                </span>
-                <span class="starter-option-text"><strong>Checklist</strong><small>Outline the next steps</small></span>
-                <span class="starter-plus" aria-hidden="true">+</span>
-              </button>
-            </div>
-          </section>
-
-          <section class="starter-canvas" aria-labelledby="starter-canvas-title">
-            <div class="starter-canvas-head">
-              <h2 id="starter-canvas-title">Page canvas</h2>
-              <span class="starter-status" data-starter-status role="status"></span>
-            </div>
-            <div class="starter-canvas-body">
-              <label class="field-label" for="starter-page-title">Page title</label>
-              <input class="input starter-title" id="starter-page-title" type="text" value="Untitled dashboard" data-starter-title disabled>
-              <div class="starter-empty" data-starter-empty>
-                <span aria-hidden="true" class="starter-empty-sheet"><i></i><i></i><i></i></span>
-                <strong>Add your first section</strong>
-                <p>Choose a metric, note, or checklist from the section library.</p>
+          <div class="starter-workspace">
+            <section class="starter-library" aria-labelledby="starter-library-title">
+              <h2 id="starter-library-title">Section library</h2>
+              <div class="starter-options">
+                <button type="button" class="starter-option" aria-label="Add metric" data-starter-add="metric" disabled>
+                  <span class="starter-sample starter-sample--metric" aria-hidden="true">
+                    <span class="starter-mini-metric"><b>12</b><span></span></span>
+                  </span>
+                  <span class="starter-option-text"><strong>Metric</strong><small>Highlight a key number</small></span>
+                  <span class="starter-plus" aria-hidden="true">+</span>
+                </button>
+                <button type="button" class="starter-option" aria-label="Add note" data-starter-add="note" disabled>
+                  <span class="starter-sample starter-sample--note" aria-hidden="true">
+                    <span class="starter-mini-note"><i></i><i></i><i></i></span>
+                  </span>
+                  <span class="starter-option-text"><strong>Note</strong><small>Write a team update</small></span>
+                  <span class="starter-plus" aria-hidden="true">+</span>
+                </button>
+                <button type="button" class="starter-option" aria-label="Add checklist" data-starter-add="checklist" disabled>
+                  <span class="starter-sample starter-sample--checklist" aria-hidden="true">
+                    <span class="starter-mini-checklist"><i></i><i></i><i></i></span>
+                  </span>
+                  <span class="starter-option-text"><strong>Checklist</strong><small>Outline the next steps</small></span>
+                  <span class="starter-plus" aria-hidden="true">+</span>
+                </button>
               </div>
-              <div class="starter-sections" data-starter-sections></div>
-            </div>
-          </section>
+            </section>
+
+            <section class="starter-canvas" aria-labelledby="starter-canvas-title">
+              <div class="starter-canvas-head">
+                <h2 id="starter-canvas-title">Page canvas</h2>
+                <span class="starter-status" data-starter-status role="status"></span>
+              </div>
+              <div class="starter-canvas-body">
+                <label class="field-label" for="starter-page-title">Page title</label>
+                <input class="input starter-title" id="starter-page-title" type="text" value="Untitled dashboard" data-starter-title disabled>
+                <div class="starter-empty" data-starter-empty>
+                  <span aria-hidden="true" class="starter-empty-sheet"><i></i><i></i><i></i></span>
+                  <strong>Add your first section</strong>
+                  <p>Choose a metric, note, or checklist from the section library.</p>
+                </div>
+                <div class="starter-sections" data-starter-sections></div>
+              </div>
+            </section>
+          </div>
         </main>
         <div data-shell-footer></div>
       </div>

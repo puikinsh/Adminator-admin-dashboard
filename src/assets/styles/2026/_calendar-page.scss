@@ -1,3 +1,5 @@
+@use 'page-layout';
+
 [data-calendar-page] {
   .cal-editor [hidden] { display: none; }
   :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
@@ -5,7 +7,7 @@
   [data-calendar-notice]:empty, .cal-form-error:empty { display: none; }
   [data-calendar-notice] { margin: 0 0 12px; color: var(--t-muted); }
   .cal-shell {
-    grid-template-columns: minmax(200px, 250px) minmax(0, 1fr);
+    grid-template-columns: clamp(13rem, 23%, 16rem) minmax(0, 1fr);
     grid-template-areas: 'rail board' 'schedule board';
     align-items: start;
   }
@@ -82,7 +84,15 @@
   .cal-form-error { margin: 0; font-size: 13px; color: var(--t-base); border-left: 3px solid var(--danger); padding-inline-start: 10px; }
 }
 
-@media (max-width: 1000px) {
+@container page (min-width: 82rem) {
+  [data-calendar-page] .cal-shell {
+    grid-template-columns: clamp(13rem, 17%, 17rem) minmax(0, 1fr) clamp(16rem, 21%, 24rem);
+    grid-template-areas: 'rail board schedule';
+  }
+  [data-calendar-page] .upc-list { max-height: clamp(22rem, 60vh, 42rem); }
+}
+
+@include page-layout.compact(54rem, 1000px) {
   [data-calendar-page] {
     .cal-shell { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'board' 'rail' 'schedule'; }
     .cal-rail { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }

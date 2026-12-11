@@ -1,7 +1,13 @@
+@use 'page-layout';
+
 [data-inbox-page] {
   [hidden] { display: none; }
   :focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
-  .mail-shell { grid-template-columns: 152px minmax(265px, .85fr) minmax(0, 1.15fr); gap: 0; }
+  .mail-shell {
+    grid-template-columns: clamp(9rem, 13%, 13rem) clamp(17rem, 33%, 31rem) minmax(0, 1fr);
+    gap: 0;
+  }
+  .reader-scroll, .reader-toolbar { padding-inline: max(22px, calc((100% - 48rem) / 2)); }
   .mail-list-title { margin: 0; }
   .mail-row { grid-template-columns: 36px minmax(0, 1fr); }
   .mail-row:focus-visible { outline-offset: -3px; }
@@ -89,7 +95,7 @@
   white-space: nowrap;
 }
 
-@media (max-width: 1200px) {
+@include page-layout.compact(55rem, 1200px) {
   [data-inbox-page] {
     .mail-shell { grid-template-columns: 150px minmax(0, 1fr); min-height: 420px; height: auto; }
     .mail-list { border: 0; }
@@ -102,7 +108,7 @@
   }
 }
 
-@media (max-width: 720px) {
+@include page-layout.compact(38rem, 720px) {
   [data-inbox-page] {
     .mail-shell { display: flex; flex-direction: column; min-height: 0; }
     .mail-hero { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 10px; }
@@ -163,7 +169,7 @@
 .inbox-reader-actions .inbox-star { margin: 0 0 0 auto; align-self: center; }
 [data-inbox-page] .reader-toolbar { flex-wrap: wrap; }
 
-@media (max-width: 720px) {
+@include page-layout.compact(38rem, 720px) {
   [data-inbox-page] .mail-folder { font-size: 12px; }
   .inbox-star, .inbox-select-row { min-width: 40px; min-height: 44px; justify-content: center; }
 }

@@ -1,3 +1,5 @@
+@use 'page-layout';
+
 [data-button-playground] {
   .button-layout {
     display: grid;
@@ -50,7 +52,7 @@
   .button-stage {
     display: grid;
     place-items: center;
-    min-height: 220px;
+    min-height: clamp(200px, 20cqi, 360px);
     padding: 24px;
     border: 1px solid var(--border);
     border-radius: 10px;
@@ -75,10 +77,20 @@
   .button-source { background: var(--bg-hover); font: 12px/1.65 'JetBrains Mono', monospace; }
 }
 
-@media (width <= 850px) {
+@include page-layout.compact(46rem, 850px) {
   [data-button-playground] {
     .button-layout { grid-template-columns: minmax(0, 1fr); }
     .button-stage { min-height: 160px; }
     .input, .select, .button-source { font-size: 16px; }
   }
+}
+
+@container page (min-width: 80rem) {
+  [data-button-playground] .button-variants {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+    gap: 14px;
+  }
+  [data-button-playground] .button-style-row + .button-style-row { margin: 0; }
 }

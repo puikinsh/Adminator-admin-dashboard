@@ -7,6 +7,8 @@
   min-height: 240px;
 }
 
+.chart-canvas-wrap canvas { max-width: 100%; }
+
 .chart-legend {
   display: flex; flex-wrap: wrap; gap: 14px;
   margin-top: 14px;

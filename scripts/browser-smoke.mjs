@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readdir, mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
+import { checkResponsiveLayouts } from './responsive-smoke.mjs';
 import { startPreview } from './preview.mjs';
 import { checkAnalystConversation, checkDashboardSalesLinks, checkSalesWorkflow } from './sales-smoke.mjs';
 import { checkCalendar, checkChat } from './communications-smoke.mjs';
@@ -54,7 +55,7 @@ try {
         });
         try {
           assert.equal((await page.goto(`${base}/${file}`)).status(), 200);
-          const hasShell = await page.locator('[data-shell-sidebar]').count();
+          const hasShell = await page.locator('.shell').count();
           if (hasShell) await page.locator('.d-sidebar').waitFor({ state: 'attached' });
           assert.equal(await page.locator('html').getAttribute('data-theme'), theme);
           const expected = [];
@@ -202,6 +203,7 @@ try {
       console.log(`Passed ${width}px ${theme}: ${pages.length} pages`);
     }
   }
+  await checkResponsiveLayouts(browser, base, pages);
   console.log(`Browser checks passed: ${count} page/theme/viewport combinations.`);
 } finally {
   if (browser) await browser.close();

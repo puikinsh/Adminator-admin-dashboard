@@ -17,7 +17,7 @@
 
 .compose-editor {
   display: block;
-  width: min(100%, 980px);
+  width: 100%;
   padding: 0;
   overflow: visible;
 }
@@ -53,9 +53,28 @@
 .compose-confirm { border-top: 1px solid var(--border-soft); }
 .compose-confirm p { margin: 0 0 8px; font-weight: 600; }
 .compose-confirm button + button { margin-left: 6px; }
-.compose-error:not(:empty) { max-width: 980px; background: var(--danger-soft); color: var(--t-base); padding: 12px; border-left: 3px solid var(--danger); }
+.compose-error:not(:empty) { background: var(--danger-soft); color: var(--t-base); padding: 12px; border-left: 3px solid var(--danger); }
 .compose-error:empty { margin: 0; }
 [data-compose-recover] { display: inline-block; margin-bottom: 12px; }
+
+@container page (min-width: 60rem) {
+  .compose-editor {
+    display: grid;
+    grid-template-columns: clamp(18rem, 30%, 29rem) minmax(0, 1fr);
+  }
+  .compose-addresses {
+    grid-row: 1 / 4;
+    align-content: start;
+    border-bottom: 0;
+    border-inline-end: 1px solid var(--border-soft);
+  }
+  .compose-body, .compose-footer, .compose-confirm {
+    grid-column: 2;
+    padding-inline: max(22px, calc((100% - 58rem) / 2));
+  }
+  .compose-body { align-content: start; }
+  .compose-body textarea { min-height: clamp(16rem, 36vh, 30rem); }
+}
 
 @media (max-width: 600px) {
   .compose-header { gap: 8px; margin-bottom: 14px; }

@@ -39,3 +39,7 @@
     .orders-toolbar :is(.input, .select, .card-action), .data-foot .card-action, .btn, .table [data-orders-sort] { min-height: 44px; }
   }
 }
+
+@container page (min-width: 88rem) {
+  [data-basic-table] .grid > .card { grid-column: span 6; align-self: start; }
+}

@@ -1,9 +1,6 @@
 /* Dashboard page starter */
 .starter-page {
   --starter-display: 'Inter Tight', 'Inter', sans-serif;
-
-  max-width: 1280px;
-  margin-inline: auto;
 }
 
 .starter-header,
@@ -231,4 +228,15 @@
   .starter-section { padding: 12px; }
   .starter-section__actions .btn { min-height: 44px; }
   .starter-section__field .input { font-size: 16px; }
+}
+
+@container page (min-width: 72rem) {
+  .starter-workspace {
+    display: grid;
+    grid-template-columns: clamp(16rem, 24%, 22rem) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+  .starter-options { grid-template-columns: minmax(0, 1fr); margin-bottom: 0; }
+  .starter-sections { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
 }

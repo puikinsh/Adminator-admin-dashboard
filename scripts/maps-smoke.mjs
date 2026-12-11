@@ -19,6 +19,10 @@ export async function checkOfficeMap(page) {
   await search.fill('lOnDoN');
   assert.equal(await office.getByRole('button', { name: 'Riga', exact: true }).count(), 0);
   await london.click();
+  const directoryBounds = await office.locator('.office-directory').boundingBox();
+  const detailBounds = await office.locator('.office-detail').boundingBox();
+  assert.equal(await selected.evaluate(node => node === document.activeElement),
+    detailBounds.y > directoryBounds.y, 'Move focus to the selected office when its panel is below the list');
   assert.equal(await london.getAttribute('aria-pressed'), 'true');
   assert.equal((await selected.innerText()).trim(), 'London');
   assert.equal((await office.locator('[data-office-address]').innerText()).trim(), address);

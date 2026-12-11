@@ -96,6 +96,7 @@ export function initChat() {
   const pickerSearch = find('member-search');
   const newMessage = find('new');
   const pending = new Map();
+  const splitView = window.matchMedia('(min-width: 721px)');
   let threads;
   let thread;
 
@@ -104,7 +105,7 @@ export function initChat() {
     const conversations = threads.filter(item => item.messages.length || item.draft || pending.get(item.id)?.body);
     find('count').textContent = conversations.length;
     const matches = conversations.filter(item => `${item.name} ${item.group}`.toLowerCase().includes(filter));
-    const showSelection = root.dataset.view === 'thread' || window.matchMedia('(min-width: 721px)').matches;
+    const showSelection = root.dataset.view === 'thread' || splitView.matches;
     list.replaceChildren(...matches.map(item => row(item, pending.get(item.id)?.body ?? item.draft?.body,
       showSelection && item.id === thread?.id)));
     if (!matches.length) list.append(el('p', 'chat-no-matches', 'No matching conversations.'));
@@ -276,6 +277,11 @@ export function initChat() {
   }, options);
   pickerSearch.addEventListener('input', renderMembers, options);
   search.addEventListener('input', renderList, options);
+  splitView.addEventListener('change', () => {
+    const focused = list.contains(document.activeElement) && document.activeElement.dataset.chatId;
+    renderList();
+    if (focused) list.querySelector(`[data-chat-id="${focused}"]`)?.focus({ preventScroll: true });
+  }, options);
   root.addEventListener('click', follow, options);
   input.addEventListener('input', onInput, options);
   input.addEventListener('keydown', onKey, options);

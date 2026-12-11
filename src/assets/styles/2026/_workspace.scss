@@ -1,3 +1,5 @@
+@use 'page-layout';
+
 [data-workspace] [hidden] { display: none; }
 
 .ws-header {
@@ -186,11 +188,16 @@
   font-size: 12px;
 }
 
-@media (max-width: 780px) {
+@container page (min-width: 74rem) {
+  .ws-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ws-form > :first-child, .ws-form-footer { grid-column: 1 / -1; }
+}
+
+@include page-layout.compact(40rem, 780px) {
   .ws-settings { grid-template-columns: 1fr; }
 }
 
-@media (max-width: 480px) {
+@include page-layout.compact(28rem, 480px) {
   .ws-header { align-items: flex-start; gap: 12px; margin-bottom: 14px; }
   .ws-mark { flex-basis: 44px; height: 44px; border-radius: 12px; }
   .ws-mark svg { width: 25px; }

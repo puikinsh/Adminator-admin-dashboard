@@ -1,3 +1,5 @@
+@use 'page-layout';
+
 .md-card {
   padding: 0;
   overflow: hidden;
@@ -26,7 +28,7 @@
 .md-sub { margin: 4px 0 0; }
 .md-toolbar { flex-wrap: wrap; padding: 0 24px 18px; }
 .md-toolbar > .select { width: auto; }
-.md-search { flex: 1; position: relative; min-width: 180px; }
+.md-search { flex: 1; position: relative; min-width: 180px; max-width: 38rem; }
 .md-search .input { padding-left: 35px; }
 .md-search svg { width: 15px; position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--t-muted); }
 .md-table-wrap { overflow-x: auto; }
@@ -138,16 +140,16 @@
 .md-error, .md-feedback { font-size: 13px; margin: 12px 0 0; }
 .md-error { color: color-mix(in srgb, var(--danger) 76%, var(--t-base)); }
 .md-feedback { color: var(--t-muted); }
-@media (max-width: 1100px) {
+@include page-layout.compact(47rem, 1100px) {
   .md-department-col { display: none; }
 }
-@media (max-width: 760px) {
+@include page-layout.compact(36rem, 760px) {
   .md-date-col { display: none; }
   .md-header, .md-toolbar, .md-footer { padding-inline: 16px; }
   .md-table tr > :first-child { padding-left: 16px; }
   .md-table tr > :last-child { padding-right: 16px; }
 }
-@media (max-width: 560px) {
+@include page-layout.compact(29rem, 560px) {
   .md-role-col { display: none; }
   .md-toolbar { gap: 8px; }
   .md-search { flex-basis: 100%; }

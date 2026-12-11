@@ -403,7 +403,7 @@ export function initInbox() {
 
   // The wide, three-pane inbox can open a conversation immediately. Smaller
   // screens start on the list and enter the reader by an explicit navigation.
-  if (!location.search && window.matchMedia('(min-width: 1201px)').matches) {
+  if (!location.search && reader.clientWidth > 0) {
     const rows = listMail(readMail(), 'inbox');
     const initial = rows.find(row => !row.unread) || rows[0];
     if (initial) history.replaceState(null, '', mailUrl({ ...route(), thread: initial.threadId }));

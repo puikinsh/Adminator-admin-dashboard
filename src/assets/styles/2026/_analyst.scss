@@ -1,6 +1,8 @@
+@use 'page-layout';
+
 .analyst-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(210px, 260px);
+  grid-template-columns: minmax(0, 1fr) clamp(13.5rem, 24%, 26rem);
   align-items: start;
   gap: 20px;
 }
@@ -62,6 +64,7 @@
 
 .analyst-history {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
   justify-items: start;
   gap: 18px;
@@ -311,7 +314,38 @@
 .analyst-thread [hidden],
 .analyst-layout [hidden] { display: none; }
 
-@media (max-width: 1050px) {
+@container page (min-width: 76rem) {
+  .analyst-history {
+    min-height: clamp(17rem, 38vh, 30rem);
+    padding-inline: max(24px, calc((100% - 78rem) / 2));
+  }
+
+  .analyst-heading, .analyst-composer { padding-inline: max(22px, calc((100% - 78rem) / 2)); }
+
+  .analyst-answer:has(.analyst-comparison) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+    column-gap: 22px;
+    max-width: none;
+
+    .analyst-comparison {
+      grid-column: 2;
+      grid-row: 1 / span 3;
+      align-self: center;
+      margin: 0;
+      padding: 0 0 0 20px;
+      border-top: 0;
+      border-inline-start: 1px solid var(--border-soft);
+    }
+
+    .analyst-source { justify-self: start; }
+  }
+
+  .analyst-details { grid-template-columns: max-content minmax(0, 1fr); gap: 12px; }
+  .analyst-details dd + dt { margin: 0; }
+}
+
+@include page-layout.compact(48rem, 1050px) {
   .analyst-layout { grid-template-columns: minmax(0, 1fr); }
 
   .analyst-details { grid-template-columns: minmax(100px, auto) 1fr; gap: 6px 12px; }

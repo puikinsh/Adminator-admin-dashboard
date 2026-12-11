@@ -1,5 +1,9 @@
 /* ============ CONTENT + COMMON COMPONENTS ============ */
-.content { padding: 32px 32px 24px; width: 100%; }
+.content {
+  container: page / inline-size;
+  width: 100%;
+  padding: 32px var(--page-gutter) 24px;
+}
 
 /* Hero */
 .hero {
@@ -87,7 +91,7 @@
   animation-delay: 260ms;
 }
 .grid > * { min-width: 0; }
-.col-6  { grid-column: span 6; }
+.col-6 { grid-column: span 6; }
 .col-12 { grid-column: span 12; }
 
 /* Horizontal-scroll wrapper for tables that overflow on narrow viewports */

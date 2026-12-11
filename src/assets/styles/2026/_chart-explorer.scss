@@ -1,4 +1,7 @@
 [data-chart-explorer] {
+  .chart-canvas-wrap { height: clamp(240px, 22cqi, 400px); }
+  .revenue-explorer .chart-canvas-wrap { height: clamp(270px, 25cqi, 480px); }
+
   .revenue-periods, .revenue-actions {
     display: flex;
     flex-wrap: wrap;

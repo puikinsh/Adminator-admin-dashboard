@@ -35,6 +35,21 @@ afterEach(() => {
 });
 
 describe('Team chat', () => {
+  it('updates the visible conversation selection across layout changes and preserves list focus', () => {
+    const splitView = Object.assign(new window.EventTarget(), { matches: false });
+    vi.spyOn(window, 'matchMedia').mockReturnValue(splitView);
+    mount();
+    threadLink('leo').focus();
+    expect(threadLink('sara').hasAttribute('aria-current')).toBe(false);
+    splitView.matches = true;
+    splitView.dispatchEvent(new Event('change'));
+    expect(threadLink('sara').getAttribute('aria-current')).toBe('page');
+    expect(document.activeElement).toBe(threadLink('leo'));
+    splitView.matches = false;
+    splitView.dispatchEvent(new Event('change'));
+    expect(threadLink('sara').hasAttribute('aria-current')).toBe(false);
+  });
+
   it('searches contacts and restores conversation list and focus using Back', async () => {
     mount();
     expect(find('page').dataset.view).toBe('list');
