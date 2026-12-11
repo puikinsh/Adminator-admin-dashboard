@@ -1,0 +1,31 @@
+[data-dashboard-tasks] {
+  container: dashboard-tasks / inline-size;
+  scroll-margin-top: 85px;
+
+  .card-head { align-items: flex-start; }
+  .card-action { min-height: 36px; }
+  .dashboard-task-summary, .dashboard-task-member, .dashboard-task-notice { color: var(--t-muted); font-size: 12px; }
+  .dashboard-task-summary { display: block; margin-top: 4px; }
+  .todo-item { grid-template-columns: 30px minmax(0, 1fr) auto; gap: 8px; padding: 8px 0; }
+  .dashboard-task-check { display: grid; place-items: center; min-height: 40px; cursor: pointer; }
+  .todo-check { margin: 0; }
+  .dashboard-task-body { display: grid; gap: 1px; min-width: 0; }
+  .todo-text { text-align: start; font-weight: 600; width: fit-content; max-width: 100%; }
+  .todo-text, .dashboard-task-member { overflow-wrap: anywhere; }
+  .todo-text:hover { color: var(--primary); }
+  .todo-item.is-done .todo-text { color: var(--t-muted); }
+  .dashboard-task-date {
+    display: inline-flex; align-items: center; justify-self: start;
+    gap: 5px; min-height: 36px; color: var(--primary); font-size: 12px; font-weight: 500;
+  }
+  .dashboard-task-date:hover { text-decoration: underline; }
+  .dashboard-task-date svg { width: 14px; height: 14px; fill: none; stroke: currentcolor; stroke-width: 1.8; }
+  .dashboard-task-notice { margin: 8px 0 0; overflow-wrap: anywhere; }
+  .dashboard-task-notice:empty { display: none; }
+  :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+}
+
+@container dashboard-tasks (max-width: 320px) {
+  [data-task-list] .todo-item { grid-template-columns: 30px minmax(0, 1fr); row-gap: 0; }
+  [data-task-list] .dashboard-task-date { grid-column: 2; min-height: 30px; }
+}

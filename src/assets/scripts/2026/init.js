@@ -4,7 +4,6 @@
  *  - dropdown open/close
  *  - sidebar nav-group expand/collapse
  *  - hero date population
- *  - todo checkbox state
  *
  * The early-paint <script> in each page body sets the initial data-theme
  * attribute to avoid a flash; this module only handles runtime toggles.
@@ -128,15 +127,6 @@ function initDropdowns() {
   });
 }
 
-function initTodos() {
-  document.querySelectorAll('.todo-check').forEach((cb) => {
-    cb.addEventListener('change', () => {
-      const item = cb.closest('.todo-item');
-      if (item) item.classList.toggle('is-done', cb.checked);
-    });
-  });
-}
-
 function initAccordions() {
   document.querySelectorAll('[data-accordion-trigger]').forEach((trigger) => {
     trigger.addEventListener('click', () => {
@@ -206,7 +196,6 @@ export function initShellBehaviors() {
   initHeroDate();
   initNavGroups();
   initDropdowns();
-  initTodos();
   initAccordions();
   initTabGroups();
   initMobileDrawer();

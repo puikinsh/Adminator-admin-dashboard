@@ -83,6 +83,12 @@ function initWorkspaceFeatures() {
       .then(({ initAutomations }) => initAutomations())
       .catch(() => showLoadError(automations));
   }
+  const tasks = document.querySelector('[data-dashboard-tasks]');
+  if (tasks) {
+    import(/* webpackChunkName: "dashboard-tasks" */ './dashboard-tasks.js')
+      .then(({ initDashboardTasks }) => initDashboardTasks())
+      .catch(() => showLoadError(tasks));
+  }
   const quickChat = document.querySelector('[data-quick-chat]');
   if (quickChat) {
     import(/* webpackChunkName: "recent-chats" */ './recent-chats.js')
