@@ -28,7 +28,7 @@
           <header class="hero cal-hero">
             <div class="hero-text">
               <h1 class="hero-title">Team <span class="accent">calendar</span></h1>
-              <p class="hero-sub" data-calendar-summary>Events are saved in this browser.</p>
+              <p class="hero-sub" data-calendar-summary role="status">Events are saved in this browser.</p>
             </div>
             <div class="hero-actions">
               <button type="button" class="btn btn--ghost" data-calendar-add-task disabled>Add task</button>
@@ -71,6 +71,10 @@
                   <button type="button" class="cal-view-tab" data-view="listWeek">Agenda</button>
                 </div>
               </div>
+              <label class="cal-search" for="cal-search">
+                <span>Search events and tasks</span>
+                <input class="input" type="search" id="cal-search" placeholder="Title, calendar or assignee" data-calendar-search disabled>
+              </label>
               <div data-fc></div>
             </section>
             <section class="cal-rail-card cal-schedule" aria-labelledby="cal-agenda-title">
@@ -84,6 +88,10 @@
           <dialog class="cal-editor" aria-labelledby="cal-editor-title" data-calendar-editor>
             <form>
               <h2 id="cal-editor-title">New event</h2>
+              <div class="cal-event-tools" data-calendar-tools hidden>
+                <button type="button" class="btn btn--ghost" data-calendar-duplicate>Duplicate event</button>
+                <button type="button" class="btn btn--ghost" data-calendar-export>Download saved .ics</button>
+              </div>
               <div class="cal-edit-fields">
                 <label>Title<input class="input" name="title" maxlength="160" required autocomplete="off"></label>
                 <label>Calendar<select class="input" name="category"></select></label>

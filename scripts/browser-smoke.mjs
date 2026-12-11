@@ -4,6 +4,8 @@ import { chromium } from 'playwright';
 import { startPreview } from './preview.mjs';
 import { checkAnalystConversation, checkDashboardSalesLinks, checkSalesWorkflow } from './sales-smoke.mjs';
 import { checkCalendar, checkChat } from './communications-smoke.mjs';
+import { checkPagePins } from './page-pins-smoke.mjs';
+import { checkDashboardInsights } from './dashboard-insights-smoke.mjs';
 import { checkTaskWorkflow } from './tasks-smoke.mjs';
 import { checkProfileForm, checkUiElements } from './components-smoke.mjs';
 import { checkChartExplorer, checkMemberChat } from './chat-charts-smoke.mjs';
@@ -47,7 +49,7 @@ try {
           if (request.url().startsWith(base)) errors.push(`Failed request: ${request.url()}`);
         });
         page.on('request', request => {
-          const feature = new URL(request.url()).pathname.match(/\/(?:vendor-)?(chartjs|fullcalendar|jsvectormap|sales-report|sales-analyst|ai-usage|automations|workspace|member-directory|workspace-notifications|mail-inbox|mail-compose|team-chat|calendar-page|recent-chats|dashboard-tasks|profile-form|ui-elements|chart-explorer|button-playground|basic-table|office-map|vector-explorer|auth-forms|page-starter)(?:\.[\w-]+)?\.(?:js|css)$/);
+          const feature = new URL(request.url()).pathname.match(/\/(?:vendor-)?(chartjs|fullcalendar|jsvectormap|sales-report|sales-analyst|ai-usage|automations|workspace|member-directory|workspace-notifications|mail-inbox|mail-compose|team-chat|calendar-page|recent-chats|dashboard-tasks|profile-form|ui-elements|chart-explorer|button-playground|basic-table|office-map|vector-explorer|auth-forms|page-starter|dashboard-insights)(?:\.[\w-]+)?\.(?:js|css)$/);
           if (feature) features.add(feature[1]);
         });
         try {
@@ -126,7 +128,8 @@ try {
             await page.locator('[data-chat-page][data-ready="true"]').waitFor();
           }
           if (file === 'index.html') {
-            expected.push('dashboard-tasks', 'recent-chats');
+            expected.push('dashboard-insights', 'dashboard-tasks', 'recent-chats');
+            await page.locator('[data-dashboard-insights][data-ready="true"]').waitFor();
             await page.locator('[data-dashboard-tasks][data-ready="true"]').waitFor();
             await page.locator('[data-quick-chat-messages] .chat-row').first().waitFor({ state: 'attached' });
           }
@@ -155,7 +158,10 @@ try {
             await page.locator('[data-ready="true"]').first().waitFor();
           }
           assert.deepEqual([...features].sort(), expected.sort(), 'Only features required by this page should load initially');
-          if (file === 'blank.html') await checkPageStarter(page);
+          if (file === 'blank.html') {
+            await checkPageStarter(page);
+            await checkPagePins(page, base);
+          }
           if (file === '404.html') await checkErrorRecovery(page, base, 404);
           if (file === '500.html') await checkErrorRecovery(page, base, 500);
           if (file === 'signin.html') await checkGuestLink(page);
@@ -174,6 +180,7 @@ try {
           if (file === 'usage.html') await checkOperations(page, base);
           if (file === 'workspace.html') await checkWorkspace(page, base);
           if (file === 'index.html') {
+            await checkDashboardInsights(page);
             await checkTaskWorkflow(page, base);
             await checkDashboardSalesLinks(page);
           }

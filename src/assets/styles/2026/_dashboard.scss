@@ -428,10 +428,7 @@
 .wx-day {
   padding: 10px 4px;
   border-radius: 10px;
-  cursor: pointer;
-  transition: background 160ms ease;
 }
-.wx-day:hover { background: var(--bg-hover); }
 .wx-day.is-today {
   background: var(--primary);
   color: #fff;
@@ -504,3 +501,14 @@
 }
 
 [data-account-greeting] { overflow-wrap: anywhere; }
+
+/* Dashboard reporting controls */
+#site-visits .card-head, #monthly-stats .card-head, #weather .card-head { flex-wrap: wrap; }
+.insight-caption { margin: 4px 0 0; color: var(--t-muted); font-size: 13px; }
+.sv-region { color: var(--t-base); text-decoration: none; }
+.sv-region .sv-region-head { color: var(--primary); }
+.sv-region:hover .sv-region-head { text-decoration: underline; }
+.sv-region:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; border-radius: 2px; }
+.card-head .insight-select { width: auto; max-width: 100%; min-height: 44px; padding-block: 9px; }
+.monthly-footer .stat-cell-value { margin: 0; }
+#monthly-stats .monthly-footer { grid-template-columns: repeat(auto-fit, minmax(88px, 1fr)); margin-bottom: 0; }

@@ -58,7 +58,9 @@ export function initCompose(navigate = href => window.location.assign(href)) {
       thread = draft.threadId ? readMail().threads.find(item => item.id === draft.threadId) : null;
       finished = false;
       const threadFolder = thread?.messages[0]?.outgoing ? 'sent' : 'inbox';
-      const folder = params.get('folder') === 'sent' ? 'sent' : thread?.archived ? 'archive' : threadFolder;
+      const source = params.get('folder');
+      const folder = source === 'starred' && thread?.starred ? 'starred'
+        : source === 'sent' ? 'sent' : thread?.archived ? 'archive' : threadFolder;
       back.href = mailLink(folder, thread?.id);
       back.textContent = thread ? 'Back to thread' : 'Back to inbox';
       find('title').textContent = thread ? 'Reply' : 'Compose';

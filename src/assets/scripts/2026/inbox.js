@@ -1,7 +1,7 @@
 import '../../styles/2026/_inbox.scss';
-import { listMail, MAIL_KEY, markRead, readMail, setArchived } from './mail-store.js';
+import { archiveSelected, listMail, MAIL_KEY, markRead, readMail, setArchived, setStarred } from './mail-store.js';
 
-const folders = { inbox: 'Inbox', drafts: 'Drafts', sent: 'Sent', archive: 'Archive' };
+const folders = { inbox: 'Inbox', starred: 'Starred', drafts: 'Drafts', sent: 'Sent', archive: 'Archive' };
 const shortDate = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' });
 const longDate = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 
@@ -91,6 +91,34 @@ function rowLink(row, page, draft) {
   return link;
 }
 
+function starButton(id, subject, starred) {
+  const button = el('button', 'inbox-star', starred ? '★' : '☆');
+  button.type = 'button';
+  button.dataset.mailStar = id;
+  button.setAttribute('aria-label', `Star ${subject}`);
+  button.setAttribute('aria-pressed', String(Boolean(starred)));
+  button.title = starred ? 'Remove star' : 'Star conversation';
+  return button;
+}
+
+function resultRow(row, page, draft, selecting) {
+  const link = rowLink(row, page, draft);
+  if (page.folder === 'drafts') return link;
+  const wrap = el('div', 'inbox-result');
+  if (selecting) {
+    const label = el('label', 'inbox-select-row');
+    const check = el('input');
+    check.type = 'checkbox';
+    check.dataset.mailCheck = row.id;
+    check.setAttribute('aria-label', `Select ${row.subject}`);
+    label.append(check);
+    wrap.append(label, link);
+  } else {
+    wrap.append(link, starButton(row.id, row.subject, row.starred));
+  }
+  return wrap;
+}
+
 function messageCard(message) {
   const article = el('article', 'reader-card');
   const from = el('div', 'reader-from-block');
@@ -108,6 +136,12 @@ function renderThread(reader, thread, draft, page) {
   back.href = mailUrl({ ...page, thread: '' });
   back.dataset.mailBack = '';
   toolbar.append(back);
+  if (!thread.messages[0].outgoing) {
+    const unread = el('button', 'card-action', 'Mark as unread');
+    unread.type = 'button';
+    unread.dataset.mailMarkUnread = '';
+    toolbar.append(unread);
+  }
   if (page.folder === 'inbox' || page.folder === 'archive') {
     const archive = el('button', 'card-action', thread.archived ? 'Move to inbox' : 'Archive thread');
     archive.type = 'button';
@@ -121,7 +155,7 @@ function renderThread(reader, thread, draft, page) {
   const reply = el('a', 'btn btn--primary inbox-compose', draft ? 'Resume draft' : 'Reply');
   reply.href = draft ? composeUrl('draft', draft.id, page.folder) : composeUrl('reply', thread.id, page.folder);
   const actions = el('div', 'inbox-reader-actions');
-  actions.append(tags(thread.labels), reply);
+  actions.append(tags(thread.labels), starButton(thread.id, thread.subject, thread.starred), reply);
   head.append(subject, actions);
   scroll.append(head);
   if (draft) {
@@ -145,6 +179,11 @@ export function initInbox() {
   const title = find('#mail-list-title');
   const unreadButton = find('[data-mail-unread]');
   const undo = find('[data-mail-undo]');
+  const select = find('[data-mail-select]');
+  const selectAll = find('[data-mail-all]');
+  const archiveSelectedButton = find('[data-mail-selected-archive]');
+  const selected = new Set();
+  let selecting = false;
   let lastThread = '';
   let undoChange = null;
 
@@ -158,6 +197,18 @@ export function initInbox() {
   function focusRow(id) {
     const row = [...results.querySelectorAll('[data-thread]')].find(item => item.dataset.thread === id);
     (row || title).focus();
+  }
+
+  function updateSelection() {
+    const checks = [...results.querySelectorAll('[data-mail-check]')];
+    const visible = new Set(checks.map(check => check.dataset.mailCheck));
+    for (const id of selected) if (!visible.has(id)) selected.delete(id);
+    for (const check of checks) check.checked = selected.has(check.dataset.mailCheck);
+    selectAll.disabled = !checks.length;
+    selectAll.checked = checks.length > 0 && selected.size === checks.length;
+    selectAll.indeterminate = selected.size > 0 && selected.size < checks.length;
+    archiveSelectedButton.disabled = selected.size === 0;
+    archiveSelectedButton.textContent = selected.size ? `Archive selected (${selected.size})` : 'Archive selected';
   }
 
   function render({ open = false } = {}) {
@@ -186,10 +237,16 @@ export function initInbox() {
     search.value = page.query;
     unreadButton.hidden = page.folder !== 'inbox';
     unreadButton.setAttribute('aria-pressed', String(page.unread));
+    if (page.folder !== 'inbox') selecting = false;
+    select.hidden = page.folder !== 'inbox';
+    select.setAttribute('aria-pressed', String(selecting));
+    select.textContent = selecting ? 'Cancel' : 'Select';
+    find('[data-mail-bulk]').hidden = !selecting;
     title.textContent = folders[page.folder];
     const rows = listMail(state, page.folder, page.query).filter(row => !page.unread || row.unread);
-    results.replaceChildren(...rows.map(row => rowLink(row, page,
-      page.folder !== 'drafts' && state.drafts.some(item => item.threadId === row.threadId))));
+    results.replaceChildren(...rows.map(row => resultRow(row, page,
+      state.drafts.some(item => item.threadId === row.threadId), selecting)));
+    updateSelection();
     if (!rows.length) {
       const message = page.query || page.unread ? 'No matching conversations' : `No mail in ${folders[page.folder]}`;
       results.append(el('p', 'inbox-empty', message));
@@ -211,6 +268,36 @@ export function initInbox() {
     if (focus === 'row') focusRow(lastThread);
   }
 
+  function changeSelection(event) {
+    const target = event.target;
+    if (target === selectAll) {
+      selected.clear();
+      if (target.checked) {
+        for (const check of results.querySelectorAll('[data-mail-check]')) selected.add(check.dataset.mailCheck);
+      }
+    } else if (target.hasAttribute('data-mail-check')) {
+      if (target.checked) selected.add(target.dataset.mailCheck);
+      else selected.delete(target.dataset.mailCheck);
+    } else return;
+    updateSelection();
+  }
+
+  function moveSelection(page, receipt) {
+    const ids = receipt ? receipt.ids : [...selected];
+    const { token, changed, error } = archiveSelected(ids, receipt?.token);
+    let nextUndo = null;
+    if (receipt && error) nextUndo = { token, ids: ids.filter(id => !changed.includes(id)) };
+    if (!receipt && changed.length) nextUndo = { token, ids: changed };
+    const count = changed.length;
+    const label = count === 1 ? 'conversation' : 'conversations';
+    const action = receipt ? 'restored' : 'archived';
+    const message = count ? `${count} ${label} ${action}.` : '';
+    notice([message, error].filter(Boolean).join(' ') || 'No conversations to move.', nextUndo);
+    selecting = !receipt && Boolean(error);
+    navigate(mailUrl({ ...page, thread: '' }), null, true);
+    (nextUndo ? undo : select).focus();
+  }
+
   function onClick(event) {
     const target = event.target.closest('button, a');
     if (!target || event.defaultPrevented) return;
@@ -222,6 +309,7 @@ export function initInbox() {
       navigate(target.href);
     } else if (target.hasAttribute('data-thread')) {
       event.preventDefault();
+      selecting = false;
       notice();
       lastThread = target.dataset.thread;
       navigate(target.href, 'thread');
@@ -230,6 +318,35 @@ export function initInbox() {
       lastThread = page.thread;
       if (history.state?.mailList) history.back();
       else navigate(target.href, 'row', true);
+    } else if (target === select) {
+      selecting = !selecting;
+      notice();
+      navigate(mailUrl({ ...page, thread: '' }), null, true);
+    } else if (target === archiveSelectedButton || (target === undo && undoChange?.token)) {
+      moveSelection(page, target === undo ? undoChange : null);
+    } else if (target.hasAttribute('data-mail-star')) {
+      const id = target.dataset.mailStar;
+      const starred = target.getAttribute('aria-pressed') !== 'true';
+      try {
+        setStarred(id, starred);
+        const area = reader.contains(target) ? reader : results;
+        if (!starred && page.folder === 'starred' && page.thread === id) {
+          navigate(mailUrl({ ...page, thread: '' }), null, true);
+        } else render();
+        const star = [...area.querySelectorAll('[data-mail-star]')].find(item => item.dataset.mailStar === id);
+        (star || title).focus({ preventScroll: true });
+        notice(starred ? 'Conversation starred.' : 'Star removed.');
+      } catch (error) {
+        notice(error.message);
+      }
+    } else if (target.hasAttribute('data-mail-mark-unread')) {
+      try {
+        markRead(page.thread, false);
+        navigate(mailUrl({ ...page, thread: '' }), 'row', true);
+        notice('Conversation marked as unread.');
+      } catch (error) {
+        notice(error.message);
+      }
     } else if (target === unreadButton) {
       navigate(mailUrl({ ...page, unread: !page.unread, thread: '' }));
     } else if (target.hasAttribute('data-mail-archive') || target === undo) {
@@ -264,17 +381,20 @@ export function initInbox() {
 
   function refresh() {
     const active = document.activeElement;
-    const href = active?.getAttribute('href');
-    const oldThread = active?.dataset.thread;
-    const wasArchive = active?.hasAttribute('data-mail-archive');
-    if (reader.contains(active) || results.contains(active)) {
-      render();
-      const links = [...root.querySelectorAll('a[href]')];
-      const next = wasArchive ? find('[data-mail-archive]') : links.find(link => link.getAttribute('href') === href);
-      if (next) next.focus({ preventScroll: true });
-      else if (oldThread) focusRow(oldThread);
-      else (reader.querySelector('h2') || title).focus({ preventScroll: true });
-    } else render();
+    const area = reader.contains(active) ? reader : results.contains(active) ? results : null;
+    render();
+    if (!area) return;
+    let next;
+    if (active.hasAttribute('href')) {
+      next = [...area.querySelectorAll('a[href]')].find(link => link.href === active.href);
+    } else {
+      const attr = ['data-mail-star', 'data-mail-check', 'data-mail-archive', 'data-mail-mark-unread']
+        .find(name => active.hasAttribute(name));
+      if (attr) next = [...area.querySelectorAll(`[${attr}]`)].find(control =>
+        control.getAttribute(attr) === active.getAttribute(attr));
+    }
+    const fallback = area === reader ? reader.querySelector('h2') : title;
+    (next || fallback || title).focus({ preventScroll: true });
   }
 
   function onStorage(event) {
@@ -290,6 +410,7 @@ export function initInbox() {
   }
   render({ open: true });
   root.addEventListener('click', onClick);
+  root.addEventListener('change', changeSelection);
   search.addEventListener('input', onSearch);
   window.addEventListener('popstate', onBack);
   window.addEventListener('pageshow', refresh);
@@ -297,6 +418,7 @@ export function initInbox() {
   root.dataset.ready = 'true';
   return () => {
     root.removeEventListener('click', onClick);
+    root.removeEventListener('change', changeSelection);
     search.removeEventListener('input', onSearch);
     window.removeEventListener('popstate', onBack);
     window.removeEventListener('pageshow', refresh);

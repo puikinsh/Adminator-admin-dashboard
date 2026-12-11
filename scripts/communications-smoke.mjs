@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 
 export async function checkChat(page, base) {
   const chat = page.locator('[data-chat-page][data-ready="true"]');
@@ -94,6 +95,7 @@ export async function checkCalendar(page) {
   await work.check();
   await event(title).waitFor();
 
+  await checkCalendarTools(page, calendar, agenda, title);
   await page.reload();
   await event(title).click();
   assert.equal(await field('Start date').inputValue(), date);
@@ -120,4 +122,60 @@ export async function checkCalendar(page) {
   await page.reload();
   await agenda.getByRole('button').first().waitFor();
   assert.equal(await event(revised).count(), 0, 'Deletion persists after reopening the calendar');
+}
+
+async function checkCalendarTools(page, calendar, agenda, title) {
+  const match = name => agenda.getByRole('button', { name: `Edit ${name}`, exact: true });
+  const dialog = calendar.getByRole('dialog');
+  const field = name => dialog.getByLabel(name, { exact: true });
+  const action = name => dialog.getByRole('button', { name, exact: true });
+  const search = calendar.getByRole('searchbox', { name: 'Search events and tasks' });
+  await search.fill('pRoDuCt walkthrough');
+  await match(title).waitFor();
+  assert.equal(await agenda.getByRole('button').count(), 1);
+  const work = calendar.getByRole('checkbox', { name: 'Work', exact: true });
+  const filterRow = work.locator('..');
+  assert.equal(await filterRow.locator('.cal-list-count').textContent(), '1');
+  await work.uncheck();
+  await agenda.getByText('No matching events or tasks in this view.').waitFor();
+  await work.check();
+  await page.reload();
+  await match(title).click();
+  assert.equal(await search.inputValue(), 'pRoDuCt walkthrough');
+
+  async function exportEvent() {
+    const [download] = await Promise.all([page.waitForEvent('download'), action('Download saved .ics').click()]);
+    assert.match(download.suggestedFilename(), /\.ics$/);
+    return readFile(await download.path(), 'utf8');
+  }
+  await action('Duplicate event').click();
+  await field('Title').fill('Cancelled event copy');
+  await action('Cancel').click();
+  await page.waitForFunction(() => document.activeElement?.matches('[data-calendar-agenda] [data-event]'));
+  assert.equal(await match('Cancelled event copy').count(), 0);
+  await match(title).click();
+  const timed = await exportEvent();
+  assert.match(timed, /\r\nDTSTART:\d{8}T\d{6}Z\r\n/);
+  assert(timed.includes(`SUMMARY:${title}\r\n`));
+  await action('Duplicate event').click();
+  assert.equal(await field('Title').inputValue(), `Copy of ${title}`);
+  const lastDay = await field('End date').inputValue();
+  const copy = `${title} follow-up`;
+  await field('Title').fill(copy);
+  await field('All day').check();
+  await action('Save event').click();
+  await match(copy).click();
+  const allDay = await exportEvent();
+  const next = new Date(`${lastDay}T12:00Z`);
+  next.setUTCDate(next.getUTCDate() + 1);
+  const exclusiveEnd = next.toISOString().slice(0, 10).replaceAll('-', '');
+  assert(allDay.includes(`DTSTART;VALUE=DATE:${lastDay.replaceAll('-', '')}\r\n`));
+  assert(allDay.includes(`DTEND;VALUE=DATE:${exclusiveEnd}\r\n`));
+  assert.notEqual(allDay.match(/UID:(.*)\r\n/)[1], timed.match(/UID:(.*)\r\n/)[1]);
+  await action('Delete event').click();
+  await action('Confirm delete').click();
+  await match(copy).waitFor({ state: 'detached' });
+  await match(title).waitFor();
+  await search.fill('');
+  assert.equal(new URL(page.url()).searchParams.has('q'), false);
 }

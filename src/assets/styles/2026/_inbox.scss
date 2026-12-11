@@ -108,7 +108,7 @@
     .mail-hero { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 10px; }
     .mail-rail { display: block; padding: 8px; border: 0; border-bottom: 1px solid var(--border-soft); }
     .mail-rail-label, .mail-folder svg, .mail-folder-count { display: none; }
-    .mail-rail-section { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; }
+    .mail-rail-section { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 2px; }
     .mail-folder { padding: 10px 0; justify-content: center; text-align: center; }
     .mail-list-scroll, .reader-scroll { overflow: visible; }
     .reader-toolbar { padding: 10px 15px; }
@@ -119,4 +119,51 @@
     .reader-time-block { grid-column: 2; text-align: start; font-size: 10.5px; }
     .reader-body { padding: 12px; }
   }
+}
+
+.inbox-list-filters, .inbox-bulk {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.inbox-bulk {
+  justify-content: space-between;
+  color: var(--t-muted);
+  font-size: 12px;
+}
+
+.inbox-bulk label, .inbox-select-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  cursor: pointer;
+}
+
+.inbox-bulk input, .inbox-select-row input { accent-color: var(--primary); }
+.inbox-bulk button:disabled { color: var(--t-muted); cursor: default; }
+.inbox-result { display: flex; border-bottom: 1px solid var(--border-soft); }
+.inbox-result .mail-row { flex: 1; min-width: 0; border-bottom: 0; }
+.inbox-select-row { padding-inline: 9px; }
+.inbox-star {
+  align-self: flex-start;
+  display: inline-grid;
+  place-items: center;
+  min-height: 40px;
+  min-width: 34px;
+  margin-top: 4px;
+  font: 22px/1 sans-serif;
+  color: var(--t-muted);
+  border-radius: 6px;
+}
+.inbox-star[aria-pressed='true'] { color: var(--primary); }
+.inbox-star:hover { background: var(--primary-soft); }
+.inbox-reader-actions .inbox-star { margin: 0 0 0 auto; align-self: center; }
+[data-inbox-page] .reader-toolbar { flex-wrap: wrap; }
+
+@media (max-width: 720px) {
+  [data-inbox-page] .mail-folder { font-size: 12px; }
+  .inbox-star, .inbox-select-row { min-width: 40px; min-height: 44px; justify-content: center; }
 }

@@ -91,20 +91,29 @@ export async function initCalendarPage() {
   const newButton = find('new');
   const notice = find('notice');
   const params = new URLSearchParams(location.search);
+  const search = find('search');
+  search.value = params.get('q') || '';
   const taskButton = find('add-task');
   let events = readSchedule();
   const linkedTask = params.get('task');
   const linkedId = params.get('event');
   const linked = linkedTask ? events.find(entry => entry.task?.id === linkedTask)
     : events.find(entry => !entry.task && entry.id === linkedId);
-  const visibleEvents = () => events.filter(event => filters.get(event.category).checkbox.checked);
+  function matchesSearch(event) {
+    const query = search.value.trim().toLowerCase();
+    return [event.title, calendarFilters[event.category], event.assignee]
+      .some(value => value && value.toLowerCase().includes(query));
+  }
+
+  const isSelected = event => filters.get(event.category).checkbox.checked && matchesSearch(event);
+  const visibleEvents = () => events.filter(isSelected);
 
   function syncView() {
     const { view } = calendar;
     const day = localDate(calendar.getDate());
     const from = localDate(view.currentStart);
     const until = localDate(view.currentEnd);
-    const range = events.filter(event => overlaps(event, from, until));
+    const range = events.filter(event => overlaps(event, from, until) && matchesSearch(event));
     const visible = range.filter(event => filters.get(event.category).checkbox.checked);
     find('title').textContent = view.title;
     find('jump').value = day;
@@ -121,12 +130,15 @@ export async function initCalendarPage() {
     find('summary').textContent = `${count.join(' · ')} in view · Saved in this browser`;
     find('count').textContent = visible.length;
     const rows = visible.map(agendaRow);
-    find('agenda').replaceChildren(...(rows.length ? rows : [node('p', 'cal-empty', 'No events or tasks in this view.')]));
+    const empty = search.value.trim() ? 'No matching events or tasks in this view.' : 'No events or tasks in this view.';
+    find('agenda').replaceChildren(...(rows.length ? rows : [node('p', 'cal-empty', empty)]));
     renderMini(find('mini'), day, visibleEvents());
     const url = new URL(location.href);
     url.searchParams.set('date', day);
     url.searchParams.set('view', view.type);
-    history.replaceState(history.state, '', url);
+    if (search.value.trim()) url.searchParams.set('q', search.value.trim());
+    else url.searchParams.delete('q');
+    if (url.href !== location.href) history.replaceState(history.state, '', url);
   }
 
   function refresh() {
@@ -233,6 +245,7 @@ export async function initCalendarPage() {
     const button = event.target.closest('[data-day]');
     if (button) calendar.changeView('timeGridDay', button.dataset.day);
   });
+  search.addEventListener('input', () => { calendar.refetchEvents(); syncView(); });
   find('filters').addEventListener('change', refresh);
   find('agenda').addEventListener('click', event => {
     const button = event.target.closest('[data-event]');
@@ -245,6 +258,7 @@ export async function initCalendarPage() {
   subscribeWorkspace(refresh);
   newButton.disabled = false;
   taskButton.disabled = false;
+  search.disabled = false;
   root.dataset.ready = 'true';
   if (linked) edit(linked.id, linked.task ? taskButton : newButton);
   else if (linkedTask) notice.textContent = 'This task is no longer available.';
