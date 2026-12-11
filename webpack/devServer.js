@@ -3,7 +3,9 @@
 // ---------------------
 
 const
-  manifest = require('./manifest');
+  manifest = require('./manifest'),
+  path = require('node:path'),
+  { isDocumentRequest, rootErrorLinks } = require('../scripts/error-page');
 
 
 // ------------------
@@ -17,7 +19,22 @@ const devServer = {
     directory: manifest.IS_PRODUCTION ? manifest.paths.build : manifest.paths.src,
     watch: true,
   },
-  historyApiFallback: true,
+  // Each dashboard page has its own HTML file. Serve the compiled error page
+  // after webpack and static assets have had a chance to handle the request.
+  setupMiddlewares(middlewares, server) {
+    middlewares.push({
+      name: 'dashboard-not-found',
+      middleware(req, res, next) {
+        if (!isDocumentRequest(req, req.path)) return next();
+        const file = path.join(manifest.paths.build, '404.html');
+        server.compiler.outputFileSystem.readFile(file, 'utf8', (error, html) => {
+          if (error) return next(error);
+          res.status(404).type('html').set('Cache-Control', 'no-store').send(rootErrorLinks(html));
+        });
+      },
+    });
+    return middlewares;
+  },
   port: manifest.IS_PRODUCTION ? 3001 : 4000,
   compress: manifest.IS_PRODUCTION,
   client: {

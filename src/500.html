@@ -1,47 +1,55 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Inter+Tight:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
-    <title>500 · 2026 Redesign Preview</title>
+    <title>500 · Server error · Adminator</title>
     <script>
       (function () {
         try {
           var saved = localStorage.getItem('dash26-theme');
           var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-          document.documentElement.setAttribute('data-theme', saved || (prefersDark ? 'dark' : 'light'));
+          document.documentElement.setAttribute('data-theme', saved === 'dark' || saved === 'light' ? saved : (prefersDark ? 'dark' : 'light'));
         } catch (e) {
           document.documentElement.setAttribute('data-theme', 'light');
         }
       })();
     </script>
   </head>
-  <body>
+  <body class="error-page">
     <div class="error-shell">
-      <div class="error-card">
-        <span class="error-eyebrow">Error · Server</span>
-        <div class="error-code">500</div>
-        <h1 class="error-title">Something broke on our end</h1>
-        <p class="error-sub">We've been notified and are looking into it. Please try again in a moment, or head back to the dashboard.</p>
-        <div class="error-actions">
-          <a href="javascript:location.reload()" class="btn btn--primary">
-            <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
-            Try again
-          </a>
-          <a href="index.html" class="btn btn--ghost">
-            <svg viewBox="0 0 24 24"><path d="M3 12 12 3l9 9"/><path d="M5 10v10h14V10"/></svg>
-            Dashboard
-          </a>
+      <header class="error-brand">
+        <span class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 36 36"><path fill="currentColor" d="M14.747 9.125c.527-1.426 1.736-2.573 3.317-2.573c1.643 0 2.792 1.085 3.318 2.573l6.077 16.867c.186.496.248.931.248 1.147c0 1.209-.992 2.046-2.139 2.046c-1.303 0-1.954-.682-2.264-1.611l-.931-2.915h-8.62l-.93 2.884c-.31.961-.961 1.642-2.232 1.642c-1.24 0-2.294-.93-2.294-2.17c0-.496.155-.868.217-1.023l6.233-16.867zm.34 11.256h5.891l-2.883-8.992h-.062l-2.946 8.992z"/></svg>
+        </span>
+        <span class="brand-name">Adminator</span>
+      </header>
+
+      <main class="error-main" aria-labelledby="error-title">
+        <div class="error-plate error-plate--500">
+          <span class="error-caption">HTTP status</span>
+          <svg class="error-symbol" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="7" rx="2"/><rect x="3" y="14" width="18" height="7" rx="2"/><path d="M7 6.5h.01M7 17.5h.01"/></svg>
+          <span class="error-code">500</span>
         </div>
-        <div class="error-meta">
-          <span><strong>STATUS</strong> 500</span>
-          <span><strong>CODE</strong> INTERNAL_ERROR</span>
-          <span><strong>REF</strong> 7d2e-44b9</span>
+
+        <div class="error-content">
+          <h1 id="error-title">Server error</h1>
+          <p>The server couldn’t finish loading this page. You can try again in a moment.</p>
+          <div class="error-actions">
+            <a class="btn btn--primary" href="index.html">
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7M5 9v12h14V9M9 21v-7h6v7"/></svg>
+              Back to dashboard
+            </a>
+            <a class="btn btn--ghost" href="" data-error-retry>
+              <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8M21 3v5h-5"/></svg>
+              Try again
+            </a>
+          </div>
         </div>
-      </div>
+      </main>
     </div>
   </body>
 </html>
