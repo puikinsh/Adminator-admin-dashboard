@@ -45,6 +45,8 @@ const SHOTS = [
   { slug: 'datatable',       path: '/datatable.html', viewport: { width: 1440, height: 900 } },
   { slug: 'sales',           path: '/sales.html',     viewport: { width: 1440, height: 900 } },
   { slug: 'analyst',         path: '/analyst.html',   viewport: { width: 1440, height: 900 }, dark: true },
+  { slug: '404',            path: '/404.html', viewport: { width: 1440, height: 900 } },
+  { slug: '500-mobile',     path: '/500.html', viewport: { width: 390, height: 844 }, dark: true },
   { slug: 'signup-mobile',   path: '/signup.html', viewport: { width: 390, height: 844 }, dark: true },
   { slug: 'signin',          path: '/signin.html',    viewport: { width: 1440, height: 900 } },
 ];

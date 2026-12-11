@@ -280,7 +280,13 @@ Dashboard pages share a sidebar, topbar, footer, and theme. Authentication and e
 | Vector Maps       | City session map with region filtering, city details and SVG export                |
 | Blank             | Starter page with hero + empty card                                  |
 | Sign In / Sign Up | Browser-local demo accounts, validated forms and remembered sign-in                                |
-| 404 / 500         | Themed error pages with gradient codes                               |
+| 404 / 500         | Dashboard recovery, Inbox and Calendar shortcuts, and server-error retry |
+
+### 404 and 500 pages
+
+Open `404.html` or `500.html` to preview either design. Both offer **Back to dashboard**. The 404 also links to Inbox and Calendar. On a server error, **Try again** requests the same address, including its query string. The links work with JavaScript disabled.
+
+With `npm start` or `npm run preview`, visiting a missing page shows the 404 at the original address. The built preview also serves the 500 page for unexpected document errors. On your own host, configure the error documents and HTTP status codes. When serving them at nested URLs, resolve the dashboard links and bundled assets from your template’s deployment directory. Leave the retry link relative to the current document.
 
 ### Sign In and Sign Up
 

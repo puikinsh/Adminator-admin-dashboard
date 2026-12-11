@@ -10,6 +10,7 @@ import { checkChartExplorer, checkMemberChat } from './chat-charts-smoke.mjs';
 import { checkButtonPlayground, checkBasicTable } from './buttons-tables-smoke.mjs';
 import { checkOfficeMap, checkVectorMap } from './maps-smoke.mjs';
 import { checkAuthFlow, checkGuestLink } from './auth-smoke.mjs';
+import { checkErrorRecovery, checkRecoveryWithoutJavaScript } from './error-smoke.mjs';
 import { checkMail } from './mail-smoke.mjs';
 import { checkOperations } from './operations-smoke.mjs';
 import { checkWorkspace } from './workspace-smoke.mjs';
@@ -21,10 +22,10 @@ const base = `http://127.0.0.1:${server.address().port}`;
 let browser;
 let count = 0;
 try {
-  assert.equal((await fetch(`${base}/missing.html`)).status, 404);
   assert.equal((await fetch(`${base}/%2e%2e%2fpackage.json`)).status, 403);
   assert.equal((await fetch(`${base}/%zz`)).status, 400);
   browser = await chromium.launch();
+  await checkRecoveryWithoutJavaScript(browser, base);
   for (const width of [1440, 390]) {
     for (const theme of ['light', 'dark']) {
       const context = await browser.newContext({ viewport: { width, height: 900 }, colorScheme: theme });
@@ -149,6 +150,8 @@ try {
             await page.locator('[data-ready="true"]').first().waitFor();
           }
           assert.deepEqual([...features].sort(), expected.sort(), 'Only features required by this page should load initially');
+          if (file === '404.html') await checkErrorRecovery(page, base, 404);
+          if (file === '500.html') await checkErrorRecovery(page, base, 500);
           if (file === 'signin.html') await checkGuestLink(page);
           if (file === 'signup.html') await checkAuthFlow(page, base);
           if (file === 'google-maps.html') await checkOfficeMap(page);
