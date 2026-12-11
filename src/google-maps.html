@@ -24,122 +24,80 @@
       <div data-shell-sidebar></div>
       <div class="main">
         <div data-shell-topbar></div>
-        <main class="content">
-        <section class="hero">
-          <div class="hero-text">
-            <span class="eyebrow">Components · Maps</span>
-            <h1 class="hero-title">Google maps</h1>
-            <p class="hero-sub">Embedded Google Map of our HQ in Riga — drop in any place ID or coordinate to point it elsewhere.</p>
+        <main class="content" data-office-map>
+          <section class="hero">
+            <div class="hero-text">
+              <h1 class="hero-title">Google Maps</h1>
+              <p class="hero-sub">Find an office, check its details, and get directions.</p>
+            </div>
+            <div class="hero-actions">
+              <button type="button" class="btn btn--primary" data-office-add>
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+                Add location
+              </button>
+            </div>
+          </section>
+
+          <div class="office-layout">
+            <section class="card office-directory" aria-labelledby="office-directory-title">
+              <div class="card-head">
+                <h2 class="card-title" id="office-directory-title">Office directory</h2>
+                <span class="office-count" data-office-count role="status"></span>
+              </div>
+              <label class="field">
+                <span class="field-label">Search locations</span>
+                <input class="input" type="search" data-office-search placeholder="City, address or team">
+              </label>
+              <ul class="office-list" data-office-list></ul>
+              <div class="office-empty" data-office-empty hidden>
+                <p>No matching locations.</p>
+                <button type="button" class="card-action" data-office-clear>Clear search</button>
+              </div>
+            </section>
+
+            <section class="card office-detail" aria-labelledby="office-name">
+              <div class="card-head">
+                <div>
+                  <span class="office-country" data-office-country>Latvia</span>
+                  <h2 class="card-title" id="office-name" tabindex="-1" data-office-name>Riga</h2>
+                </div>
+                <span class="badge" data-office-status>Open</span>
+              </div>
+              <p class="office-address" data-office-address>Brīvības iela 99, Rīga, LV-1011, Latvia</p>
+              <div class="office-map-panel">
+                <div class="office-overview" data-office-overview aria-label="Office overview map" role="group">
+                  <div class="office-land" data-office-land></div>
+                </div>
+                <div data-office-embed></div>
+                <div class="office-map-actions">
+                  <button type="button" class="btn btn--primary" data-office-load>Load Google map</button>
+                  <a class="card-action" href="https://www.google.com/maps/search/?api=1&amp;query=Br%C4%ABv%C4%ABbas+iela+99%2C+R%C4%ABga%2C+LV-1011%2C+Latvia" target="_blank" rel="noopener noreferrer" data-office-open>Open in Google Maps <span aria-hidden="true">↗</span></a>
+                </div>
+              </div>
+              <dl class="office-facts" data-office-facts></dl>
+              <div class="office-detail-actions">
+                <a class="btn btn--ghost" target="_blank" rel="noopener noreferrer" data-office-directions>Directions</a>
+                <a class="card-action" data-office-sessions>View city sessions</a>
+              </div>
+            </section>
           </div>
-          <div class="hero-actions">
-            <a class="btn btn--ghost" href="https://www.google.com/maps/place/Riga,+Latvia/" target="_blank" rel="noopener">
-              <svg viewBox="0 0 24 24"><path d="M14 3h7v7"/><path d="M10 14 21 3"/><path d="M21 14v7H3V3h7"/></svg>
-              Open in Google Maps
-            </a>
-            <button class="btn btn--primary">
-              <svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-              Add location
-            </button>
-          </div>
-        </section>
+          <p class="office-note" role="status" data-office-note></p>
 
-        <div class="grid">
-          <section class="col-12 card" style="padding: 0; overflow: hidden;">
-            <iframe
-              src="https://maps.google.com/maps?q=Riga,Latvia&t=&z=12&ie=UTF8&iwloc=&output=embed"
-              style="width: 100%; height: 480px; border: 0; display: block;"
-              loading="lazy"
-              referrerpolicy="no-referrer-when-downgrade"
-              title="HQ on Google Maps">
-            </iframe>
-          </section>
-
-          <section class="col-6 card">
-            <div class="card-head">
-              <div class="card-title-wrap">
-                <span class="eyebrow">Address</span>
-                <h2 class="card-title">HQ · Riga</h2>
+          <dialog class="office-dialog" aria-labelledby="office-add-title">
+            <form>
+              <div class="modal-head"><h2 class="modal-title" id="office-add-title">Add location</h2></div>
+              <div class="modal-body">
+                <label class="field"><span class="field-label">Location name</span><input class="input" name="name" required maxlength="80" autocomplete="off"></label>
+                <label class="field"><span class="field-label">Address</span><input class="input" name="address" required maxlength="220" autocomplete="off" placeholder="Street, city, country"></label>
+                <p class="field-help">Saved in this browser.</p>
+                <p class="field-error" role="alert" data-office-save-error></p>
               </div>
-              <span class="badge primary dot">OPEN</span>
-            </div>
-            <div style="display: flex; flex-direction: column; gap: 12px; font-size: 13.5px; color: var(--t-base); line-height: 1.6;">
-              <div style="display: flex; gap: 12px; align-items: start;">
-                <span class="kpi-icon primary" style="margin-top: 2px;"><svg viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></span>
-                <div>
-                  <strong>Adminator OÜ</strong><br>
-                  <span style="color: var(--t-muted);">Brīvības iela 99, Rīga, LV-1011, Latvia</span>
-                </div>
+              <div class="modal-foot">
+                <button class="btn btn--ghost" type="button" data-office-cancel>Cancel</button>
+                <button class="btn btn--primary" type="submit">Save location</button>
               </div>
-              <div style="display: flex; gap: 12px; align-items: start;">
-                <span class="kpi-icon success" style="margin-top: 2px;"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></span>
-                <div>
-                  <strong>Hours</strong><br>
-                  <span style="color: var(--t-muted);">Mon–Fri · 09:00 — 18:00 EET</span>
-                </div>
-              </div>
-              <div style="display: flex; gap: 12px; align-items: start;">
-                <span class="kpi-icon info" style="margin-top: 2px;"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>
-                <div>
-                  <strong>Phone</strong><br>
-                  <span class="data-cell-mono">+371 6755 5555</span>
-                </div>
-              </div>
-              <div style="display: flex; gap: 12px; align-items: start;">
-                <span class="kpi-icon purple" style="margin-top: 2px;"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>
-                <div>
-                  <strong>Email</strong><br>
-                  <span class="data-cell-mono">hello@adminator.app</span>
-                </div>
-              </div>
-            </div>
-          </section>
-
-          <section class="col-6 card">
-            <div class="card-head">
-              <div class="card-title-wrap">
-                <span class="eyebrow">All offices</span>
-                <h2 class="card-title">Other locations</h2>
-              </div>
-              <a class="card-action" href="#">View all <svg viewBox="0 0 24 24"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a>
-            </div>
-            <table class="table">
-              <thead>
-                <tr>
-                  <th>City</th>
-                  <th>Team</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td class="cell-name">Riga, LV</td>
-                  <td>HQ · 32</td>
-                  <td><span class="badge success dot">Open</span></td>
-                </tr>
-                <tr>
-                  <td class="cell-name">London, UK</td>
-                  <td>Sales · 8</td>
-                  <td><span class="badge success dot">Open</span></td>
-                </tr>
-                <tr>
-                  <td class="cell-name">San Francisco, US</td>
-                  <td>Eng · 14</td>
-                  <td><span class="badge success dot">Open</span></td>
-                </tr>
-                <tr>
-                  <td class="cell-name">Tokyo, JP</td>
-                  <td>Support · 6</td>
-                  <td><span class="badge warning dot">Hybrid</span></td>
-                </tr>
-                <tr>
-                  <td class="cell-name">São Paulo, BR</td>
-                  <td>—</td>
-                  <td><span class="badge dot" style="color: var(--t-light);">Coming Q3</span></td>
-                </tr>
-              </tbody>
-            </table>
-          </section>
-        </div>
+            </form>
+          </dialog>
         </main>
         <div data-shell-footer></div>
       </div>

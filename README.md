@@ -133,10 +133,10 @@ A ground-up redesign and rewrite. The whole template is built around a single CS
 ### Highlights
 
 - **Token-driven design system.** All colors, typography, spacing, and shadows live in `_tokens.scss` as CSS variables with light + dark variants. Edit one variable, every component updates.
-- **Real dark mode.** A single `data-theme` attribute on `<html>` swaps the entire UI — including Chart.js, FullCalendar, and jsvectormap, which all re-render via a `MutationObserver` to read the new token values.
+- **Real dark mode.** The `data-theme` attribute on `<html>` updates the entire UI, including Chart.js, FullCalendar and the vector map. Changing themes preserves the map’s selection and zoom.
 - **Zero framework CSS.** No Bootstrap. No utility-class soup. Every UI primitive (buttons, dropdowns, alerts, badges, modals, tabs, accordions, switches, progress bars) is custom-built and theme-aware.
 - **Single JS shell.** Sidebar/topbar/footer render from a single `NAV` manifest in `Shell.js`. Pages declare `<body data-active="..." data-crumbs="...">` and three placeholders. Add a nav item by editing one array.
-- **Real, themed library integrations.** Chart.js (6 chart types), FullCalendar (all four views, 24 seed events), jsvectormap (world map with 10 markers). All read CSS variables and re-render on theme toggle.
+- **Real, themed library integrations.** Chart.js (6 chart types), FullCalendar (all four views, 24 seed events), jsvectormap (world map with 10 markers). All three use the active theme colors.
 - **All 18 pages redesigned**: Dashboard, Email, Calendar, Chat, Compose, Charts, Forms, UI Elements, Buttons, Basic Table, Data Table, Google Maps, Vector Maps, Blank, Sign In, Sign Up, 404, 500.
 
 ### Bundle size
@@ -276,8 +276,8 @@ Dashboard pages share a sidebar, topbar, footer, and theme. Authentication and e
 | AI usage & costs  | Filter sample spend, requests, and tokens by period and model, and set a monthly budget |
 | Automations       | Evaluate usage rules, inspect run history, and acknowledge flagged results |
 | Members & settings | Workspace preferences, invitations, access changes, and activity history |
-| Google Maps       | Embedded Google Map with offices table                               |
-| Vector Maps       | Real jsvectormap with city markers and continent KPIs                |
+| Google Maps       | Searchable office directory, saved locations and directions                               |
+| Vector Maps       | City session map with region filtering, city details and SVG export                |
 | Blank             | Starter page with hero + empty card                                  |
 | Sign In / Sign Up | Split-screen auth with social buttons                                |
 | 404 / 500         | Themed error pages with gradient codes                               |
@@ -293,6 +293,12 @@ In **UI Elements**, use the arrow keys to switch tabs. Open the sample project's
 On **Buttons**, choose a variant, size, label and icon placement. Click the preview to try the loading state, or copy its HTML to reuse in another Adminator page.
 
 On **Basic Table**, search orders by ID or customer, filter by status and use the column headers to sort. The first eight orders appear initially. **Show all orders** expands the list, and **Export CSV** downloads every matching order in the current sort order. The server table has its own **Needs attention** filter for degraded or down services.
+
+### Google Maps and Vector Maps
+
+On **Google Maps**, pick an office to see its address, get directions, or load its Google map. Add a location to keep it in this browser. The directory works before you load Google Maps. Search and directions links use Google’s key-free [Maps URLs](https://developers.google.com/maps/documentation/urls/get-started).
+
+On **Vector Maps**, filter the sample sessions by region or select a city from the map or the ranked list. **Export SVG** downloads the current map. Use **View office** and **View city sessions** to move between the two pages for any of the five sample offices.
 
 ### Dashboard tasks
 
@@ -376,7 +382,8 @@ src/
     │   ├── analyst.js           # sales analyst page and side panel
     │   ├── charts.js            # Chart.js seeds, theme-aware
     │   ├── calendar.js          # FullCalendar 7, theme-aware
-    │   └── maps.js              # jsvectormap, theme-aware
+    │   ├── office-map.js        # office directory and Google Maps links
+    │   └── maps.js              # city sessions, region filters and SVG export
     └── styles/2026/             # SCSS for the shell, pages and widgets
         ├── index.scss           # entry, @use's everything below
         ├── _tokens.scss         # CSS variables (light + dark)
@@ -451,7 +458,7 @@ document.documentElement.setAttribute('data-theme', 'dark');
 localStorage.setItem('dash26-theme', 'dark');
 ```
 
-Charts/maps re-render automatically — they observe the `data-theme` attribute.
+Charts and maps update automatically when the theme changes.
 
 ## Tech Stack
 

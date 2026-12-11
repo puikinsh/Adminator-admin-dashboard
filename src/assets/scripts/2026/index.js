@@ -15,7 +15,6 @@ import '../../styles/2026/index.scss';
 import { mountShell } from './Shell.js';
 import { initShellBehaviors } from './init.js';
 import { initCharts } from './charts.js';
-import { initVectorMaps } from './maps.js';
 import { initPalette } from './palette.js';
 
 function loadAnalyst() {
@@ -168,7 +167,18 @@ function start() {
   } else {
     initCharts();
   }
-  initVectorMaps();
+  const offices = document.querySelector('[data-office-map]');
+  if (offices) {
+    import(/* webpackChunkName: "office-map" */ './office-map.js')
+      .then(({ initOfficeMap }) => initOfficeMap())
+      .catch(() => showLoadError(offices));
+  }
+  const vectorMap = document.querySelector('[data-vector-explorer]');
+  if (vectorMap) {
+    import(/* webpackChunkName: "vector-explorer" */ './maps.js')
+      .then(({ initVectorMaps }) => initVectorMaps())
+      .catch(() => showLoadError(vectorMap));
+  }
   const chat = document.querySelector('[data-chat-page]');
   if (chat) {
     import(/* webpackChunkName: "team-chat" */ './chat.js')

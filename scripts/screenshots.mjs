@@ -6,6 +6,7 @@
  *   1. In one terminal: npm start    (must be running on http://localhost:4000)
  *   2. In another:      npm run screenshots
  *
+ * To capture specific pages: npm run screenshots -- office-mobile vector-map
  * Images land in ./screenshots/ named adminator-2026-<slug>(-dark).png.
  * Run after a fresh build or any visual change so the README stays current.
  */
@@ -39,6 +40,8 @@ const SHOTS = [
   { slug: 'ui-modal-mobile', path: '/ui.html#modal',  viewport: { width: 390, height: 844 }, dark: true },
   { slug: 'buttons',         path: '/buttons.html',   viewport: { width: 1440, height: 900 } },
   { slug: 'orders-mobile',   path: '/basic-table.html', viewport: { width: 390, height: 844 }, dark: true },
+  { slug: 'office-mobile',   path: '/google-maps.html?office=london', viewport: { width: 390, height: 844 } },
+  { slug: 'vector-map',      path: '/vector-maps.html?city=london', viewport: { width: 1440, height: 900 }, dark: true },
   { slug: 'datatable',       path: '/datatable.html', viewport: { width: 1440, height: 900 } },
   { slug: 'sales',           path: '/sales.html',     viewport: { width: 1440, height: 900 } },
   { slug: 'analyst',         path: '/analyst.html',   viewport: { width: 1440, height: 900 }, dark: true },
@@ -62,6 +65,12 @@ async function capture(browser, shot) {
   process.stdout.write(`  → ${url}${shot.dark ? ' (dark)' : ''} ... `);
 
   await page.goto(url, { waitUntil: 'networkidle', timeout: 30000 });
+  if (shot.slug === 'office-mobile') {
+    await page.locator('[data-office-map][data-ready="true"]').waitFor();
+  }
+  if (shot.slug === 'vector-map') {
+    await page.locator('[data-vector-explorer][data-ready="true"] [data-vmap] svg').waitFor();
+  }
   if (shot.slug === 'buttons') {
     await page.locator('[data-button-playground][data-ready="true"]').waitFor();
     await page.getByLabel('Button label').fill('Create project');
@@ -127,11 +136,14 @@ async function capture(browser, shot) {
   console.log(`Capturing screenshots from ${BASE}`);
   console.log(`Output: ${OUT}\n`);
 
+  const slugs = new Set(process.argv.slice(2));
+  const shots = slugs.size ? SHOTS.filter(shot => slugs.has(shot.slug)) : SHOTS;
+  if (slugs.size && shots.length !== slugs.size) throw new Error('Unrecognized screenshot slug');
   const browser = await chromium.launch();
   try {
-    for (const shot of SHOTS) await capture(browser, shot);
+    for (const shot of shots) await capture(browser, shot);
   } finally {
     await browser.close();
   }
-  console.log(`\nDone. ${SHOTS.length} screenshots written.`);
+  console.log(`\nDone. ${shots.length} screenshots written.`);
 })();
