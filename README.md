@@ -278,7 +278,7 @@ Dashboard pages share a sidebar, topbar, footer, and theme. Authentication and e
 | Members & settings | Workspace preferences, invitations, access changes, and activity history |
 | Google Maps       | Searchable office directory, saved locations and directions                               |
 | Vector Maps       | City session map with region filtering, city details and SVG export                |
-| Blank             | Starter page with hero + empty card                                  |
+| Blank             | Build a dashboard from metrics, notes and checklists, then download its HTML template |
 | Sign In / Sign Up | Browser-local demo accounts, validated forms and remembered sign-in                                |
 | 404 / 500         | Dashboard recovery, Inbox and Calendar shortcuts, and server-error retry |
 
@@ -430,10 +430,11 @@ Every shell page follows the same anatomy:
 
 ### Adding a new page
 
-1. Create `src/foo.html` with the body anatomy above.
-2. Add `'foo': 'Adminator · Foo'` to the `titles` map in `webpack/plugins/htmlPlugin.js`.
-3. Add a sidebar entry to `NAV` in `src/assets/scripts/2026/Shell.js`.
-4. Restart the dev server.
+1. Open `blank.html`, name your dashboard, and add metric, note or checklist sections. Edit and reorder them to suit your page. The draft stays in this browser when you reload.
+2. Select **Download HTML** and place the downloaded `page-*.html` in `src/`. The template contains your content and the shared sidebar, topbar and footer mount points. You can also write a template using the body anatomy above.
+3. Register the filename without `.html` in the `titles` map in `webpack/plugins/htmlPlugin.js`. For example, use `'page-weekly-review': 'Adminator · Weekly review'` for `page-weekly-review.html`.
+4. To show the new page in the sidebar, add an entry to `NAV` in `src/assets/scripts/2026/Shell.js` with the same `key` as the template’s `data-active` and its filename as the `href`.
+5. Restart the dev server or rebuild. Webpack adds the dashboard assets to the registered template.
 
 ## Theming
 

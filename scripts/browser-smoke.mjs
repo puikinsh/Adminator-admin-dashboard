@@ -11,6 +11,7 @@ import { checkButtonPlayground, checkBasicTable } from './buttons-tables-smoke.m
 import { checkOfficeMap, checkVectorMap } from './maps-smoke.mjs';
 import { checkAuthFlow, checkGuestLink } from './auth-smoke.mjs';
 import { checkErrorRecovery, checkRecoveryWithoutJavaScript } from './error-smoke.mjs';
+import { checkPageStarter } from './page-starter-smoke.mjs';
 import { checkMail } from './mail-smoke.mjs';
 import { checkOperations } from './operations-smoke.mjs';
 import { checkWorkspace } from './workspace-smoke.mjs';
@@ -46,7 +47,7 @@ try {
           if (request.url().startsWith(base)) errors.push(`Failed request: ${request.url()}`);
         });
         page.on('request', request => {
-          const feature = new URL(request.url()).pathname.match(/\/(?:vendor-)?(chartjs|fullcalendar|jsvectormap|sales-report|sales-analyst|ai-usage|automations|workspace|member-directory|workspace-notifications|mail-inbox|mail-compose|team-chat|calendar-page|recent-chats|dashboard-tasks|profile-form|ui-elements|chart-explorer|button-playground|basic-table|office-map|vector-explorer|auth-forms)(?:\.[\w-]+)?\.(?:js|css)$/);
+          const feature = new URL(request.url()).pathname.match(/\/(?:vendor-)?(chartjs|fullcalendar|jsvectormap|sales-report|sales-analyst|ai-usage|automations|workspace|member-directory|workspace-notifications|mail-inbox|mail-compose|team-chat|calendar-page|recent-chats|dashboard-tasks|profile-form|ui-elements|chart-explorer|button-playground|basic-table|office-map|vector-explorer|auth-forms|page-starter)(?:\.[\w-]+)?\.(?:js|css)$/);
           if (feature) features.add(feature[1]);
         });
         try {
@@ -100,6 +101,10 @@ try {
             expected.push('auth-forms');
             await page.locator('[data-auth-page][data-ready="true"]').waitFor();
           }
+          if (file === 'blank.html') {
+            expected.push('page-starter');
+            await page.locator('[data-page-starter][data-ready="true"]').waitFor();
+          }
           if (file === 'google-maps.html') {
             expected.push('office-map');
             await page.locator('[data-office-map][data-ready="true"]').waitFor();
@@ -150,6 +155,7 @@ try {
             await page.locator('[data-ready="true"]').first().waitFor();
           }
           assert.deepEqual([...features].sort(), expected.sort(), 'Only features required by this page should load initially');
+          if (file === 'blank.html') await checkPageStarter(page);
           if (file === '404.html') await checkErrorRecovery(page, base, 404);
           if (file === '500.html') await checkErrorRecovery(page, base, 500);
           if (file === 'signin.html') await checkGuestLink(page);

@@ -110,6 +110,15 @@ describe('Shell', () => {
       expect(current.textContent.trim()).toBe('Inbox');
     });
 
+    it('renders page titles in breadcrumbs as plain text', () => {
+      const title = 'Research & <Design>';
+      setupShellDom({ crumbs: `Pages | ${title}` });
+      mountShell();
+      const current = document.querySelector('.crumbs .current');
+      expect(current.textContent).toBe(title);
+      expect(current.children).toHaveLength(0);
+    });
+
     it('includes the hamburger button in the topbar (for mobile drawer)', () => {
       setupShellDom({ active: 'dashboard', crumbs: 'Workspace | Dashboard' });
       mountShell();
