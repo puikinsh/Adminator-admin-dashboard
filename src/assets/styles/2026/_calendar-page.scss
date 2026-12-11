@@ -20,6 +20,13 @@
   .cal-agenda-title { white-space: normal; overflow-wrap: anywhere; }
   .cal-list-count, .mini-cal-wd { color: var(--t-muted); }
   .cal-list-item input { accent-color: var(--cal-color); inline-size: 15px; block-size: 15px; }
+  .fc-cat-tasks {
+    --fc-classic-event: var(--teal-soft);
+    --fc-classic-event-contrast: color-mix(in srgb, var(--teal) 35%, var(--t-base));
+  }
+  .cal-color-tasks { --cal-color: var(--teal); }
+  .cal-task-done .upc-title { text-decoration: line-through; }
+  .upc-time { flex-wrap: wrap; }
   .cal-color-work { --cal-color: var(--primary); }
   .cal-color-personal { --cal-color: var(--purple); }
   .cal-color-team { --cal-color: var(--success); }

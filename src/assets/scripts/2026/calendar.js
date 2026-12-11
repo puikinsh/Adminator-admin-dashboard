@@ -1,6 +1,16 @@
 import '../../styles/2026/_calendar-page.scss';
-import { CALENDAR_KEY, CATEGORIES, SAMPLE_DATE, localDate, overlaps, readEvents, validDay, writeEvent } from './calendar-store.js';
+import { CALENDAR_KEY, CATEGORIES, SAMPLE_DATE, localDate, overlaps, validDay } from './calendar-store.js';
 import { initEventEditor, selectionDefaults } from './calendar-editor.js';
+import { initTaskEditor } from './task-editor.js';
+import { TASK_KEY } from './task-store.js';
+import { subscribeWorkspace } from './workspace-store.js';
+import { calendarEntry, moveCalendarEntry, readSchedule } from './calendar-schedule.js';
+
+const calendarFilters = { ...CATEGORIES, tasks: 'Tasks' };
+
+function entryLabel(entry) {
+  return entry.task ? `Edit task: ${entry.title}` : `Edit ${entry.title}`;
+}
 
 function node(tag, className, text) {
   const element = document.createElement(tag);
@@ -34,14 +44,22 @@ function agendaRow(event) {
   const row = node('button', 'upc-item');
   row.type = 'button';
   row.dataset.event = event.id;
-  row.setAttribute('aria-label', `Edit ${event.title}`);
+  row.setAttribute('aria-label', entryLabel(event));
+  if (event.task) row.dataset.taskId = event.task.id;
   const stamp = node('span', 'upc-date');
   stamp.append(node('span', 'day', date.getDate()), node('span', 'mo', date.toLocaleString(undefined, { month: 'short' })));
   const meta = node('span', 'upc-meta');
   const details = node('span', 'upc-time');
   const dot = node('span', `dot cal-color-${event.category}`);
   const time = event.allDay ? 'All day' : date.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
-  details.append(dot, node('span', 'mono', time), node('span', '', CATEGORIES[event.category]));
+  if (event.task) {
+    const status = event.task.completed ? 'Completed' : 'Task due';
+    row.classList.toggle('cal-task-done', event.task.completed);
+    row.setAttribute('aria-description', [status, event.assignee].join(' · '));
+    details.append(dot, node('span', '', status), node('span', '', event.assignee));
+  } else {
+    details.append(dot, node('span', 'mono', time), node('span', '', CATEGORIES[event.category]));
+  }
   meta.append(node('span', 'upc-title', event.title), details);
   row.append(stamp, meta);
   return row;
@@ -49,7 +67,7 @@ function agendaRow(event) {
 
 function createFilters(container) {
   const filters = new Map();
-  for (const [category, name] of Object.entries(CATEGORIES)) {
+  for (const [category, name] of Object.entries(calendarFilters)) {
     const label = node('label', 'cal-list-item');
     const checkbox = node('input', `cal-color-${category}`);
     checkbox.type = 'checkbox';
@@ -73,9 +91,12 @@ export async function initCalendarPage() {
   const newButton = find('new');
   const notice = find('notice');
   const params = new URLSearchParams(location.search);
-  let events = readEvents();
+  const taskButton = find('add-task');
+  let events = readSchedule();
+  const linkedTask = params.get('task');
   const linkedId = params.get('event');
-  const linked = events.find(event => event.id === linkedId);
+  const linked = linkedTask ? events.find(entry => entry.task?.id === linkedTask)
+    : events.find(entry => !entry.task && entry.id === linkedId);
   const visibleEvents = () => events.filter(event => filters.get(event.category).checkbox.checked);
 
   function syncView() {
@@ -93,11 +114,14 @@ export async function initCalendarPage() {
       button.setAttribute('aria-pressed', String(active));
     }
     for (const [category, filter] of filters) filter.count.textContent = range.filter(event => event.category === category).length;
-    const count = `${visible.length} ${visible.length === 1 ? 'event' : 'events'}`;
-    find('summary').textContent = `${count} in view · Saved in this browser`;
-    find('count').textContent = count;
+    const taskCount = visible.filter(entry => entry.task).length;
+    const eventCount = visible.length - taskCount;
+    const count = [eventCount + (eventCount === 1 ? ' event' : ' events')];
+    if (taskCount) count.push(taskCount + (taskCount === 1 ? ' task' : ' tasks'));
+    find('summary').textContent = `${count.join(' · ')} in view · Saved in this browser`;
+    find('count').textContent = visible.length;
     const rows = visible.map(agendaRow);
-    find('agenda').replaceChildren(...(rows.length ? rows : [node('p', 'cal-empty', 'No events in this view.')]));
+    find('agenda').replaceChildren(...(rows.length ? rows : [node('p', 'cal-empty', 'No events or tasks in this view.')]));
     renderMini(find('mini'), day, visibleEvents());
     const url = new URL(location.href);
     url.searchParams.set('date', day);
@@ -106,9 +130,19 @@ export async function initCalendarPage() {
   }
 
   function refresh() {
-    events = readEvents();
+    events = readSchedule();
     calendar.refetchEvents();
     syncView();
+  }
+
+  function returnToCalendar(trigger, parameter, fallback) {
+    if (trigger?.isConnected) trigger.focus({ preventScroll: true });
+    else fallback.focus({ preventScroll: true });
+    const url = new URL(location.href);
+    if (url.searchParams.has(parameter)) {
+      url.searchParams.delete(parameter);
+      history.replaceState(history.state, '', url);
+    }
   }
 
   const open = initEventEditor(find('editor'), saved => {
@@ -118,33 +152,32 @@ export async function initCalendarPage() {
     }
     refresh();
     notice.textContent = saved ? 'Event saved.' : 'Event deleted.';
-  }, trigger => {
-    if (trigger?.isConnected) trigger.focus({ preventScroll: true });
-    else newButton.focus({ preventScroll: true });
-    const url = new URL(location.href);
-    if (url.searchParams.has('event')) {
-      url.searchParams.delete('event');
-      history.replaceState(history.state, '', url);
-    }
-  });
+  }, trigger => returnToCalendar(trigger, 'event', newButton));
+
+  const openTask = initTaskEditor(root, saved => {
+    filters.get('tasks').checkbox.checked = true;
+    calendar.gotoDate(saved.dueDate);
+    refresh();
+    notice.textContent = 'Task saved.';
+  }, trigger => returnToCalendar(trigger, 'task', taskButton));
 
   function openNew(start, end, allDay, source) {
-    const category = [...filters].find(([, filter]) => filter.checkbox.checked)?.[0] || 'work';
+    const category = [...filters].find(([key, filter]) => key !== 'tasks' && filter.checkbox.checked)?.[0] || 'work';
     open(null, selectionDefaults(start, end, allDay, category), source);
   }
 
   function edit(id, source) {
     const event = events.find(item => item.id === id);
-    if (event) open(event, null, source);
+    if (!event) return;
+    if (event.task) openTask(event.task, source);
+    else open(event, null, source);
   }
 
   function move(info) {
     const api = info.event;
     const original = events.find(event => event.id === api.id);
     try {
-      if (!original || !api.start || !api.end) throw new Error('Reopen this event to change its dates.');
-      writeEvent(original, { ...original, allDay: api.allDay, start: localDate(api.start, !api.allDay), end: localDate(api.end, !api.allDay) });
-      notice.textContent = 'Event moved.';
+      notice.textContent = moveCalendarEntry(original, info);
     } catch (reason) {
       info.revert();
       notice.textContent = reason.message;
@@ -164,18 +197,26 @@ export async function initCalendarPage() {
     eventInteractive: true, eventDisplay: 'block', dayHeaderFormat: { weekday: 'short' },
     listItemEventTimeClass: 'cal-agenda-time', listItemEventTitleClass: 'cal-agenda-title',
     dayHeaderContent: info => ({ domNodes: [node('span', 'fc-dow', info.text)] }),
-    events: (_range, done) => done(visibleEvents().map(event => ({ ...event, className: `fc-cat-${event.category}` }))),
+    events: (_range, done) => done(visibleEvents().map(calendarEntry)),
     datesSet: syncView,
     select: info => {
       calendar.unselect();
       openNew(info.start, info.end, info.allDay, newButton);
     },
     eventClick: info => edit(info.event.id, info.el),
-    eventDidMount: info => info.el.setAttribute('aria-label', `Edit ${info.event.title}`),
+    eventDidMount: ({ event, el }) => {
+      const { task, assignee } = event.extendedProps;
+      if (task) {
+        el.dataset.taskId = task.id;
+        el.setAttribute('aria-description', [task.completed ? 'Completed' : 'Task due', assignee].join(' · '));
+      }
+      el.setAttribute('aria-label', entryLabel(task ? { task, title: task.title } : event));
+    },
     eventDrop: move, eventResize: move,
   });
   calendar.render();
 
+  taskButton.addEventListener('click', () => openTask(null, taskButton, localDate(calendar.getDate())));
   newButton.addEventListener('click', () => {
     const start = calendar.getDate();
     start.setHours(9, 0, 0, 0);
@@ -198,11 +239,14 @@ export async function initCalendarPage() {
     if (button) edit(button.dataset.event, button);
   });
   window.addEventListener('storage', event => {
-    if (event.key === null || event.key.startsWith(CALENDAR_KEY)) refresh();
+    if (event.key === null || event.key.startsWith(CALENDAR_KEY) || event.key.startsWith(TASK_KEY)) refresh();
   });
   window.addEventListener('pageshow', event => { if (event.persisted) refresh(); });
+  subscribeWorkspace(refresh);
   newButton.disabled = false;
+  taskButton.disabled = false;
   root.dataset.ready = 'true';
-  if (linked) open(linked, null, newButton);
+  if (linked) edit(linked.id, linked.task ? taskButton : newButton);
+  else if (linkedTask) notice.textContent = 'This task is no longer available.';
   else if (linkedId) notice.textContent = 'This event is no longer available.';
 }

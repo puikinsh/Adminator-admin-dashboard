@@ -31,6 +31,7 @@ const SHOTS = [
   { slug: 'email',           path: '/email.html?thread=dependencies', viewport: { width: 1440, height: 900 } },
   { slug: 'compose-mobile', path: '/compose.html?reply=dependencies', viewport: { width: 390, height: 844 }, dark: true },
   { slug: 'chat-mobile',     path: '/chat.html?thread=sara', viewport: { width: 390, height: 844 }, dark: true },
+  { slug: 'tasks-mobile',    path: '/index.html#tasks', viewport: { width: 390, height: 844 } },
   { slug: 'calendar',        path: '/calendar.html',  viewport: { width: 1440, height: 900 } },
   { slug: 'charts',          path: '/charts.html',    viewport: { width: 1440, height: 900 } },
   { slug: 'forms',           path: '/forms.html',     viewport: { width: 1440, height: 900 } },
@@ -57,6 +58,11 @@ async function capture(browser, shot) {
   process.stdout.write(`  → ${url}${shot.dark ? ' (dark)' : ''} ... `);
 
   await page.goto(url, { waitUntil: 'networkidle', timeout: 30000 });
+  if (shot.slug === 'tasks-mobile') {
+    const tasks = page.locator('[data-dashboard-tasks][data-ready="true"]');
+    await tasks.waitFor();
+    await tasks.evaluate(card => card.scrollIntoView({ block: 'start' }));
+  }
   if (shot.slug === 'chat-mobile') {
     await page.locator('[data-chat-page][data-ready="true"]').waitFor();
   }

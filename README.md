@@ -260,7 +260,7 @@ Dashboard pages share a sidebar, topbar, footer, and theme. Authentication and e
 
 | Page              | Description                                                          |
 | ----------------- | -------------------------------------------------------------------- |
-| Dashboard         | KPIs, real Chart.js monthly chart, regional stats, todo, weather     |
+| Dashboard         | KPIs, charts, regional stats, assigned tasks, and weather     |
 | Sales report      | Compare weekly revenue, explore orders by day and channel, save a view, export filtered CSV |
 | AI sales analyst  | Ask about a report from its chart or the full-page analyst and open the contributing orders |
 | Email             | Responsive thread reader with search, drafts, Sent, and archive    |
@@ -281,6 +281,10 @@ Dashboard pages share a sidebar, topbar, footer, and theme. Authentication and e
 | Blank             | Starter page with hero + empty card                                  |
 | Sign In / Sign Up | Split-screen auth with social buttons                                |
 | 404 / 500         | Themed error pages with gradient codes                               |
+
+### Dashboard tasks
+
+In **Tasks**, choose **Add task**, select a workspace member, and set a due date. Select the due date to open the same task in Calendar. Reschedule it by editing its due date or dragging it on the calendar. Completing or reopening the task on either page updates both. Tasks are saved in this browser on this origin.
 
 ### Chat and Calendar
 

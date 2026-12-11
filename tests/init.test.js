@@ -109,21 +109,6 @@ describe('init.js — initShellBehaviors', () => {
     });
   });
 
-  describe('todo checkboxes', () => {
-    it('toggles is-done on the parent .todo-item', () => {
-      document.body.innerHTML = `
-        <li class="todo-item">
-          <input type="checkbox" class="todo-check">
-        </li>
-      `;
-      initShellBehaviors();
-      const cb = document.querySelector('.todo-check');
-      cb.checked = true;
-      cb.dispatchEvent(new Event('change'));
-      expect(document.querySelector('.todo-item').classList.contains('is-done')).toBe(true);
-    });
-  });
-
   describe('accordions', () => {
     it('toggles is-open on the parent accordion item', () => {
       document.body.innerHTML = `

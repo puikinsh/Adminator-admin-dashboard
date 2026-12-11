@@ -270,50 +270,20 @@
             </div>
           </section>
 
-          <!-- TODO LIST -->
-          <section class="col-6 card">
+          <section class="col-6 card" id="tasks" data-dashboard-tasks aria-labelledby="dashboard-tasks-title">
             <div class="card-head">
               <div class="card-title-wrap">
-                <span class="eyebrow">Personal</span>
-                <h2 class="card-title">Todo list</h2>
+                <h2 class="card-title" id="dashboard-tasks-title">Tasks</h2>
+                <span class="dashboard-task-summary" data-task-summary></span>
               </div>
-              <a class="card-action" href="#">
+              <button type="button" class="card-action" data-task-add disabled>
                 Add task
-                <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-              </a>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              </button>
             </div>
-            <ul class="todo-list">
-              <li class="todo-item">
-                <input type="checkbox" class="todo-check" id="td1">
-                <label for="td1" class="todo-text">Call John for dinner</label>
-                <span class="todo-badge low">ANYTIME</span>
-              </li>
-              <li class="todo-item">
-                <input type="checkbox" class="todo-check" id="td2">
-                <label for="td2" class="todo-text">Book boss flight</label>
-                <span class="todo-badge upcoming">2 DAYS</span>
-              </li>
-              <li class="todo-item">
-                <input type="checkbox" class="todo-check" id="td3">
-                <label for="td3" class="todo-text">Hit the gym</label>
-                <span class="todo-badge urgent">3 MIN</span>
-              </li>
-              <li class="todo-item">
-                <input type="checkbox" class="todo-check" id="td4">
-                <label for="td4" class="todo-text">Give purchase report</label>
-                <span class="todo-badge warn">LOW PRIORITY</span>
-              </li>
-              <li class="todo-item">
-                <input type="checkbox" class="todo-check" id="td5">
-                <label for="td5" class="todo-text">Watch Foundation S03E04</label>
-                <span class="todo-badge upcoming">TOMORROW</span>
-              </li>
-              <li class="todo-item is-done">
-                <input type="checkbox" class="todo-check" id="td6" checked>
-                <label for="td6" class="todo-text">Give purchase report</label>
-                <span class="todo-badge done">DONE</span>
-              </li>
-            </ul>
+            <ul data-task-list></ul>
+            <p class="dashboard-task-notice" data-task-notice role="status"></p>
+            <noscript>Enable JavaScript to manage tasks.</noscript>
           </section>
 
           <!-- SALES REPORT -->

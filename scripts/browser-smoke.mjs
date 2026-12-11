@@ -4,6 +4,7 @@ import { chromium } from 'playwright';
 import { startPreview } from './preview.mjs';
 import { checkAnalystConversation, checkDashboardSalesLinks, checkSalesWorkflow } from './sales-smoke.mjs';
 import { checkCalendar, checkChat } from './communications-smoke.mjs';
+import { checkTaskWorkflow } from './tasks-smoke.mjs';
 import { checkMail } from './mail-smoke.mjs';
 import { checkOperations } from './operations-smoke.mjs';
 import { checkWorkspace } from './workspace-smoke.mjs';
@@ -39,7 +40,7 @@ try {
           if (request.url().startsWith(base)) errors.push(`Failed request: ${request.url()}`);
         });
         page.on('request', request => {
-          const feature = new URL(request.url()).pathname.match(/\/(?:vendor-)?(chartjs|fullcalendar|jsvectormap|sales-report|sales-analyst|ai-usage|automations|workspace|member-directory|workspace-notifications|mail-inbox|mail-compose|team-chat|calendar-page|recent-chats)(?:\.[\w-]+)?\.(?:js|css)$/);
+          const feature = new URL(request.url()).pathname.match(/\/(?:vendor-)?(chartjs|fullcalendar|jsvectormap|sales-report|sales-analyst|ai-usage|automations|workspace|member-directory|workspace-notifications|mail-inbox|mail-compose|team-chat|calendar-page|recent-chats|dashboard-tasks)(?:\.[\w-]+)?\.(?:js|css)$/);
           if (feature) features.add(feature[1]);
         });
         try {
@@ -94,7 +95,8 @@ try {
             await page.locator('[data-chat-page][data-ready="true"]').waitFor();
           }
           if (file === 'index.html') {
-            expected.push('recent-chats');
+            expected.push('dashboard-tasks', 'recent-chats');
+            await page.locator('[data-dashboard-tasks][data-ready="true"]').waitFor();
             await page.locator('[data-quick-chat-messages] .chat-row').first().waitFor({ state: 'attached' });
           }
           if (file === 'sales.html') {
@@ -119,7 +121,10 @@ try {
           if (file === 'email.html') await checkMail(page, base);
           if (file === 'usage.html') await checkOperations(page, base);
           if (file === 'workspace.html') await checkWorkspace(page, base);
-          if (file === 'index.html') await checkDashboardSalesLinks(page);
+          if (file === 'index.html') {
+            await checkTaskWorkflow(page, base);
+            await checkDashboardSalesLinks(page);
+          }
           if (file === 'sales.html') await checkSalesWorkflow(page);
           if (file === 'analyst.html') await checkAnalystConversation(page);
           assert.deepEqual(errors, [], 'No runtime errors or failed local assets');
