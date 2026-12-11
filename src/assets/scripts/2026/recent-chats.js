@@ -1,4 +1,6 @@
 import { CHAT_KEY, readChats } from './chat-store.js';
+import { chatHref } from './chat-members.js';
+import { subscribeWorkspace } from './workspace-store.js';
 
 const date = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' });
 
@@ -9,15 +11,11 @@ function element(tag, className, value) {
   return node;
 }
 
-function chatUrl(thread) {
-  return `chat.html?${new URLSearchParams({ thread: thread.id })}`;
-}
-
 export function renderRecentChats(list) {
   const links = readChats().filter(thread => thread.messages.length).slice(0, 3).map((thread, index) => {
     const last = thread.messages.at(-1);
     const link = element('a', 'dd-item');
-    link.href = chatUrl(thread);
+    link.href = chatHref(thread.id);
     const avatar = element('span', `dd-avatar a${index + 1}`, thread.initials);
     avatar.setAttribute('aria-hidden', 'true');
     const heading = element('div', 'dd-row-head');
@@ -35,10 +33,10 @@ export function renderRecentChats(list) {
 export function initQuickChat(host) {
   const clock = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
   function render() {
-    const [thread] = readChats();
+    const thread = readChats().find(item => item.messages.length);
     if (!thread) return;
     host.querySelector('[data-quick-chat-name]').textContent = thread.name;
-    host.querySelector('[data-quick-chat-open]').href = chatUrl(thread);
+    host.querySelector('[data-quick-chat-open]').href = chatHref(thread.id);
     const rows = thread.messages.slice(-2).map(message => {
       const row = element('article', message.outgoing ? 'chat-row me' : 'chat-row');
       row.setAttribute('aria-label', message.outgoing ? 'You' : thread.name);
@@ -56,8 +54,12 @@ export function initQuickChat(host) {
     host.querySelector('[data-quick-chat-frame]').hidden = false;
   }
   render();
-  window.addEventListener('pageshow', event => { if (event.persisted) render(); });
+  const unsubscribe = subscribeWorkspace(render);
+  const controller = new AbortController();
+  const options = { signal: controller.signal };
+  window.addEventListener('pageshow', event => { if (event.persisted) render(); }, options);
   window.addEventListener('storage', event => {
-    if (event.key === null || event.key.startsWith(CHAT_KEY)) render();
-  });
+    if (event.key?.startsWith(CHAT_KEY)) render();
+  }, options);
+  return () => { controller.abort(); unsubscribe(); };
 }

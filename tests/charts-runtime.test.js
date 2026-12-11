@@ -26,7 +26,8 @@ describe('chart theme updates', () => {
     expect(chart.data.datasets[0].borderColor).toBe('#123456');
     document.documentElement.style.setProperty('--primary', '#654321');
     document.documentElement.setAttribute('data-theme', 'dark');
-    await vi.waitFor(() => expect(mocks.update).toHaveBeenCalledWith('none'));
+    await vi.waitFor(() => expect(mocks.update).toHaveBeenCalledWith());
+    expect(chart.options.animation).toBe(false);
     expect(mocks.create).toHaveBeenCalledTimes(1);
     expect(chart.data.datasets[0].borderColor).toBe('#654321');
   });

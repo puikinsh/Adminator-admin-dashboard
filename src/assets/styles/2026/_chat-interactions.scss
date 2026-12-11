@@ -21,11 +21,56 @@
   .chat-conv:focus-visible { outline: 2px solid var(--primary); outline-offset: -3px; }
 }
 
+[data-chat-page] {
+  .chat-rail-title-row { flex-wrap: wrap; gap: 6px; }
+  .chat-new { min-height: 36px; }
+  .chat-empty-history {
+    margin: auto;
+    padding: 18px;
+    text-align: center;
+    font-size: 13px;
+    color: var(--t-muted);
+  }
+  .chat-member-picker {
+    width: min(390px, calc(100vw - 32px));
+    max-height: calc(100dvh - 40px);
+    margin: auto;
+    padding: 18px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--bg-card);
+    color: var(--t-base);
+    box-shadow: var(--shadow-lg);
+  }
+  .chat-member-picker[open] { display: flex; flex-direction: column; gap: 14px; }
+  .chat-member-picker::backdrop { background: var(--overlay); }
+  .chat-picker-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .chat-member-results { max-height: 50dvh; overflow-y: auto; overscroll-behavior: contain; }
+  .chat-member-link {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    min-height: 48px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    color: var(--t-base);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+  .chat-member-link strong { font-size: 14px; }
+  .chat-member-link span { font-size: 12px; color: var(--t-muted); }
+  .chat-member-link:hover, .chat-member-link:focus-visible { background: var(--bg-hover); }
+  .chat-member-link:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+  [hidden] { display: none; }
+}
+
 @media (max-width: 720px) {
   [data-chat-page] {
     .chat-shell { grid-template-columns: minmax(0, 1fr); overflow: hidden; }
     .chat-rail { max-height: none; border: 0; }
-    .chat-search input, .chat-composer-input textarea { font-size: 16px; }
+    .chat-new, .chat-picker-head button { min-height: 44px; }
+    .chat-member-picker .input, .chat-search input, .chat-composer-input textarea { font-size: 16px; }
     .chat-pane { min-height: 350px; height: calc(100dvh - 190px); overflow: hidden; }
     .chat-thread { flex: 1; overflow-y: auto; }
     .chat-back {

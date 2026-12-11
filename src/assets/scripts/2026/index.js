@@ -148,7 +148,14 @@ function start() {
         showLoadError(compose);
       });
   }
-  initCharts();
+  const explorer = document.querySelector('[data-chart-explorer]');
+  if (explorer) {
+    import(/* webpackChunkName: "chart-explorer" */ './chart-explorer.js')
+      .then(({ initChartExplorer }) => initChartExplorer())
+      .catch(() => showLoadError(explorer));
+  } else {
+    initCharts();
+  }
   initVectorMaps();
   const chat = document.querySelector('[data-chat-page]');
   if (chat) {

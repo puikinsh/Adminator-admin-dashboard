@@ -1,0 +1,60 @@
+[data-chart-explorer] {
+  .revenue-periods, .revenue-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  .revenue-periods {
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--bg-muted);
+    padding: 3px;
+  }
+
+  .revenue-periods .btn {
+    min-height: 36px;
+    padding: 5px 12px;
+    background: transparent;
+    border-color: transparent;
+    color: var(--t-muted);
+  }
+
+  .revenue-periods [aria-pressed="true"] {
+    background: var(--bg-card);
+    border-color: var(--border);
+    color: var(--t-base);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .revenue-footer {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    border-top: 1px solid var(--border-soft);
+    padding-top: 16px;
+  }
+
+  .revenue-footer .chart-meta-row { margin: 0; padding: 0; border: 0; }
+  .chart-meta-value { margin: 0; }
+  .chart-meta-label { color: var(--t-muted); }
+  .revenue-actions { gap: 8px; }
+  .revenue-actions .btn--primary { color: var(--t-inverse); }
+  .chart-export-status { margin: 0; font-size: 13px; color: var(--t-muted); }
+  .chart-export-status:empty { display: none; }
+  .chart-data-table { font-variant-numeric: tabular-nums; }
+  .chart-data-table caption { color: var(--t-base); text-align: left; font-weight: 600; padding-block: 12px; }
+  .chart-data-table thead th { color: var(--t-muted); }
+  .chart-data-table tbody th { text-align: start; font-size: 13px; font-weight: 500; border-bottom: 1px solid var(--border-soft); }
+  .chart-data-table :is(td, th):not(:first-child) { text-align: end; }
+  .chart-channel-data summary { color: var(--primary); cursor: pointer; padding-block: 10px; }
+
+  @media (max-width: 720px) {
+    .revenue-periods .btn, .revenue-actions .btn, .chart-channel-data summary { min-height: 44px; }
+    .chart-meta-cell { min-width: 0; }
+    .revenue-footer .chart-meta-row { gap: 12px; }
+    .revenue-footer .chart-meta-value { font-size: 16px; }
+  }
+}

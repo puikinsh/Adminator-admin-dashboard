@@ -3,6 +3,7 @@ import {
   cancelInvitation, changeMemberRole, inviteMember, INVITE_ROLES, readWorkspace,
   setMemberStatus, subscribeWorkspace,
 } from './workspace-store.js';
+import { canMessageMember, chatHref, memberThreadId } from './chat-members.js';
 
 const roles = ['owner', ...INVITE_ROLES];
 const statuses = ['active', 'pending', 'suspended'];
@@ -247,6 +248,7 @@ export function mountMemberDirectory(host) {
     sheet('Member profile', `<div class="md-profile">
       ${avatar(member)}<div class="md-identity"><strong>${escape(member.name)}</strong><small>${escape(member.email)}</small></div>
       ${statusBadge(member)}</div>
+      ${canMessageMember(member) ? `<div class="md-actions"><a class="btn btn--ghost" href="${chatHref(memberThreadId(member.id))}" aria-label="Message ${escape(member.name)}">Message</a></div>` : ''}
       <dl class="md-details"><div><dt>Member ID</dt><dd>${escape(member.id)}</dd></div><div><dt>Department</dt><dd>${escape(member.department || 'Unassigned')}</dd></div>
         <div><dt>Current role</dt><dd>${escape(label(member.role))}</dd></div><div><dt>Last active</dt><dd>${escape(recent)}</dd></div></dl>
       ${member.role === 'owner' ? '<p class="md-intro">Workspace owners have permanent access.</p>' : `<form class="md-role-form" data-role-form>${roleField(member.role)}

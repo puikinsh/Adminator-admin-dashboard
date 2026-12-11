@@ -61,15 +61,26 @@ function applyDefaults(t) {
   Chart.defaults.plugins.tooltip.displayColors = false;
 }
 
+// The sample series use thousands of US dollars.
+export const monthlyRevenue = [
+  ['Jan', 42, 38], ['Feb', 56, 44], ['Mar', 50, 46], ['Apr', 78, 60],
+  ['May', 88, 70], ['Jun', 96, 74], ['Jul', 110, 82], ['Aug', 124, 90],
+  ['Sep', 118, 92], ['Oct', 142, 102], ['Nov', 158, 110], ['Dec', 184, 118],
+];
+
+export const dailySessions = [120, 132, 110, 145, 162, 158, 175, 188, 172, 195, 210, 224, 218, 240, 256, 248, 272, 290, 282, 308, 322, 318, 340, 358, 352, 376, 392, 388, 410, 432];
+
+export const channelVisitors = { Direct: 124, Search: 88, Social: 72, Email: 54, Affiliate: 36, Display: 28, Other: 18 };
+
 export const SEEDS = {
   'revenue-line': (t) => ({
     type: 'line',
     data: {
-      labels: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+      labels: monthlyRevenue.map(row => row[0]),
       datasets: [
         {
           label: '2026',
-          data: [42, 56, 50, 78, 88, 96, 110, 124, 118, 142, 158, 184],
+          data: monthlyRevenue.map(row => row[1]),
           borderColor: t.primary,
           backgroundColor: `${t.primary}20`,
           tension: 0.35,
@@ -80,7 +91,7 @@ export const SEEDS = {
         },
         {
           label: '2025',
-          data: [38, 44, 46, 60, 70, 74, 82, 90, 92, 102, 110, 118],
+          data: monthlyRevenue.map(row => row[2]),
           borderColor: t.muted,
           backgroundColor: 'transparent',
           tension: 0.35,
@@ -104,10 +115,10 @@ export const SEEDS = {
   'channels-bar': (t) => ({
     type: 'bar',
     data: {
-      labels: ['Direct','Search','Social','Email','Affiliate','Display','Other'],
+      labels: Object.keys(channelVisitors),
       datasets: [{
         label: 'Visitors',
-        data: [124, 88, 72, 54, 36, 28, 18],
+        data: Object.values(channelVisitors),
         backgroundColor: [t.primary, t.success, t.purple, t.info, t.warning, t.pink, t.muted],
         borderRadius: 6, borderSkipped: false,
       }],
@@ -223,7 +234,7 @@ export const SEEDS = {
       labels: Array.from({length: 30}, (_, i) => `${i + 1}`),
       datasets: [{
         label: 'Sessions',
-        data: [120, 132, 110, 145, 162, 158, 175, 188, 172, 195, 210, 224, 218, 240, 256, 248, 272, 290, 282, 308, 322, 318, 340, 358, 352, 376, 392, 388, 410, 432],
+        data: [...dailySessions],
         borderColor: t.success,
         backgroundColor: `${t.success}24`,
         tension: 0.4,
@@ -243,34 +254,50 @@ export const SEEDS = {
   }),
 };
 
-const instances = new Map();
+const instances = new WeakMap();
 
-async function buildAll() {
+export async function initCharts(overrides = {}) {
+  const canvases = [...document.querySelectorAll('canvas[data-chart-key]')];
+  if (!canvases.length) return;
   await loadChartJs();
-  const t = tokens();
-  applyDefaults(t);
-  document.querySelectorAll('canvas[data-chart-key]').forEach((canvas) => {
-    const key = canvas.getAttribute('data-chart-key');
-    const seed = SEEDS[key];
-    if (!seed) return;
-    const existing = instances.get(canvas);
-    const config = seed(t);
-    if (existing) {
-      existing.data.datasets.forEach((dataset, i) => Object.assign(dataset, config.data.datasets[i]));
-      existing.options = config.options;
-      existing.update('none');
-    } else {
-      instances.set(canvas, new Chart(canvas, config));
-    }
-  });
-}
 
-export function initCharts() {
-  if (!document.querySelector('canvas[data-chart-key]')) return;
-  buildAll();
-  // Re-render charts whenever the theme changes.
-  const observer = new MutationObserver((records) => {
-    if (records.some((r) => r.attributeName === 'data-theme')) buildAll();
-  });
+  function refresh(canvas, palette = tokens()) {
+    const key = canvas.dataset.chartKey;
+    const seed = overrides[key] || SEEDS[key];
+    if (!seed) return;
+    const config = seed(palette);
+    const existing = instances.get(canvas);
+    if (existing) {
+      existing.data.labels = config.data.labels;
+      existing.data.datasets.forEach((dataset, i) => Object.assign(dataset, config.data.datasets[i]));
+      // A regular update refreshes shared bar and point colors. Disable animations
+      // explicitly so switching themes or periods paints the new data immediately.
+      existing.options = { ...config.options, animation: false };
+      existing.update();
+      return existing;
+    }
+    const chart = new Chart(canvas, config);
+    instances.set(canvas, chart);
+    return chart;
+  }
+
+  function renderAll() {
+    const palette = tokens();
+    applyDefaults(palette);
+    canvases.forEach(canvas => refresh(canvas, palette));
+  }
+
+  renderAll();
+  const observer = new MutationObserver(renderAll);
   observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  return {
+    refresh,
+    destroy() {
+      observer.disconnect();
+      for (const canvas of canvases) {
+        instances.get(canvas)?.destroy();
+        instances.delete(canvas);
+      }
+    },
+  };
 }
