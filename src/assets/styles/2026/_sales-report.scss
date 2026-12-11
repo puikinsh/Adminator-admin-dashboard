@@ -1,8 +1,9 @@
+@use 'page-layout';
+
 .sales-report {
   display: grid;
   gap: 20px;
-  max-width: 1440px;
-  margin-inline: auto;
+  grid-template-columns: minmax(0, 1fr);
 
   [hidden] { display: none; }
 
@@ -102,6 +103,7 @@
 
 .sales-chart {
   --plot-height: 165px;
+  @supports (width: 1cqi) { --plot-height: clamp(165px, 16cqi, 300px); }
 
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
@@ -215,7 +217,20 @@
   }
 }
 
-@media (max-width: 680px) {
+@container page (min-width: 70rem) {
+  .sales-report {
+    grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr);
+    align-items: start;
+  }
+
+  .sales-intro, .sales-toolbar, .sales-status, .sales-kpis { grid-column: 1 / -1; }
+
+  @media (min-height: 40rem) {
+    .sales-trend { position: sticky; top: 76px; }
+  }
+}
+
+@include page-layout.compact(40rem, 680px) {
   .sales-report { gap: 14px; }
   .sales-toolbar { flex-wrap: wrap; gap: 10px; }
   .sales-toolbar label { flex: 1 1 140px; min-width: 0; }

@@ -28,3 +28,8 @@
     .input, .select, .textarea { font-size: 16px; }
   }
 }
+
+@container page (min-width: 88rem) {
+  .form-examples > .profile-card { grid-column: span 6; grid-row: span 2; }
+  .form-examples > .col-6 { grid-column: span 3; }
+}

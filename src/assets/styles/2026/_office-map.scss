@@ -1,7 +1,9 @@
+@use 'page-layout';
+
 [data-office-map] {
   .office-layout {
     display: grid;
-    grid-template-columns: minmax(240px, 0.8fr) minmax(0, 1.65fr);
+    grid-template-columns: clamp(15rem, 30%, 26rem) minmax(0, 1fr);
     gap: 20px;
     align-items: start;
   }
@@ -41,7 +43,7 @@
   .office-detail .badge { flex-shrink: 0; }
   .office-country { display: block; margin-bottom: 3px; }
   .office-address { margin: 0 0 18px; color: var(--t-muted); font-size: 14px; overflow-wrap: anywhere; }
-  .office-map-panel { overflow: hidden; border: 1px solid var(--border); border-radius: 10px; }
+  .office-map-panel { container-type: inline-size; overflow: hidden; border: 1px solid var(--border); border-radius: 10px; }
   .office-overview {
     display: grid;
     place-items: center;
@@ -53,7 +55,7 @@
     background-size: 32px 32px;
   }
 
-  .office-land { position: relative; width: min(100%, 630px); aspect-ratio: 600 / 294; }
+  .office-land { position: relative; width: min(100%, 116vh); aspect-ratio: 600 / 294; }
   .office-land::before {
     content: '';
     position: absolute;
@@ -101,7 +103,7 @@
   }
 
   .office-pin[aria-pressed="true"] span, .office-pin:focus-visible span { display: block; }
-  .office-map-panel iframe { display: block; width: 100%; height: clamp(240px, 26vw, 338px); border: 0; }
+  .office-map-panel iframe { display: block; width: 100%; height: 300px; height: clamp(240px, 49cqi, 57svh); border: 0; }
   .office-map-actions, .office-detail-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
   .office-map-actions { padding: 6px 12px; border-top: 1px solid var(--border); }
   .office-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 14px 18px; margin: 18px 0 0; }
@@ -119,7 +121,18 @@
   :is(button, a, input):focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
   [hidden] { display: none; }
 
-  @media (max-width: 760px) {
+  @container page (min-width: 90rem) {
+    .office-detail {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(14rem, 0.35fr);
+      gap: 0 24px;
+      align-items: start;
+    }
+    .office-detail > :is(.card-head, .office-address) { grid-column: 1 / -1; }
+    .office-facts { margin-top: 0; }
+  }
+
+  @include page-layout.compact(44rem, 760px) {
     .office-layout { grid-template-columns: minmax(0, 1fr); gap: 14px; }
     .office-detail { scroll-margin-top: 72px; }
     .office-list { max-height: 210px; overflow-y: auto; padding: 3px; }

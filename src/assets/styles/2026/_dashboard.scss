@@ -239,6 +239,7 @@
 }
 
 /* Monthly chart */
+.monthly-chart { height: 240px; height: clamp(240px, 22cqi, 385px); }
 .chart-svg { width: 100%; height: auto; display: block; }
 .chart-svg .grid-line { stroke: var(--border-soft); stroke-width: 1; stroke-dasharray: 2 4; }
 .chart-svg .axis-label { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; fill: var(--t-light); letter-spacing: 0.04em; }

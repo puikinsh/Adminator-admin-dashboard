@@ -102,3 +102,9 @@
 
   [hidden] { display: none; }
 }
+
+@container page (min-width: 72rem) {
+  .ui-alerts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .ui-alerts .card-head { grid-column: 1 / -1; margin-bottom: 6px; }
+  .ui-alerts .alert { margin: 0; }
+}

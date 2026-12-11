@@ -1,5 +1,5 @@
 /* ============ SHELL ============ */
-.shell { display: grid; grid-template-columns: 248px 1fr; min-height: 100vh; }
+.shell { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; }
 
 /* ============ SIDEBAR ============ */
 .d-sidebar {
@@ -162,7 +162,12 @@
 .workspace-chev { margin-left: auto; color: var(--t-light); }
 
 /* ============ MAIN ============ */
-.main { display: flex; flex-direction: column; min-width: 0; }
+.main {
+  --page-gutter: 32px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
 
 /* ============ HAMBURGER (mobile only — see _responsive.scss) ============ */
 .hamburger {
@@ -196,7 +201,7 @@ body.has-drawer-open .drawer-backdrop {
 .d-topbar {
   height: 60px;
   display: flex; align-items: center; justify-content: space-between;
-  padding: 0 32px;
+  padding: 0 var(--page-gutter);
   border-bottom: 1px solid var(--border);
   position: sticky; top: 0; z-index: 10;
   backdrop-filter: saturate(140%) blur(10px);
@@ -221,7 +226,7 @@ body.has-drawer-open .drawer-backdrop {
   background: var(--bg-card);
   color: var(--t-light);
   font-size: 13px;
-  transition: all 200ms ease;
+  transition: border-color 200ms ease, color 200ms ease, box-shadow 200ms ease;
   min-width: 220px;
 }
 .cmd:hover { border-color: var(--primary); color: var(--t-muted); box-shadow: 0 0 0 3px var(--primary-soft); }
@@ -278,7 +283,8 @@ body.has-drawer-open .drawer-backdrop {
 
 /* ============ FOOTER ============ */
 .d-footer {
-  padding: 24px 32px 28px;
+  margin-top: auto;
+  padding: 24px var(--page-gutter) 28px;
   display: flex;
   justify-content: space-between;
   align-items: center;

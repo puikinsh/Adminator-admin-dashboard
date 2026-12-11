@@ -132,6 +132,8 @@ Note: `initTabGroups()` in `init.js` wires `[data-tab-group]` + `data-tab-target
 
 ## Adding a new page
 
+The shared `.content` fills the space beside the sidebar and sets the page gutters. Use `@container page` when changing the number of panels or columns based on available space. Keep width limits on reading text and form fields inside a panel. The `page-layout.compact` Sass mixin provides a viewport fallback for browsers without container queries.
+
 1. Create `src/foo.html` with the body anatomy above — including the three font `<link>` tags, which are per-page.
 2. Add `'foo': 'Adminator · Foo'` to the `titles` map in `webpack/plugins/htmlPlugin.js` — that map is the source of truth for which templates get built.
 3. Add a sidebar entry to `NAV` in `src/assets/scripts/2026/Shell.js`. Set `key: 'foo'`, `href: 'foo.html'`, and an inline SVG path for the icon. The ⌘K palette picks it up automatically.

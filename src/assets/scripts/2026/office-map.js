@@ -152,10 +152,11 @@ export function initOfficeMap() {
     renderMap();
   }
 
-  function revealOnMobile() {
-    if (!window.matchMedia('(max-width: 760px)').matches) return;
+  function revealStackedDetail() {
+    const detail = heading.closest('section');
+    if (detail.getBoundingClientRect().top <= list.closest('section').getBoundingClientRect().top) return;
     heading.focus({ preventScroll: true });
-    heading.closest('section').scrollIntoView({ block: 'start' });
+    detail.scrollIntoView({ block: 'start' });
   }
 
   function select(office) {
@@ -196,7 +197,7 @@ export function initOfficeMap() {
     const button = event.target.closest('[data-office-id]');
     if (!button) return;
     select(locations.get(button.dataset.officeId));
-    revealOnMobile();
+    revealStackedDetail();
   });
   get('load').addEventListener('click', () => {
     live = !live;
@@ -239,6 +240,6 @@ export function initOfficeMap() {
   });
   renderList();
   renderOffice();
-  if (locations.has(requested)) revealOnMobile();
+  if (locations.has(requested)) revealStackedDetail();
   root.dataset.ready = 'true';
 }

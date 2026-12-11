@@ -1,8 +1,9 @@
+@use 'page-layout';
+
 .usage-page {
   display: grid;
   gap: 20px;
-  max-width: 1440px;
-  margin-inline: auto;
+  grid-template-columns: minmax(0, 1fr);
 
   [hidden] { display: none; }
   :focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
@@ -43,12 +44,14 @@
 }
 
 .usage-panels { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(280px, 1fr); align-items: start; gap: 16px; }
+.usage-breakdown { grid-column: 1 / -1; }
 .usage-chart { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px; margin-block: 22px 16px; }
 .usage-axis, .usage-dates { display: flex; justify-content: space-between; color: var(--t-muted); font: 11px/1 'JetBrains Mono', monospace; }
 .usage-axis { flex-direction: column; align-items: end; }
 .usage-dates { grid-column: 2; }
 .usage-plot {
   height: 145px;
+  height: clamp(145px, 14cqi, 230px);
   border-block: 1px solid var(--border);
   background: linear-gradient(transparent calc(50% - .5px), var(--border-soft) 50%, transparent calc(50% + .5px));
   color: var(--primary);
@@ -109,16 +112,21 @@
 .usage-share-track i { height: 100%; background: var(--primary); }
 .usage-sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; clip-path: inset(50%); overflow: hidden; }
 
-@media (max-width: 960px) {
+@container page (min-width: 86rem) {
+  .usage-panels { grid-template-columns: minmax(0, 1.25fr) minmax(0, .85fr) minmax(0, 1fr); }
+  .usage-breakdown { grid-column: auto; }
+}
+
+@include page-layout.compact(54rem, 960px) {
   .usage-panels { grid-template-columns: minmax(0, 1.3fr) minmax(240px, 1fr); }
 }
 
-@media (max-width: 780px) {
+@include page-layout.compact(40rem, 780px) {
   .usage-panels { grid-template-columns: minmax(0, 1fr); }
   .usage-header { align-items: start; }
 }
 
-@media (max-width: 600px) {
+@include page-layout.compact(35rem, 600px) {
   .usage-page { gap: 14px; }
   .usage-filters { width: 100%; gap: 8px; }
   .usage-filters label { flex: 1; min-width: 0; }

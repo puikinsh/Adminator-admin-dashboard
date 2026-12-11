@@ -6,7 +6,15 @@
   }
 
   .auth-aside-footer { margin: 0; color: #fff; }
-  .auth-preview { position: relative; z-index: 1; display: grid; gap: 20px; color: #fff; }
+  .auth-preview {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: 20px;
+    align-self: center;
+    width: min(100%, 112svh, 1160px);
+    color: #fff;
+  }
   .auth-preview-image {
     width: 100%;
     aspect-ratio: 1160 / 700;
