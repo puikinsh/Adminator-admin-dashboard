@@ -27,94 +27,81 @@
         <main class="content">
         <section class="hero">
           <div class="hero-text">
-            <span class="eyebrow">Components · 03</span>
             <h1 class="hero-title">Forms</h1>
-            <p class="hero-sub">Inputs, selects, textareas, switches, checkboxes, validation states — and a working "Profile settings" form to show how it all comes together.</p>
-          </div>
-          <div class="hero-actions">
-            <button class="btn btn--ghost">Cancel</button>
-            <button class="btn btn--primary">Save changes</button>
+            <p class="hero-sub">This sample profile keeps a draft as you type. Save your changes or discard the draft in this browser.</p>
           </div>
         </section>
 
         <div class="grid">
-
-          <!-- Working profile form -->
           <section class="col-12 card">
-            <div class="card-head">
-              <div class="card-title-wrap">
-                <span class="eyebrow">Live example</span>
-                <h2 class="card-title">Profile settings</h2>
+            <form data-profile-form id="profile-settings" aria-labelledby="profile-title" novalidate>
+              <div class="card-head">
+                <h2 class="card-title" id="profile-title">Profile settings</h2>
               </div>
-              <span class="badge solid">DRAFT</span>
-            </div>
 
-            <form onsubmit="event.preventDefault(); alert(\'Saved (demo)\');">
               <div class="form-grid">
                 <div class="field">
-                  <label class="field-label" for="first">First name <span class="req">*</span></label>
-                  <input id="first" class="input" type="text" value="John" required>
+                  <label class="field-label" for="first">First name <span class="req" aria-hidden="true">*</span></label>
+                  <input id="first" name="first" class="input" type="text" autocomplete="given-name" value="John" maxlength="80" required aria-describedby="first-error">
+                  <span class="field-error" id="first-error" hidden></span>
                 </div>
                 <div class="field">
-                  <label class="field-label" for="last">Last name <span class="req">*</span></label>
-                  <input id="last" class="input" type="text" value="Doe" required>
+                  <label class="field-label" for="last">Last name <span class="req" aria-hidden="true">*</span></label>
+                  <input id="last" name="last" class="input" type="text" autocomplete="family-name" value="Doe" maxlength="80" required aria-describedby="last-error">
+                  <span class="field-error" id="last-error" hidden></span>
                 </div>
-                <div class="field span-2">
+                <div class="field">
                   <label class="field-label" for="email">Work email</label>
-                  <div class="input-icon">
-                    <span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>
-                    <input id="email" class="input" type="email" value="john@adminator.app">
-                  </div>
-                  <div class="field-help">Used for sign-in and account notifications.</div>
+                  <input id="email" name="email" class="input" type="email" autocomplete="email" value="john@adminator.app" aria-describedby="email-error">
+                  <span class="field-error" id="email-error" hidden></span>
                 </div>
-
                 <div class="field">
-                  <label class="field-label" for="role">Role</label>
-                  <select id="role" class="select">
-                    <option>Owner</option>
-                    <option selected>Admin</option>
-                    <option>Editor</option>
-                    <option>Viewer</option>
+                  <label class="field-label" for="url">Website</label>
+                  <input id="url" name="website" class="input" type="url" autocomplete="url" placeholder="https://example.com" aria-describedby="url-error">
+                  <span class="field-error" id="url-error" hidden></span>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="role">Job function</label>
+                  <select id="role" name="job" class="select">
+                    <option selected>Engineering</option>
+                    <option>Design</option>
+                    <option>Operations</option>
+                    <option>Product</option>
+                    <option>Sales</option>
                   </select>
                 </div>
                 <div class="field">
                   <label class="field-label" for="tz">Timezone</label>
-                  <select id="tz" class="select">
+                  <select id="tz" name="timezone" class="select">
                     <option>UTC</option>
                     <option selected>Europe/Riga</option>
                     <option>America/New_York</option>
                     <option>Asia/Tokyo</option>
                   </select>
                 </div>
-
-                <div class="field span-2">
-                  <label class="field-label" for="url">Website</label>
-                  <div class="input-group">
-                    <span class="addon">https://</span>
-                    <input id="url" class="input" type="text" placeholder="yourdomain.com">
-                  </div>
-                </div>
-
                 <div class="field span-2">
                   <label class="field-label" for="bio">Short bio</label>
-                  <textarea id="bio" class="textarea" placeholder="A few sentences about yourself…">Engineering lead. Building admin tools that don\'t hate their users.</textarea>
-                  <div class="field-help">Up to 280 characters. Markdown supported.</div>
+                  <textarea id="bio" name="bio" class="textarea" maxlength="280" aria-describedby="bio-count bio-error">Engineering lead. Building tools for small teams.</textarea>
+                  <span class="field-help" id="bio-count" data-bio-count></span>
+                  <span class="field-error" id="bio-error" hidden></span>
                 </div>
               </div>
 
-              <div class="section-h" style="margin: 24px 0 12px;">Notifications <span class="num">02</span></div>
-              <div class="form-grid">
-                <label class="switch span-2"><input type="checkbox" checked><span class="track"></span> Weekly product updates</label>
-                <label class="switch span-2"><input type="checkbox" checked><span class="track"></span> Mentions and replies</label>
-                <label class="switch span-2"><input type="checkbox"><span class="track"></span> Marketing newsletter</label>
-                <label class="switch span-2"><input type="checkbox" checked><span class="track"></span> Two-factor auth reminders</label>
-              </div>
-
+              <fieldset class="profile-preferences">
+                <legend class="field-label">Notification preferences</legend>
+                <div class="form-grid">
+                  <label class="switch"><input type="checkbox" name="updates" checked><span class="track"></span> Weekly product updates</label>
+                  <label class="switch"><input type="checkbox" name="mentions" checked><span class="track"></span> Mentions and replies</label>
+                  <label class="switch"><input type="checkbox" name="newsletter"><span class="track"></span> Marketing newsletter</label>
+                  <label class="switch"><input type="checkbox" name="reminders" checked><span class="track"></span> Two-factor auth reminders</label>
+                </div>
+              </fieldset>
               <div class="form-actions">
-                <span class="badge dot success">All changes saved automatically</span>
+                <span class="profile-state" tabindex="-1" role="status" data-profile-status></span>
                 <span class="spacer"></span>
-                <button type="button" class="btn btn--ghost">Cancel</button>
-                <button type="submit" class="btn btn--primary">Save profile</button>
+                <button type="button" class="btn btn--ghost" data-profile-reload hidden>Load latest version</button>
+                <button type="button" class="btn btn--ghost" data-profile-discard disabled>Discard draft</button>
+                <button type="submit" class="btn btn--primary" disabled>Save profile</button>
               </div>
             </form>
           </section>
@@ -129,27 +116,27 @@
             </div>
             <div style="display: flex; flex-direction: column; gap: 14px;">
               <div class="field">
-                <label class="field-label">Default</label>
-                <input class="input" placeholder="Type here">
+                <label class="field-label" for="example-default">Default</label>
+                <input id="example-default" class="input" placeholder="Type here">
               </div>
               <div class="field">
-                <label class="field-label">Filled</label>
-                <input class="input" value="hello@adminator.app">
+                <label class="field-label" for="example-filled">Filled</label>
+                <input id="example-filled" class="input" value="hello@adminator.app">
               </div>
               <div class="field">
-                <label class="field-label">Disabled</label>
-                <input class="input" value="Read only" disabled>
+                <label class="field-label" for="example-disabled">Disabled</label>
+                <input id="example-disabled" class="input" value="Read only" disabled>
               </div>
               <div class="field">
-                <label class="field-label">With icon</label>
+                <label class="field-label" for="example-search">With icon</label>
                 <div class="input-icon">
                   <span class="ico"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg></span>
-                  <input class="input" placeholder="Search...">
+                  <input id="example-search" class="input" placeholder="Search...">
                 </div>
               </div>
               <div class="field">
-                <label class="field-label">Invalid</label>
-                <input class="input is-invalid" value="not-an-email">
+                <label class="field-label" for="example-invalid">Invalid</label>
+                <input id="example-invalid" class="input is-invalid" value="not-an-email">
                 <div class="field-error">
                   <svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 16h.01"/></svg>
                   Please enter a valid email address.
@@ -168,8 +155,8 @@
             </div>
             <div style="display: flex; flex-direction: column; gap: 14px;">
               <div class="field">
-                <label class="field-label">Country</label>
-                <select class="select">
+                <label class="field-label" for="example-country">Country</label>
+                <select id="example-country" class="select">
                   <option>Latvia</option>
                   <option>United States</option>
                   <option>Germany</option>
@@ -177,14 +164,14 @@
                 </select>
               </div>
               <div class="field">
-                <label class="field-label">Disabled select</label>
-                <select class="select" disabled>
+                <label class="field-label" for="example-locked">Disabled select</label>
+                <select id="example-locked" class="select" disabled>
                   <option>Locked plan</option>
                 </select>
               </div>
               <div class="field">
-                <label class="field-label">Description</label>
-                <textarea class="textarea" placeholder="Tell us a bit about your project..."></textarea>
+                <label class="field-label" for="example-description">Description</label>
+                <textarea id="example-description" class="textarea" placeholder="Tell us a bit about your project..."></textarea>
               </div>
             </div>
           </section>
@@ -226,7 +213,7 @@
             </div>
             <div class="alert info" style="margin-top: 18px;">
               <span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span>
-              <div class="body">All changes save instantly — no submit button needed.</div>
+              <div class="body">Try each switch with a tap, or focus it and press Space.</div>
             </div>
           </section>
         </div>

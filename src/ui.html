@@ -24,16 +24,86 @@
       <div data-shell-sidebar></div>
       <div class="main">
         <div data-shell-topbar></div>
-        <main class="content">
+        <main class="content" data-ui-elements>
         <section class="hero">
           <div class="hero-text">
-            <span class="eyebrow">Components · 02</span>
             <h1 class="hero-title">UI elements</h1>
-            <p class="hero-sub">Alerts, badges, progress bars, spinners, tabs, accordions, modals — every primitive a screen needs, theme-aware out of the box.</p>
+            <p class="hero-sub">Explore tabs, dialogs and feedback controls with sample project data.</p>
           </div>
         </section>
 
         <div class="grid">
+
+          <!-- Tabs -->
+          <section class="col-6 card" id="tabs">
+            <div class="card-head"><h2 class="card-title">Tabs</h2></div>
+            <div>
+              <div class="tabs" role="tablist" aria-label="Project details">
+                <button type="button" class="tab is-active" role="tab" id="project-overview" aria-controls="project-overview-panel" aria-selected="true" tabindex="0">Overview</button>
+                <button type="button" class="tab" role="tab" id="project-activity" aria-controls="project-activity-panel" aria-selected="false" tabindex="-1">Activity</button>
+                <button type="button" class="tab" role="tab" id="project-settings" aria-controls="project-settings-panel" aria-selected="false" tabindex="-1">Settings</button>
+                <button type="button" class="tab" role="tab" id="project-billing" aria-controls="project-billing-panel" aria-selected="false" tabindex="-1">Billing</button>
+              </div>
+              <div class="ui-tab-content" id="project-overview-panel" role="tabpanel" aria-labelledby="project-overview" tabindex="0">
+                <strong>Design system</strong><p>A shared library of forms, charts and dashboard components for the product team.</p>
+              </div>
+              <div class="ui-tab-content" id="project-activity-panel" role="tabpanel" aria-labelledby="project-activity" tabindex="0" hidden>
+                <strong>Latest change</strong><p>Sara Kim updated the mobile navigation after the design review.</p>
+              </div>
+              <div class="ui-tab-content" id="project-settings-panel" role="tabpanel" aria-labelledby="project-settings" tabindex="0" hidden>
+                <strong>Project access</strong><p>Workspace members can view this project. Editors can publish changes.</p>
+              </div>
+              <div class="ui-tab-content" id="project-billing-panel" role="tabpanel" aria-labelledby="project-billing" tabindex="0" hidden>
+                <strong>Team plan</strong><p>4 seats at $12 per month. The monthly total is $48.</p>
+              </div>
+            </div>
+            <div class="ui-period-example">
+              <h3 class="section-h">Task activity</h3>
+              <div class="tabs pills" role="tablist" aria-label="Task activity period">
+                <button type="button" class="tab" role="tab" id="period-day" aria-controls="period-day-panel" aria-selected="false" tabindex="-1">Day</button>
+                <button type="button" class="tab is-active" role="tab" id="period-week" aria-controls="period-week-panel" aria-selected="true" tabindex="0">Week</button>
+                <button type="button" class="tab" role="tab" id="period-month" aria-controls="period-month-panel" aria-selected="false" tabindex="-1">Month</button>
+                <button type="button" class="tab" role="tab" id="period-year" aria-controls="period-year-panel" aria-selected="false" tabindex="-1">Year</button>
+              </div>
+              <div class="ui-tab-content" id="period-day-panel" role="tabpanel" aria-labelledby="period-day" tabindex="0" hidden>
+                <strong>3 tasks completed</strong><p>Today, across 2 projects.</p>
+              </div>
+              <div class="ui-tab-content" id="period-week-panel" role="tabpanel" aria-labelledby="period-week" tabindex="0">
+                <strong>18 tasks completed</strong><p>This week, across 4 projects.</p>
+              </div>
+              <div class="ui-tab-content" id="period-month-panel" role="tabpanel" aria-labelledby="period-month" tabindex="0" hidden>
+                <strong>74 tasks completed</strong><p>This month, across 7 projects.</p>
+              </div>
+              <div class="ui-tab-content" id="period-year-panel" role="tabpanel" aria-labelledby="period-year" tabindex="0" hidden>
+                <strong>816 tasks completed</strong><p>This year, across 16 projects.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- Modal -->
+          <section class="col-6 card" id="modal">
+            <div class="card-head"><h2 class="card-title">Confirmation dialog</h2></div>
+            <p class="ui-help">Try deleting a sample project. You can undo it here.</p>
+            <div class="ui-sample-project" data-sample-project>
+              <span class="ui-project-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+              </span>
+              <div><h3>Northwind dashboard</h3><p>142 saved views</p></div>
+            </div>
+            <div class="ui-project-actions">
+              <button type="button" class="btn btn--outline-danger" data-open-project-dialog aria-haspopup="dialog">Delete sample project</button>
+              <span role="status" data-project-status></span>
+              <button type="button" class="btn btn--secondary" data-undo-project hidden>Undo</button>
+            </div>
+            <dialog class="modal-demo ui-project-dialog" aria-labelledby="project-dialog-title" aria-describedby="project-dialog-detail">
+              <div class="modal-head"><h3 class="modal-title" id="project-dialog-title">Delete Northwind dashboard?</h3></div>
+              <p class="modal-body" id="project-dialog-detail">This removes the sample project and its 142 saved views from this example.</p>
+              <div class="modal-foot">
+                <button type="button" class="btn btn--ghost" data-cancel-project autofocus>Cancel</button>
+                <button type="button" class="btn btn--danger" data-confirm-project>Delete project</button>
+              </div>
+            </dialog>
+          </section>
 
           <!-- Alerts -->
           <section class="col-12 card">
@@ -42,6 +112,7 @@
                 <span class="eyebrow">Feedback</span>
                 <h2 class="card-title">Alerts</h2>
               </div>
+              <button class="btn btn--secondary btn--sm" type="button" data-restore-alerts hidden>Restore alerts</button>
             </div>
             <div class="alert primary">
               <span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span>
@@ -49,7 +120,7 @@
                 <div class="title">New release · v3.1.0</div>
                 Two new components shipped today — segmented control and tonal buttons.
               </div>
-              <button class="close" aria-label="Dismiss"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+              <button class="close" type="button" data-dismiss-alert aria-label="Dismiss release alert"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
             </div>
             <div class="alert success">
               <span class="ico"><svg viewBox="0 0 24 24"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="m22 4-10 10-3-3"/></svg></span>
@@ -57,7 +128,7 @@
                 <div class="title">All checks passed</div>
                 CI completed in 1m 42s · 0 failing tests · ready to merge.
               </div>
-              <button class="close" aria-label="Dismiss"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+              <button class="close" type="button" data-dismiss-alert aria-label="Dismiss checks alert"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
             </div>
             <div class="alert warning">
               <span class="ico"><svg viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg></span>
@@ -65,7 +136,7 @@
                 <div class="title">Storage 92% full</div>
                 You're approaching your plan limit. Upgrade to keep auto-backups running.
               </div>
-              <button class="close" aria-label="Dismiss"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+              <button class="close" type="button" data-dismiss-alert aria-label="Dismiss storage alert"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
             </div>
             <div class="alert danger">
               <span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M15 9l-6 6M9 9l6 6"/></svg></span>
@@ -73,7 +144,7 @@
                 <div class="title">Payment failed</div>
                 We couldn't charge your card ending in •• 4242. Update your billing details to continue.
               </div>
-              <button class="close" aria-label="Dismiss"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+              <button class="close" type="button" data-dismiss-alert aria-label="Dismiss payment alert"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
             </div>
             <div class="alert info">
               <span class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></span>
@@ -184,115 +255,40 @@
             </div>
           </section>
 
-          <!-- Tabs -->
-          <section class="col-6 card">
-            <div class="card-head">
-              <div class="card-title-wrap">
-                <span class="eyebrow">Navigation</span>
-                <h2 class="card-title">Tabs</h2>
-              </div>
-            </div>
-            <div class="tabs">
-              <a class="tab is-active" href="#" data-tab="overview">Overview</a>
-              <a class="tab" href="#" data-tab="activity">Activity <span class="badge primary">12</span></a>
-              <a class="tab" href="#" data-tab="settings">Settings</a>
-              <a class="tab" href="#" data-tab="billing">Billing</a>
-            </div>
-            <div style="font-size: 13px; color: var(--t-muted); line-height: 1.6;">
-              The active tab uses the underline + primary color treatment. Pills variant available below.
-            </div>
-            <div style="margin-top: 18px;">
-              <div class="tabs pills">
-                <a class="tab" href="#">Day</a>
-                <a class="tab is-active" href="#">Week</a>
-                <a class="tab" href="#">Month</a>
-                <a class="tab" href="#">Year</a>
-              </div>
-            </div>
-          </section>
-
           <!-- Accordion -->
           <section class="col-6 card">
-            <div class="card-head">
-              <div class="card-title-wrap">
-                <span class="eyebrow">Disclosure</span>
-                <h2 class="card-title">Accordion</h2>
-              </div>
-            </div>
+            <div class="card-head"><h2 class="card-title">Accordion</h2></div>
             <div class="accordion">
-              <div class="accordion-item is-open" data-accordion>
-                <button class="accordion-trigger" data-accordion-trigger>
-                  How does the dark mode work?
-                  <span class="chev"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
-                </button>
-                <div class="accordion-body"><div class="accordion-body-inner">
-                  Theme is stored in localStorage and applied via a data-theme attribute on &lt;html&gt;. CSS variables flip in one transition. No flash on load thanks to the early-paint script.
-                </div></div>
-              </div>
-              <div class="accordion-item" data-accordion>
-                <button class="accordion-trigger" data-accordion-trigger>
-                  Can I customize the brand color?
-                  <span class="chev"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
-                </button>
-                <div class="accordion-body"><div class="accordion-body-inner">
-                  Yes — change the --primary token in _tokens.scss. All components reference it via var(--primary), so a single edit propagates everywhere.
-                </div></div>
-              </div>
-              <div class="accordion-item" data-accordion>
-                <button class="accordion-trigger" data-accordion-trigger>
-                  Is jQuery required?
-                  <span class="chev"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span>
-                </button>
-                <div class="accordion-body"><div class="accordion-body-inner">
-                  No — the 2026 design system is 100% vanilla JS with native classList / querySelector / IntersectionObserver.
-                </div></div>
-              </div>
+              <details class="accordion-item" open>
+                <summary class="accordion-trigger">How does dark mode work?<span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></summary>
+                <p class="ui-answer">The theme switch stores your choice in this browser. The page reads it before rendering and applies the matching color tokens.</p>
+              </details>
+              <details class="accordion-item">
+                <summary class="accordion-trigger">Can I customize the brand color?<span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></summary>
+                <p class="ui-answer">Set the <code>--primary</code> token in <code>_tokens.scss</code> to update the primary color across components.</p>
+              </details>
+              <details class="accordion-item">
+                <summary class="accordion-trigger">Is jQuery required?<span class="chev" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></span></summary>
+                <p class="ui-answer">Adminator uses native JavaScript for tabs, dialogs and other page interactions.</p>
+              </details>
             </div>
           </section>
 
-          <!-- Modal demo -->
-          <section class="col-12 card" style="align-items: center;">
-            <div class="card-head" style="width: 100%;">
-              <div class="card-title-wrap">
-                <span class="eyebrow">Overlays</span>
-                <h2 class="card-title">Modal</h2>
-              </div>
-            </div>
-            <div class="modal-demo">
-              <div class="modal-head">
-                <div class="modal-title">Delete project?</div>
-                <button class="mail-tool" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12" stroke="currentColor" stroke-width="2" fill="none"/></svg></button>
-              </div>
-              <div class="modal-body">
-                Once deleted, the <strong style="color: var(--t-base);">Northwind dashboard</strong> and its 142 saved views can\'t be recovered. Anyone with shared links will lose access immediately.
-              </div>
-              <div class="modal-foot">
-                <button class="btn btn--ghost">Cancel</button>
-                <button class="btn btn--danger">Delete project</button>
-              </div>
-            </div>
-          </section>
-
-          <!-- Tooltip / Popover -->
-          <section class="col-12 card">
-            <div class="card-head">
-              <div class="card-title-wrap">
-                <span class="eyebrow">Hints</span>
-                <h2 class="card-title">Tooltips</h2>
-              </div>
-            </div>
-            <div class="demo-row" style="gap: 24px; padding: 18px 0 24px;">
+          <!-- Tooltips -->
+          <section class="col-6 card">
+            <div class="card-head"><h2 class="card-title">Tooltips</h2></div>
+            <div class="demo-row ui-hints">
               <span class="popover-demo">
-                <span class="pop">Last sync 3 min ago</span>
-                <button class="btn btn--ghost">Hover me</button>
+                <button type="button" class="btn btn--ghost" aria-describedby="hint-sync">Sync details</button>
+                <span class="pop" role="tooltip" id="hint-sync" hidden>Last sync 3 minutes ago</span>
               </span>
               <span class="popover-demo">
-                <span class="pop">⌘ + Shift + P</span>
-                <button class="btn btn--soft-primary">Quick command</button>
+                <button type="button" class="btn btn--ghost" aria-describedby="hint-shortcut">Command shortcut</button>
+                <span class="pop" role="tooltip" id="hint-shortcut" hidden>⌘K on Mac, Ctrl+K on Windows</span>
               </span>
               <span class="popover-demo">
-                <span class="pop">Connected · Postgres 16.2</span>
-                <span class="badge success dot">Live</span>
+                <button type="button" class="btn btn--ghost" aria-describedby="hint-database">Connection details</button>
+                <span class="pop" role="tooltip" id="hint-database" hidden>Connected to Postgres 16.2</span>
               </span>
             </div>
           </section>

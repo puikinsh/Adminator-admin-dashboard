@@ -58,7 +58,7 @@
     "release:minified": "npm run clean && cross-env NODE_ENV=production MINIFY=true webpack && npm run verify:build -- --budget",
     "release:unminified": "npm run build",
     "preview": "node scripts/preview.mjs",
-    "lint:js": "eslint src/assets/scripts webpack tests eslint.config.mjs vitest.config.mjs webpack.config.js scripts/clean.mjs scripts/preview.mjs scripts/sales-analyst.mjs scripts/browser-smoke.mjs scripts/sales-smoke.mjs scripts/workspace-smoke.mjs scripts/operations-smoke.mjs scripts/mail-smoke.mjs scripts/communications-smoke.mjs scripts/tasks-smoke.mjs scripts/verify-build.mjs scripts/release-notes.mjs",
+    "lint:js": "eslint src/assets/scripts webpack tests eslint.config.mjs vitest.config.mjs webpack.config.js scripts/clean.mjs scripts/preview.mjs scripts/sales-analyst.mjs scripts/browser-smoke.mjs scripts/sales-smoke.mjs scripts/workspace-smoke.mjs scripts/operations-smoke.mjs scripts/mail-smoke.mjs scripts/communications-smoke.mjs scripts/tasks-smoke.mjs scripts/components-smoke.mjs scripts/verify-build.mjs scripts/release-notes.mjs",
     "lint:scss": "stylelint \"src/**/*.scss\"",
     "lint": "npm run lint:js && npm run lint:scss",
     "test": "vitest",

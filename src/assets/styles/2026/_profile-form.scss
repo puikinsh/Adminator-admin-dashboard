@@ -1,0 +1,30 @@
+[data-profile-form] {
+  [hidden] { display: none; }
+
+  .profile-preferences {
+    border: 0;
+    margin: 22px 0 0;
+    padding: 0;
+
+    legend { margin-bottom: 6px; padding: 0; }
+    .form-grid { gap: 0 22px; }
+    .switch { position: relative; min-height: 44px; }
+    .switch input { inset: 0; width: 100%; height: 100%; margin: 0; z-index: 1; pointer-events: auto; cursor: pointer; }
+    .switch input:focus-visible + .track { outline: 2px solid var(--primary); outline-offset: 3px; }
+  }
+
+  .profile-state { color: var(--t-muted); font-size: 13px; overflow-wrap: anywhere; }
+  .btn { min-height: 44px; }
+  .btn:disabled { opacity: 0.6; cursor: default; }
+  .btn--primary { color: var(--t-inverse); }
+  .form-actions { flex-wrap: wrap; }
+  .field-error { font-size: 13px; }
+  .field-help { font-variant-numeric: tabular-nums; }
+  .input, .select { min-height: 44px; }
+}
+
+@media (width <= 720px) {
+  [data-profile-form] {
+    .input, .select, .textarea { font-size: 16px; }
+  }
+}
