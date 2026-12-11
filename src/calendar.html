@@ -6,7 +6,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Inter+Tight:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
-    <title>Calendar · 2026 Redesign Preview</title>
+    <title>Calendar · Adminator</title>
     <script>
       (function () {
         try {
@@ -19,262 +19,96 @@
       })();
     </script>
   </head>
-  <body data-active="calendar" data-crumbs="Communications | Calendar | April 2026">
+  <body data-active="calendar" data-crumbs="Communications | Calendar">
     <div class="shell">
       <div data-shell-sidebar></div>
       <div class="main">
         <div data-shell-topbar></div>
-        <main class="content">
-        <!-- HERO -->
-        <section class="hero cal-hero">
-          <div class="hero-text">
-            <span class="eyebrow" id="heroDate">Saturday · April 25 · 2026</span>
-            <h1 class="hero-title">April <span class="accent">2026</span></h1>
-            <p class="hero-sub"><strong>23 events</strong> this month · 4 upcoming today and tomorrow. The Lisbon trip kicks off Apr 9 — flights are confirmed.</p>
-          </div>
-          <div class="hero-actions">
-            <button class="btn btn--ghost">
-              <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
-              Export
-            </button>
-            <button class="btn btn--primary">
-              <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-              New event
-            </button>
-          </div>
-        </section>
-
-        <!-- ============ CALENDAR SHELL ============ -->
-        <section class="cal-shell" aria-label="Calendar">
-
-          <!-- ===== Rail ===== -->
-          <aside class="cal-rail">
-            <a class="cal-quickadd" href="#">
-              <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-              Quick add event
-            </a>
-
-            <!-- Mini calendar -->
-            <div class="cal-rail-card">
+        <main class="content" data-calendar-page>
+          <header class="hero cal-hero">
+            <div class="hero-text">
+              <h1 class="hero-title">Team <span class="accent">calendar</span></h1>
+              <p class="hero-sub" data-calendar-summary>Events are saved in this browser.</p>
+            </div>
+            <div class="hero-actions">
+              <button type="button" class="btn btn--primary" data-calendar-new disabled>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New event
+              </button>
+            </div>
+          </header>
+          <p data-calendar-notice role="status"></p>
+          <section class="cal-shell" aria-label="Calendar">
+            <aside class="cal-rail">
+              <section class="cal-rail-card cal-date-card" aria-label="Date picker">
+                <label class="cal-rail-title" for="cal-jump">Go to date</label>
+                <input class="input" type="date" id="cal-jump" data-calendar-jump>
+                <div class="mini-cal-grid" data-calendar-mini></div>
+              </section>
+              <section class="cal-rail-card" aria-labelledby="cal-filters-title">
+                <h2 class="cal-rail-title" id="cal-filters-title">My calendars</h2>
+                <div class="cal-list" data-calendar-filters></div>
+              </section>
+            </aside>
+            <section class="cal-main" aria-label="Event calendar">
+              <div class="cal-toolbar">
+                <div class="cal-toolbar-left">
+                  <h2 class="cal-month" data-calendar-title>April 2026</h2>
+                  <div class="cal-nav">
+                    <button type="button" class="cal-nav-btn" aria-label="Previous" data-calendar-action="prev">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                    </button>
+                    <button type="button" class="cal-today-btn" data-calendar-action="today">Today</button>
+                    <button type="button" class="cal-nav-btn" aria-label="Next" data-calendar-action="next">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+                    </button>
+                  </div>
+                </div>
+                <div class="cal-views" role="group" aria-label="Calendar view">
+                  <button type="button" class="cal-view-tab" data-view="timeGridDay">Day</button>
+                  <button type="button" class="cal-view-tab" data-view="timeGridWeek">Week</button>
+                  <button type="button" class="cal-view-tab is-active" data-view="dayGridMonth">Month</button>
+                  <button type="button" class="cal-view-tab" data-view="listWeek">Agenda</button>
+                </div>
+              </div>
+              <div data-fc></div>
+            </section>
+            <section class="cal-rail-card cal-schedule" aria-labelledby="cal-agenda-title">
               <div class="cal-rail-head">
-                <div class="cal-rail-title">April 2026</div>
-                <div class="cal-rail-tools">
-                  <button class="mail-tool" aria-label="Previous month" style="width: 24px; height: 24px;">
-                    <svg viewBox="0 0 24 24" style="width: 12px; height: 12px;"><path d="m15 18-6-6 6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-                  </button>
-                  <button class="mail-tool" aria-label="Next month" style="width: 24px; height: 24px;">
-                    <svg viewBox="0 0 24 24" style="width: 12px; height: 12px;"><path d="m9 18 6-6-6-6" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-                  </button>
-                </div>
+                <h2 class="cal-rail-title" id="cal-agenda-title">Events in view</h2>
+                <span class="cal-list-count" data-calendar-count></span>
               </div>
-              <div class="mini-cal-grid">
-                <div class="mini-cal-wd">S</div><div class="mini-cal-wd">M</div><div class="mini-cal-wd">T</div><div class="mini-cal-wd">W</div><div class="mini-cal-wd">T</div><div class="mini-cal-wd">F</div><div class="mini-cal-wd">S</div>
-
-                <div class="mini-cal-day is-other">29</div>
-                <div class="mini-cal-day is-other">30</div>
-                <div class="mini-cal-day is-other">31</div>
-                <div class="mini-cal-day has-event">1</div>
-                <div class="mini-cal-day has-event">2</div>
-                <div class="mini-cal-day has-event">3</div>
-                <div class="mini-cal-day">4</div>
-
-                <div class="mini-cal-day has-event">5</div>
-                <div class="mini-cal-day">6</div>
-                <div class="mini-cal-day has-event">7</div>
-                <div class="mini-cal-day has-event">8</div>
-                <div class="mini-cal-day has-event">9</div>
-                <div class="mini-cal-day has-event">10</div>
-                <div class="mini-cal-day has-event">11</div>
-
-                <div class="mini-cal-day has-event">12</div>
-                <div class="mini-cal-day">13</div>
-                <div class="mini-cal-day has-event">14</div>
-                <div class="mini-cal-day has-event">15</div>
-                <div class="mini-cal-day">16</div>
-                <div class="mini-cal-day has-event">17</div>
-                <div class="mini-cal-day">18</div>
-
-                <div class="mini-cal-day">19</div>
-                <div class="mini-cal-day has-event">20</div>
-                <div class="mini-cal-day">21</div>
-                <div class="mini-cal-day has-event">22</div>
-                <div class="mini-cal-day has-event">23</div>
-                <div class="mini-cal-day has-event">24</div>
-                <div class="mini-cal-day is-today has-event">25</div>
-
-                <div class="mini-cal-day">26</div>
-                <div class="mini-cal-day has-event">27</div>
-                <div class="mini-cal-day has-event">28</div>
-                <div class="mini-cal-day has-event">29</div>
-                <div class="mini-cal-day has-event">30</div>
-                <div class="mini-cal-day is-other">1</div>
-                <div class="mini-cal-day is-other">2</div>
-              </div>
-            </div>
-
-            <!-- My calendars -->
-            <div class="cal-rail-card">
-              <div class="cal-rail-head">
-                <div class="cal-rail-title">My calendars</div>
-                <button class="mail-tool" aria-label="Add calendar" style="width: 24px; height: 24px;">
-                  <svg viewBox="0 0 24 24" style="width: 12px; height: 12px;"><path d="M12 5v14M5 12h14" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-                </button>
-              </div>
-              <div class="cal-list">
-                <div class="cal-list-item">
-                  <span class="cal-list-check" style="color: var(--purple);"></span>
-                  <span class="cal-list-name">Personal</span>
-                  <span class="cal-list-count">8</span>
-                </div>
-                <div class="cal-list-item">
-                  <span class="cal-list-check" style="color: var(--primary);"></span>
-                  <span class="cal-list-name">Work</span>
-                  <span class="cal-list-count">11</span>
-                </div>
-                <div class="cal-list-item">
-                  <span class="cal-list-check" style="color: var(--success);"></span>
-                  <span class="cal-list-name">Team</span>
-                  <span class="cal-list-count">5</span>
-                </div>
-                <div class="cal-list-item">
-                  <span class="cal-list-check" style="color: var(--info);"></span>
-                  <span class="cal-list-name">Travel</span>
-                  <span class="cal-list-count">4</span>
-                </div>
-                <div class="cal-list-item">
-                  <span class="cal-list-check" style="color: var(--warning);"></span>
-                  <span class="cal-list-name">Finance</span>
-                  <span class="cal-list-count">2</span>
-                </div>
-                <div class="cal-list-item">
-                  <span class="cal-list-check" style="color: var(--pink);"></span>
-                  <span class="cal-list-name">Birthdays</span>
-                  <span class="cal-list-count">1</span>
-                </div>
-                <div class="cal-list-item is-off">
-                  <span class="cal-list-check is-off" style="color: var(--orange);"></span>
-                  <span class="cal-list-name">Holidays</span>
-                  <span class="cal-list-count">0</span>
-                </div>
-              </div>
-            </div>
-
-            <!-- Upcoming -->
-            <div class="cal-rail-card">
-              <div class="cal-rail-head">
-                <div class="cal-rail-title">Upcoming</div>
-                <a class="card-action" href="#" style="font-size: 11px;">See all</a>
-              </div>
-              <div class="upc-list">
-                <div class="upc-item">
-                  <div class="upc-date is-today">
-                    <div class="day">25</div>
-                    <span class="mo">Apr</span>
-                  </div>
-                  <div class="upc-meta">
-                    <div class="upc-title">Run · 5K with Mira</div>
-                    <div class="upc-time">
-                      <span class="dot" style="background: var(--purple);"></span>
-                      <span class="mono">07:00</span>
-                      <span>· Personal</span>
-                    </div>
-                  </div>
-                </div>
-                <div class="upc-item">
-                  <div class="upc-date is-today">
-                    <div class="day">25</div>
-                    <span class="mo">Apr</span>
-                  </div>
-                  <div class="upc-meta">
-                    <div class="upc-title">Dinner @ Carla's</div>
-                    <div class="upc-time">
-                      <span class="dot" style="background: var(--purple);"></span>
-                      <span class="mono">20:00</span>
-                      <span>· Personal</span>
-                    </div>
-                  </div>
-                </div>
-                <div class="upc-item">
-                  <div class="upc-date">
-                    <div class="day">27</div>
-                    <span class="mo">Apr</span>
-                  </div>
-                  <div class="upc-meta">
-                    <div class="upc-title">Sprint planning</div>
-                    <div class="upc-time">
-                      <span class="dot" style="background: var(--primary);"></span>
-                      <span class="mono">10:00</span>
-                      <span>· Work</span>
-                    </div>
-                  </div>
-                </div>
-                <div class="upc-item">
-                  <div class="upc-date">
-                    <div class="day">28</div>
-                    <span class="mo">Apr</span>
-                  </div>
-                  <div class="upc-meta">
-                    <div class="upc-title">Board review</div>
-                    <div class="upc-time">
-                      <span class="dot" style="background: var(--primary);"></span>
-                      <span class="mono">14:00</span>
-                      <span>· Work</span>
-                    </div>
-                  </div>
-                </div>
-                <div class="upc-item">
-                  <div class="upc-date">
-                    <div class="day">29</div>
-                    <span class="mo">Apr</span>
-                  </div>
-                  <div class="upc-meta">
-                    <div class="upc-title">Anya 1:1</div>
-                    <div class="upc-time">
-                      <span class="dot" style="background: var(--success);"></span>
-                      <span class="mono">11:30</span>
-                      <span>· Team</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </aside>
-
-          <!-- ===== Main calendar ===== -->
-          <section class="cal-main">
-            <div class="cal-toolbar">
-              <div class="cal-toolbar-left">
-                <div class="cal-month">April <span class="yr">2026</span></div>
-                <div class="cal-nav">
-                  <button class="cal-nav-btn" aria-label="Previous">
-                    <svg viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>
-                  </button>
-                  <button class="cal-today-btn">Today</button>
-                  <button class="cal-nav-btn" aria-label="Next">
-                    <svg viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg>
-                  </button>
-                </div>
-              </div>
-              <div class="cal-views">
-                <button class="cal-view-tab">Day</button>
-                <button class="cal-view-tab">Week</button>
-                <button class="cal-view-tab is-active">Month</button>
-                <button class="cal-view-tab">Agenda</button>
-              </div>
-              <div class="cal-toolbar-right">
-                <button class="cal-nav-btn" aria-label="Filter">
-                  <svg viewBox="0 0 24 24"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
-                </button>
-                <button class="btn btn--primary" style="padding: 7px 12px; font-size: 12px;">
-                  <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-                  New event
-                </button>
-              </div>
-            </div>
-
-            <div data-fc style="flex: 1; min-height: 540px;"></div>
+              <div class="upc-list" data-calendar-agenda></div>
+            </section>
           </section>
-        </section>
+          <dialog class="cal-editor" aria-labelledby="cal-editor-title" data-calendar-editor>
+            <form>
+              <h2 id="cal-editor-title">New event</h2>
+              <div class="cal-edit-fields">
+                <label>Title<input class="input" name="title" maxlength="160" required autocomplete="off"></label>
+                <label>Calendar<select class="input" name="category"></select></label>
+                <label class="cal-check"><input type="checkbox" name="allDay">All day</label>
+                <div class="cal-edit-pair">
+                  <label>Start date<input class="input" type="date" name="startDate" required></label>
+                  <label>End date<input class="input" type="date" name="endDate" required></label>
+                </div>
+                <div class="cal-edit-pair" data-calendar-times>
+                  <label>Start time<input class="input" type="time" name="startTime"></label>
+                  <label>End time<input class="input" type="time" name="endTime"></label>
+                </div>
+              </div>
+              <p class="cal-form-error" role="alert" data-calendar-error></p>
+              <div class="cal-editor-actions">
+                <button type="button" class="btn btn--ghost cal-delete" data-calendar-delete hidden>Delete event</button>
+                <button type="button" class="btn btn--ghost" data-calendar-cancel>Cancel</button>
+                <button type="submit" class="btn btn--primary">Save event</button>
+              </div>
+              <div class="cal-confirm" data-calendar-confirm hidden>
+                <p data-calendar-confirm-label></p>
+                <button type="button" class="btn btn--ghost" data-calendar-keep>Keep event</button>
+                <button type="button" class="btn btn--primary" data-calendar-remove>Confirm delete</button>
+              </div>
+            </form>
+          </dialog>
         </main>
         <div data-shell-footer></div>
       </div>

@@ -30,7 +30,7 @@
 <table>
   <tr>
     <td align="center" width="33%"><img src="screenshots/adminator-2026-email.png" alt="Email"><br><strong>Email</strong> — responsive inbox and thread reader</td>
-    <td align="center" width="33%"><img src="screenshots/adminator-2026-calendar.png" alt="Calendar"><br><strong>Calendar</strong> — full FullCalendar</td>
+    <td align="center" width="33%"><img src="screenshots/adminator-2026-calendar.png" alt="Calendar"><br><strong>Calendar</strong> — editable events and calendar views</td>
     <td align="center" width="33%"><img src="screenshots/adminator-2026-charts.png" alt="Charts"><br><strong>Charts</strong> — themed Chart.js</td>
   </tr>
   <tr>
@@ -264,8 +264,8 @@ Dashboard pages share a sidebar, topbar, footer, and theme. Authentication and e
 | Sales report      | Compare weekly revenue, explore orders by day and channel, save a view, export filtered CSV |
 | AI sales analyst  | Ask about a report from its chart or the full-page analyst and open the contributing orders |
 | Email             | Responsive thread reader with search, drafts, Sent, and archive    |
-| Calendar          | Real FullCalendar (Day/Week/Month/Agenda) with seed events           |
-| Chat              | 2-pane conversation list + thread with typing indicator              |
+| Calendar          | Create, edit, filter, and delete events in FullCalendar day, week, month, and agenda views           |
+| Chat              | Searchable conversations with per-thread drafts and persistent message history              |
 | Compose           | Local message and reply editor with persistent drafts             |
 | Charts            | 6 themed Chart.js examples (line, bar, doughnut, radar, area, stack) |
 | Forms             | Inputs, selects, switches, checkboxes, validation states             |
@@ -281,6 +281,12 @@ Dashboard pages share a sidebar, topbar, footer, and theme. Authentication and e
 | Blank             | Starter page with hero + empty card                                  |
 | Sign In / Sign Up | Split-screen auth with social buttons                                |
 | 404 / 500         | Themed error pages with gradient codes                               |
+
+### Chat and Calendar
+
+In **Chat**, pick a conversation and start typing. Switch to another thread or reload the page, then return to finish the draft. **Send** adds the message to that conversation. The topbar **Messages** button opens your most recent chats from any dashboard page. In the sample conversation with Sara Kim, **Open in calendar** takes you to the pricing meeting she shared.
+
+In **Calendar**, choose **New event** or open an existing event to edit it. Use the calendar filters and the day, week, month, or agenda view to find it again. Chat and calendar changes are stored in the current browser on this origin.
 
 ### Inbox and Compose
 

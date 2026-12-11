@@ -445,43 +445,19 @@
             </div>
           </section>
 
-          <!-- QUICK CHAT — full-width to avoid orphan half-column -->
-          <section class="col-12 card">
+          <section class="col-12 card" data-quick-chat>
             <div class="card-head">
               <div class="card-title-wrap">
-                <span class="eyebrow">Conversations</span>
                 <h2 class="card-title">Quick chat</h2>
+                <span data-quick-chat-name></span>
               </div>
-              <a class="card-action" href="#">
+              <a class="card-action" href="chat.html" data-quick-chat-open>
                 Open chat
-                <svg viewBox="0 0 24 24"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
               </a>
             </div>
-
-            <div class="chat-frame">
-              <div class="chat-messages">
-                <div class="chat-row">
-                  <div class="chat-avatar">LK</div>
-                  <div class="chat-stack">
-                    <div class="chat-bubble">Morning — just pushed the dependency bump to master.</div>
-                    <div class="chat-bubble">All 10 stale Dependabot PRs are closed 🎉</div>
-                    <div class="chat-ts">10:04 AM</div>
-                  </div>
-                </div>
-                <div class="chat-row me">
-                  <div class="chat-avatar me">JD</div>
-                  <div class="chat-stack">
-                    <div class="chat-bubble">Nice work. Any breaking changes?</div>
-                    <div class="chat-ts">10:06 AM</div>
-                  </div>
-                </div>
-              </div>
-              <div class="chat-input-row">
-                <input class="chat-input" type="text" placeholder="Reply to Leo…">
-                <button class="chat-send" aria-label="Send">
-                  <svg viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg>
-                </button>
-              </div>
+            <div class="chat-frame" data-quick-chat-frame hidden>
+              <div class="chat-messages" data-quick-chat-messages></div>
             </div>
           </section>
 

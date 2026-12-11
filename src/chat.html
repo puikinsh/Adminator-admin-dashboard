@@ -6,7 +6,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Inter+Tight:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
-    <title>Chat · 2026 Redesign Preview</title>
+    <title>Team chat · Adminator</title>
     <script>
       (function () {
         try {
@@ -19,215 +19,53 @@
       })();
     </script>
   </head>
-  <body data-active="chat" data-crumbs="Communications | Chat | Sara Kim">
+  <body data-active="chat" data-crumbs="Communications | Chat">
     <div class="shell">
       <div data-shell-sidebar></div>
       <div class="main">
         <div data-shell-topbar></div>
-        <main class="content">
-        <section class="hero mail-hero">
-          <div class="hero-text">
-            <span class="eyebrow">Conversations</span>
-            <h1 class="hero-title">Chat <span class="accent">— team</span></h1>
-            <p class="hero-sub"><strong>5 conversations</strong> with unread messages · 3 active right now. Sara just typed.</p>
-          </div>
-          <div class="hero-actions">
-            <button class="btn btn--ghost">
-              <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-              Search
-            </button>
-            <button class="btn btn--primary">
-              <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-              New chat
-            </button>
-          </div>
-        </section>
-
-        <section class="chat-shell">
-
-          <!-- Conversations rail -->
-          <aside class="chat-rail">
-            <div class="chat-rail-head">
-              <div class="chat-rail-title-row">
-                <div class="chat-rail-title">Direct<span class="meta">12 ACTIVE</span></div>
-                <button class="mail-tool" aria-label="New chat" style="width: 28px; height: 28px;">
-                  <svg viewBox="0 0 24 24" style="width: 14px; height: 14px;" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
-                </button>
-              </div>
-              <div class="chat-search">
-                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-                <input type="text" placeholder="Search conversations…">
-              </div>
+        <main class="content" data-chat-page>
+          <header class="hero mail-hero">
+            <div class="hero-text">
+              <h1 class="hero-title">Team <span class="accent">chat</span></h1>
+              <p class="hero-sub">Messages and drafts stay in this browser.</p>
             </div>
-
-            <div class="chat-list-scroll">
-              <div class="chat-conv is-active is-unread">
-                <div class="chat-conv-avatar ma-2">SK<span class="presence"></span></div>
-                <div class="chat-conv-body">
-                  <div class="chat-conv-top"><div class="chat-conv-name">Sara Kim</div><div class="chat-conv-time">now</div></div>
-                  <div class="chat-conv-preview">Sara is typing…</div>
-                </div>
-                <div class="chat-conv-badge">3</div>
-              </div>
-              <div class="chat-conv is-unread">
-                <div class="chat-conv-avatar ma-3">LR<span class="presence"></span></div>
-                <div class="chat-conv-body">
-                  <div class="chat-conv-top"><div class="chat-conv-name">Leo Reyes</div><div class="chat-conv-time">10:18</div></div>
-                  <div class="chat-conv-preview">Pushed the dependency upgrade — all green ✅</div>
-                </div>
-                <div class="chat-conv-badge">2</div>
-              </div>
-              <div class="chat-conv">
-                <div class="chat-conv-avatar ma-4">MD<span class="presence away"></span></div>
-                <div class="chat-conv-body">
-                  <div class="chat-conv-top"><div class="chat-conv-name">Mira Doe</div><div class="chat-conv-time">09:42</div></div>
-                  <div class="chat-conv-preview">Sounds good — let\'s sync at 2pm.</div>
+          </header>
+          <noscript><p>Enable JavaScript to open your conversations.</p></noscript>
+          <section class="chat-shell" aria-label="Team chat" data-chat-shell hidden>
+            <aside class="chat-rail" aria-label="Conversations">
+              <div class="chat-rail-head">
+                <h2 class="chat-rail-title">Direct messages<span class="meta" data-chat-count></span></h2>
+                <div class="chat-search">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+                  <input type="search" aria-label="Search conversations" placeholder="Search conversations…" data-chat-search>
                 </div>
               </div>
-              <div class="chat-conv">
-                <div class="chat-conv-avatar ma-1">AT<span class="presence"></span></div>
-                <div class="chat-conv-body">
-                  <div class="chat-conv-top"><div class="chat-conv-name">Anya Trent</div><div class="chat-conv-time">Yest</div></div>
-                  <div class="chat-conv-preview">You: I\'ll review the brand workshop notes tonight</div>
+              <nav class="chat-list-scroll" aria-label="Direct messages" data-chat-list></nav>
+            </aside>
+            <section class="chat-pane" aria-labelledby="chat-name">
+              <header class="chat-pane-head">
+                <a class="chat-back" aria-label="Back to conversations" href="chat.html" data-chat-back>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                </a>
+                <span class="av" data-chat-avatar aria-hidden="true"></span>
+                <div class="meta">
+                  <h2 class="name" id="chat-name" data-chat-name tabindex="-1"></h2>
+                  <span class="status" data-chat-group></span>
                 </div>
-              </div>
-              <div class="chat-conv">
-                <div class="chat-conv-avatar ma-5">PV<span class="presence off"></span></div>
-                <div class="chat-conv-body">
-                  <div class="chat-conv-top"><div class="chat-conv-name">Paolo Vega</div><div class="chat-conv-time">Yest</div></div>
-                  <div class="chat-conv-preview">Lisbon venue is confirmed for May 22</div>
+              </header>
+              <div class="chat-thread" aria-label="Message history" role="region" tabindex="0" data-chat-messages></div>
+              <form class="chat-composer" data-chat-form>
+                <div class="chat-composer-input">
+                  <textarea rows="2" aria-label="Message" data-chat-input></textarea>
+                  <button class="chat-composer-send" type="submit" aria-label="Send" disabled>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4zM22 2 11 13"/></svg>
+                  </button>
                 </div>
-              </div>
-              <div class="chat-conv">
-                <div class="chat-conv-avatar ma-6">RG<span class="presence off"></span></div>
-                <div class="chat-conv-body">
-                  <div class="chat-conv-top"><div class="chat-conv-name">Rita Gomez</div><div class="chat-conv-time">Tue</div></div>
-                  <div class="chat-conv-preview">Coffee Tuesday morning?</div>
-                </div>
-              </div>
-              <div class="chat-conv">
-                <div class="chat-conv-avatar ma-2">JC<span class="presence away"></span></div>
-                <div class="chat-conv-body">
-                  <div class="chat-conv-top"><div class="chat-conv-name">Jess Choi</div><div class="chat-conv-time">Mon</div></div>
-                  <div class="chat-conv-preview">Newsletter draft v3 is ready for your eyes</div>
-                </div>
-              </div>
-              <div class="chat-conv">
-                <div class="chat-conv-avatar ma-3">FB<span class="presence off"></span></div>
-                <div class="chat-conv-body">
-                  <div class="chat-conv-top"><div class="chat-conv-name">Finance Bot</div><div class="chat-conv-time">Apr 21</div></div>
-                  <div class="chat-conv-preview">March card statement is available</div>
-                </div>
-              </div>
-            </div>
-          </aside>
-
-          <!-- Conversation pane -->
-          <section class="chat-pane">
-            <div class="chat-pane-head">
-              <div class="av ma-2">SK<span class="presence"></span></div>
-              <div class="meta">
-                <div class="name">Sara Kim</div>
-                <div class="status"><span class="dot"></span> Active now · typing</div>
-              </div>
-              <div class="chat-pane-head-tools">
-                <button class="mail-tool" aria-label="Call"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button>
-                <button class="mail-tool" aria-label="Video"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg></button>
-                <button class="mail-tool" aria-label="Info"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg></button>
-                <button class="mail-tool" aria-label="More"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg></button>
-              </div>
-            </div>
-
-            <div class="chat-thread">
-              <div class="chat-day-sep">Yesterday</div>
-              <div class="chat-msg">
-                <div class="chat-msg-av ma-2">SK</div>
-                <div class="chat-msg-stack">
-                  <div class="chat-bub">Hey John — got a minute to look at the Q2 launch deck?</div>
-                  <div class="chat-msg-meta">15:42</div>
-                </div>
-              </div>
-              <div class="chat-msg me">
-                <div class="chat-msg-av me">JD</div>
-                <div class="chat-msg-stack">
-                  <div class="chat-bub">Sure, send it over.</div>
-                  <div class="chat-msg-meta">15:45 · <span class="read">Read</span></div>
-                </div>
-              </div>
-              <div class="chat-msg">
-                <div class="chat-msg-av ma-2">SK</div>
-                <div class="chat-msg-stack">
-                  <div class="chat-bub">Sent in email — but here\'s the summary: pricing section needs your call before Thursday.</div>
-                  <div class="chat-msg-meta">15:46</div>
-                </div>
-              </div>
-
-              <div class="chat-day-sep">Today</div>
-              <div class="chat-msg">
-                <div class="chat-msg-av ma-2">SK</div>
-                <div class="chat-msg-stack">
-                  <div class="chat-bub">Morning! Did you get a chance to review the deck?</div>
-                  <div class="chat-msg-meta">09:14</div>
-                </div>
-              </div>
-              <div class="chat-msg me">
-                <div class="chat-msg-av me">JD</div>
-                <div class="chat-msg-stack">
-                  <div class="chat-bub">Just finishing it now — the new pricing tiers look strong. One thought: can we A/B test the "Team" plan name?</div>
-                  <div class="chat-msg-meta">09:32 · <span class="read">Read</span></div>
-                </div>
-              </div>
-              <div class="chat-msg">
-                <div class="chat-msg-av ma-2">SK</div>
-                <div class="chat-msg-stack">
-                  <div class="chat-bub">Definitely — I\'ll spin up the test variants this afternoon.</div>
-                  <div class="chat-bub">Also, Mira pushed back on the "Studio" name. Want to sync briefly?</div>
-                  <div class="chat-msg-meta">09:38</div>
-                </div>
-              </div>
-              <div class="chat-msg me">
-                <div class="chat-msg-av me">JD</div>
-                <div class="chat-msg-stack">
-                  <div class="chat-bub">Yes — drop a 15-min slot on my cal.</div>
-                  <div class="chat-msg-meta">09:41 · <span class="read">Read</span></div>
-                </div>
-              </div>
-              <div class="chat-msg">
-                <div class="chat-msg-av ma-2">SK</div>
-                <div class="chat-msg-stack">
-                  <div class="chat-bub" style="background: var(--bg-card); color: var(--t-base);">
-                    📅 Calendar invite · <strong>Pricing sync</strong><br>
-                    <span style="font-size: 12px; color: var(--t-muted);">Today · 14:00 — 14:15 · Zoom</span>
-                  </div>
-                  <div class="chat-msg-meta">10:18</div>
-                </div>
-              </div>
-              <div class="chat-msg">
-                <div class="chat-msg-av ma-2">SK</div>
-                <div class="chat-msg-stack">
-                  <div class="chat-typing">
-                    <span>Sara is typing</span>
-                    <span class="chat-typing-dots"><span></span><span></span><span></span></span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            <div class="chat-composer">
-              <div class="chat-composer-input">
-                <textarea placeholder="Reply to Sara…" rows="1"></textarea>
-                <div class="chat-composer-tools">
-                  <button class="tool" aria-label="Attach"><svg viewBox="0 0 24 24"><path d="m21 12-9 9a6 6 0 0 1-8-8l9-9a4 4 0 0 1 6 6l-9 9a2 2 0 0 1-3-3l9-9"/></svg></button>
-                  <button class="tool" aria-label="Emoji"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg></button>
-                  <button class="tool" aria-label="Mention"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-3.92 7.94"/></svg></button>
-                </div>
-                <button class="chat-composer-send" aria-label="Send">
-                  <svg viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg>
-                </button>
-              </div>
-            </div>
+                <p class="chat-composer-status" role="status" data-chat-status></p>
+              </form>
+            </section>
           </section>
-        </section>
         </main>
         <div data-shell-footer></div>
       </div>
