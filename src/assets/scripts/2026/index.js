@@ -121,6 +121,18 @@ function start() {
   initShellBehaviors();
   initPalette();
   initWorkspaceFeatures();
+  const profile = document.querySelector('[data-profile-form]');
+  if (profile) {
+    import(/* webpackChunkName: "profile-form" */ './profile-form.js')
+      .then(({ initProfileForm }) => initProfileForm())
+      .catch(() => showLoadError(profile));
+  }
+  const elements = document.querySelector('[data-ui-elements]');
+  if (elements) {
+    import(/* webpackChunkName: "ui-elements" */ './ui-elements.js')
+      .then(({ initUiElements }) => initUiElements())
+      .catch(() => showLoadError(elements));
+  }
   const inbox = document.querySelector('[data-inbox-page]');
   if (inbox) {
     import(/* webpackChunkName: "mail-inbox" */ './inbox.js')

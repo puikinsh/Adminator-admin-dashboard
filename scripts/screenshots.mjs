@@ -34,7 +34,8 @@ const SHOTS = [
   { slug: 'tasks-mobile',    path: '/index.html#tasks', viewport: { width: 390, height: 844 } },
   { slug: 'calendar',        path: '/calendar.html',  viewport: { width: 1440, height: 900 } },
   { slug: 'charts',          path: '/charts.html',    viewport: { width: 1440, height: 900 } },
-  { slug: 'forms',           path: '/forms.html',     viewport: { width: 1440, height: 900 } },
+  { slug: 'forms',           path: '/forms.html',     viewport: { width: 1440, height: 1050 } },
+  { slug: 'ui-modal-mobile', path: '/ui.html#modal',  viewport: { width: 390, height: 844 }, dark: true },
   { slug: 'datatable',       path: '/datatable.html', viewport: { width: 1440, height: 900 } },
   { slug: 'sales',           path: '/sales.html',     viewport: { width: 1440, height: 900 } },
   { slug: 'analyst',         path: '/analyst.html',   viewport: { width: 1440, height: 900 }, dark: true },
@@ -58,6 +59,15 @@ async function capture(browser, shot) {
   process.stdout.write(`  → ${url}${shot.dark ? ' (dark)' : ''} ... `);
 
   await page.goto(url, { waitUntil: 'networkidle', timeout: 30000 });
+  if (shot.slug === 'forms') {
+    await page.locator('[data-profile-form][data-ready="true"]').waitFor();
+    await page.getByLabel('First name', { exact: false }).fill('Alex');
+  }
+  if (shot.slug === 'ui-modal-mobile') {
+    await page.locator('[data-ui-elements][data-ready="true"]').waitFor();
+    await page.locator('#modal').getByRole('button', { name: 'Delete sample project', exact: true }).click();
+    await page.getByRole('dialog').waitFor();
+  }
   if (shot.slug === 'tasks-mobile') {
     const tasks = page.locator('[data-dashboard-tasks][data-ready="true"]');
     await tasks.waitFor();

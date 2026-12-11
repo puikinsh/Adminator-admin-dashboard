@@ -34,7 +34,7 @@
     <td align="center" width="33%"><img src="screenshots/adminator-2026-charts.png" alt="Charts"><br><strong>Charts</strong> — themed Chart.js</td>
   </tr>
   <tr>
-    <td align="center"><img src="screenshots/adminator-2026-forms.png" alt="Forms"><br><strong>Forms</strong> — inputs, switches</td>
+    <td align="center"><img src="screenshots/adminator-2026-forms.png" alt="Forms"><br><strong>Forms</strong> — profile settings and drafts</td>
     <td align="center"><img src="screenshots/adminator-2026-datatable.png" alt="Data Table"><br><strong>Data Table</strong> — sort, filter, paginate</td>
     <td align="center"><img src="screenshots/adminator-2026-signin.png" alt="Sign In"><br><strong>Sign In</strong> — split-screen auth</td>
   </tr>
@@ -268,8 +268,8 @@ Dashboard pages share a sidebar, topbar, footer, and theme. Authentication and e
 | Chat              | Searchable conversations with per-thread drafts and persistent message history              |
 | Compose           | Local message and reply editor with persistent drafts             |
 | Charts            | 6 themed Chart.js examples (line, bar, doughnut, radar, area, stack) |
-| Forms             | Inputs, selects, switches, checkboxes, validation states             |
-| UI Elements       | Alerts, badges, progress, spinners, tabs, accordion, modal, tooltips |
+| Forms             | Edit a local profile, resume a draft, and fix field validation errors |
+| UI Elements       | Keyboard-accessible tabs, disclosures, tooltips, and a confirmation dialog with undo |
 | Buttons           | Solid/soft/outline/ghost variants, sizes, icons, button groups       |
 | Basic Table       | Striped table with status tags and trend indicators                  |
 | Data Table        | Shared member directory with search, filters, sorting, selection, and CSV export |
@@ -281,6 +281,12 @@ Dashboard pages share a sidebar, topbar, footer, and theme. Authentication and e
 | Blank             | Starter page with hero + empty card                                  |
 | Sign In / Sign Up | Split-screen auth with social buttons                                |
 | 404 / 500         | Themed error pages with gradient codes                               |
+
+### Forms and UI Elements
+
+In **Forms**, edit the example profile and reload to pick up your draft. Choose **Save profile** to keep your changes in this browser, or **Discard draft** to restore the saved profile. The example uses its own local data.
+
+In **UI Elements**, use the arrow keys to switch tabs. Open the sample project's confirmation dialog, use Escape to cancel, or confirm and then undo the change.
 
 ### Dashboard tasks
 

@@ -5,6 +5,7 @@ import { startPreview } from './preview.mjs';
 import { checkAnalystConversation, checkDashboardSalesLinks, checkSalesWorkflow } from './sales-smoke.mjs';
 import { checkCalendar, checkChat } from './communications-smoke.mjs';
 import { checkTaskWorkflow } from './tasks-smoke.mjs';
+import { checkProfileForm, checkUiElements } from './components-smoke.mjs';
 import { checkMail } from './mail-smoke.mjs';
 import { checkOperations } from './operations-smoke.mjs';
 import { checkWorkspace } from './workspace-smoke.mjs';
@@ -40,7 +41,7 @@ try {
           if (request.url().startsWith(base)) errors.push(`Failed request: ${request.url()}`);
         });
         page.on('request', request => {
-          const feature = new URL(request.url()).pathname.match(/\/(?:vendor-)?(chartjs|fullcalendar|jsvectormap|sales-report|sales-analyst|ai-usage|automations|workspace|member-directory|workspace-notifications|mail-inbox|mail-compose|team-chat|calendar-page|recent-chats|dashboard-tasks)(?:\.[\w-]+)?\.(?:js|css)$/);
+          const feature = new URL(request.url()).pathname.match(/\/(?:vendor-)?(chartjs|fullcalendar|jsvectormap|sales-report|sales-analyst|ai-usage|automations|workspace|member-directory|workspace-notifications|mail-inbox|mail-compose|team-chat|calendar-page|recent-chats|dashboard-tasks|profile-form|ui-elements)(?:\.[\w-]+)?\.(?:js|css)$/);
           if (feature) features.add(feature[1]);
         });
         try {
@@ -99,6 +100,14 @@ try {
             await page.locator('[data-dashboard-tasks][data-ready="true"]').waitFor();
             await page.locator('[data-quick-chat-messages] .chat-row').first().waitFor({ state: 'attached' });
           }
+          if (file === 'forms.html') {
+            expected.push('profile-form');
+            await page.locator('[data-profile-form][data-ready="true"]').waitFor();
+          }
+          if (file === 'ui.html') {
+            expected.push('ui-elements');
+            await page.locator('[data-ui-elements][data-ready="true"]').waitFor();
+          }
           if (file === 'sales.html') {
             expected.push('sales-report');
             await page.locator('[data-sales-report][data-ready="true"]').waitFor();
@@ -125,6 +134,8 @@ try {
             await checkTaskWorkflow(page, base);
             await checkDashboardSalesLinks(page);
           }
+          if (file === 'forms.html') await checkProfileForm(page);
+          if (file === 'ui.html') await checkUiElements(page);
           if (file === 'sales.html') await checkSalesWorkflow(page);
           if (file === 'analyst.html') await checkAnalystConversation(page);
           assert.deepEqual(errors, [], 'No runtime errors or failed local assets');
