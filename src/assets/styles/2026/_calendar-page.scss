@@ -1,0 +1,97 @@
+[data-calendar-page] {
+  .cal-editor [hidden] { display: none; }
+  :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  h2 { margin: 0; }
+  [data-calendar-notice]:empty, .cal-form-error:empty { display: none; }
+  [data-calendar-notice] { margin: 0 0 12px; color: var(--t-muted); }
+  .cal-shell {
+    grid-template-columns: minmax(200px, 250px) minmax(0, 1fr);
+    grid-template-areas: 'rail board' 'schedule board';
+    align-items: start;
+  }
+
+  .cal-rail { grid-area: rail; }
+  .cal-main { grid-area: board; min-width: 0; }
+  .cal-schedule { grid-area: schedule; min-width: 0; }
+  .cal-toolbar { flex-wrap: wrap; gap: 12px; }
+  .cal-toolbar-left { flex-wrap: wrap; gap: 10px; }
+  .cal-month { font-size: clamp(16px, 2vw, 22px); white-space: normal; }
+  [data-fc] { height: auto; min-width: 0; }
+  .cal-agenda-title { white-space: normal; overflow-wrap: anywhere; }
+  .cal-list-count, .mini-cal-wd { color: var(--t-muted); }
+  .cal-list-item input { accent-color: var(--cal-color); inline-size: 15px; block-size: 15px; }
+  .cal-color-work { --cal-color: var(--primary); }
+  .cal-color-personal { --cal-color: var(--purple); }
+  .cal-color-team { --cal-color: var(--success); }
+  .cal-color-travel { --cal-color: var(--info); }
+  .cal-color-finance { --cal-color: var(--warning); }
+  .cal-color-birthday { --cal-color: var(--pink); }
+  .upc-time .dot { background: var(--cal-color); }
+  .upc-list { max-height: 340px; overflow-y: auto; }
+  .upc-item { text-align: left; min-width: 0; width: 100%; }
+  .upc-item:hover { background: var(--bg-hover); }
+  .upc-title, .upc-date .day { display: block; }
+  .cal-empty { color: var(--t-muted); font-size: 13px; margin: 0; }
+  .btn--primary { color: var(--t-inverse); }
+}
+
+.cal-editor {
+  color: var(--t-base);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  padding: clamp(16px, 4vw, 26px);
+  width: min(440px, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  box-shadow: var(--shadow-lg);
+  overflow: auto;
+  overscroll-behavior: contain;
+
+  &::backdrop { background: rgb(10 20 40 / 55%); }
+  form { display: grid; gap: 18px; }
+  h2 { font-size: 22px; }
+  .cal-edit-fields { display: grid; gap: 14px; }
+  label { display: grid; gap: 6px; min-width: 0; font-size: 13px; font-weight: 600; }
+  .input { width: 100%; min-width: 0; }
+  .cal-check { display: flex; align-items: center; gap: 8px; }
+  .cal-check input { accent-color: var(--primary); width: 16px; height: 16px; }
+  .cal-edit-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .cal-editor-actions, .cal-confirm { display: flex; flex-wrap: wrap; gap: 8px; }
+  .cal-editor-actions { justify-content: flex-end; }
+  .cal-delete { margin-inline-end: auto; color: var(--danger); }
+  .cal-confirm p { flex: 1 0 100%; margin: 0 0 8px; overflow-wrap: anywhere; }
+  .cal-form-error { margin: 0; font-size: 13px; color: var(--t-base); border-left: 3px solid var(--danger); padding-inline-start: 10px; }
+}
+
+@media (max-width: 1000px) {
+  [data-calendar-page] {
+    .cal-shell { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'board' 'rail' 'schedule'; }
+    .cal-rail { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .upc-list { max-height: 420px; }
+  }
+}
+
+@media (max-width: 600px) {
+  [data-calendar-page] {
+    .cal-hero { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .cal-toolbar { padding: 12px; }
+    .cal-toolbar-left { width: 100%; justify-content: space-between; }
+    .cal-nav-btn { width: 34px; height: 36px; }
+    .cal-today-btn, .cal-view-tab { min-height: 36px; }
+    .cal-rail { grid-template-columns: minmax(0, 1fr); }
+    .cal-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .mini-cal-grid { display: none; }
+    [data-fc] { font-size: 11px; }
+    .cal-agenda-time { width: 7em; max-width: 32%; white-space: normal; }
+    .upc-title { white-space: normal; overflow-wrap: anywhere; }
+    .cal-editor .input { font-size: 16px; }
+    .cal-editor .btn { min-height: 42px; }
+  }
+}
+
+@media (max-width: 380px) {
+  .cal-editor .cal-edit-pair { grid-template-columns: minmax(0, 1fr); }
+}
+
+[data-theme='dark'] [data-calendar-page] input:is([type='date'], [type='time']) { color-scheme: dark; }

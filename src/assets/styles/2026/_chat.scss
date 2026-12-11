@@ -14,6 +14,8 @@
   animation: rise-in 600ms cubic-bezier(.2,.7,.2,1) both;
 }
 
+.chat-shell[hidden] { display: none; }
+
 /* Responsive overrides for chat live in _responsive.scss so they win over
    the default rules below (Sass preserves source order, so a @media block
    placed before the default rules would be defeated by the same-specificity

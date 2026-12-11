@@ -1,0 +1,99 @@
+import markup from '../src/calendar.html?raw';
+import { describe, expect, it, vi } from 'vitest';
+import { CALENDAR_KEY, overlaps, readEvents, validDay, writeEvent } from '../src/assets/scripts/2026/calendar-store.js';
+import { initEventEditor } from '../src/assets/scripts/2026/calendar-editor.js';
+
+const meeting = { id: 'my-meeting', title: 'Review', category: 'work', allDay: false, start: '2026-04-15T09:00', end: '2026-04-15T10:00' };
+
+describe('local calendar events', () => {
+  it('creates, reschedules and deletes a meeting while preserving unrelated edits', () => {
+    writeEvent(null, meeting);
+    const invite = readEvents().find(event => event.id === 'pricing-sync');
+    expect(invite.start).toBe('2026-04-25T14:00');
+    const rescheduled = { ...invite, start: '2026-05-01T14:00', end: '2026-05-01T14:15' };
+    writeEvent(invite, rescheduled);
+    expect(readEvents()).toContainEqual(rescheduled);
+    expect(() => writeEvent(invite, null)).toThrow(/changed in another tab/);
+    writeEvent(rescheduled, null);
+    expect(readEvents().some(event => event.id === invite.id)).toBe(false);
+    expect(readEvents()).toContainEqual(meeting);
+    writeEvent(meeting, null);
+    expect(localStorage.getItem(CALENDAR_KEY + meeting.id)).toBeNull();
+  });
+
+  it('includes multi-day events in overlapping periods and respects exclusive end dates', () => {
+    const trip = readEvents().find(event => event.category === 'travel');
+    expect(overlaps(trip, '2026-04-12', '2026-04-13')).toBe(true);
+    expect(overlaps(trip, '2026-04-13', '2026-04-14')).toBe(false);
+    expect(overlaps({ ...meeting, end: '2026-04-16T00:00' }, '2026-04-16', '2026-04-17')).toBe(false);
+  });
+
+  it('validates dates, categories, titles and time ranges before writing', () => {
+    expect(validDay('2026-02-29')).toBe(false);
+    expect(validDay('2028-02-29')).toBe(true);
+    for (const change of [{ end: meeting.start }, { title: ' ' }, { end: '2026-02-32T15:00' }, { category: 'else' }]) {
+      expect(() => writeEvent(null, { ...meeting, ...change })).toThrow();
+    }
+    expect(localStorage.length).toBe(0);
+  });
+
+  it('recovers sample records independently of malformed stored events', () => {
+    localStorage.setItem(`${CALENDAR_KEY}pricing-sync`, '{broken');
+    localStorage.setItem(`${CALENDAR_KEY}bad`, JSON.stringify({ ...meeting, end: 'bad' }));
+    expect(readEvents().find(event => event.id === 'pricing-sync').title).toBe('Pricing sync');
+    expect(readEvents().some(event => event.id === 'bad')).toBe(false);
+  });
+});
+
+function mountEditor() {
+  document.body.innerHTML = new DOMParser().parseFromString(markup, 'text/html').body.innerHTML;
+  const dialog = document.querySelector('[data-calendar-editor]');
+  dialog.showModal = () => { dialog.open = true; };
+  dialog.close = () => { dialog.open = false; dialog.dispatchEvent(new Event('close')); };
+  const form = dialog.querySelector('form');
+  const saved = vi.fn();
+  const open = initEventEditor(dialog, saved, vi.fn());
+  return { dialog, open, saved, field: name => form.elements.namedItem(name),
+    find: name => dialog.querySelector(`[data-calendar-${name}]`),
+    submit: () => form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })) };
+}
+
+describe('calendar editor', () => {
+  it('writes an inclusive all-day range and keeps invalid edits open for correction', () => {
+    const { dialog, open, saved, field, find, submit } = mountEditor();
+    open(null, meeting, null);
+    field('title').value = 'Retreat';
+    field('endTime').value = '08:00';
+    submit();
+    expect(find('error').textContent).toMatch(/after it starts/);
+    expect(dialog.open).toBe(true);
+    field('allDay').click();
+    field('endDate').value = '2026-04-17';
+    submit();
+    expect(saved).toHaveBeenCalledOnce();
+    const [event] = saved.mock.calls[0];
+    expect(event).toMatchObject({ title: 'Retreat', allDay: true, start: '2026-04-15', end: '2026-04-18' });
+    open(event, null, null);
+    expect(field('endDate').value).toBe('2026-04-17');
+    expect(field('startTime').disabled).toBe(true);
+  });
+
+  it('keeps an event when deletion is cancelled and persists an explicit confirmation', () => {
+    const { open, saved, find } = mountEditor();
+    const event = readEvents().find(item => item.id === 'pricing-sync');
+    open(event, null, null);
+    expect(find('confirm').hidden).toBe(true);
+    find('remove').click();
+    expect(saved).not.toHaveBeenCalled();
+    find('delete').click();
+    expect(find('confirm').hidden).toBe(false);
+    find('keep').click();
+    expect(find('confirm').hidden).toBe(true);
+    expect(readEvents()).toContainEqual(event);
+    expect(saved).not.toHaveBeenCalled();
+    find('delete').click();
+    find('remove').click();
+    expect(saved).toHaveBeenCalledWith(null);
+    expect(readEvents()).not.toContainEqual(event);
+  });
+});

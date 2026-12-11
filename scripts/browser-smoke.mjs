@@ -3,6 +3,7 @@ import { readdir, mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { startPreview } from './preview.mjs';
 import { checkAnalystConversation, checkDashboardSalesLinks, checkSalesWorkflow } from './sales-smoke.mjs';
+import { checkCalendar, checkChat } from './communications-smoke.mjs';
 import { checkMail } from './mail-smoke.mjs';
 import { checkOperations } from './operations-smoke.mjs';
 import { checkWorkspace } from './workspace-smoke.mjs';
@@ -38,7 +39,7 @@ try {
           if (request.url().startsWith(base)) errors.push(`Failed request: ${request.url()}`);
         });
         page.on('request', request => {
-          const feature = new URL(request.url()).pathname.match(/\/(?:vendor-)?(chartjs|fullcalendar|jsvectormap|sales-report|sales-analyst|ai-usage|automations|workspace|member-directory|workspace-notifications|mail-inbox|mail-compose)(?:\.[\w-]+)?\.(?:js|css)$/);
+          const feature = new URL(request.url()).pathname.match(/\/(?:vendor-)?(chartjs|fullcalendar|jsvectormap|sales-report|sales-analyst|ai-usage|automations|workspace|member-directory|workspace-notifications|mail-inbox|mail-compose|team-chat|calendar-page|recent-chats)(?:\.[\w-]+)?\.(?:js|css)$/);
           if (feature) features.add(feature[1]);
         });
         try {
@@ -59,7 +60,11 @@ try {
             await page.locator('[data-vmap] svg path').first().waitFor({ state: 'attached' });
           }
           if (await page.locator('[data-fc]').count()) {
-            expected.push('fullcalendar');
+            expected.push('fullcalendar', 'calendar-page');
+            await page.locator('[data-calendar-page][data-ready="true"]').waitFor();
+            const initial = page.locator('.cal-view-tab.is-active');
+            assert.equal((await initial.textContent()).trim(), width === 390 ? 'Agenda' : 'Month');
+            await page.getByRole('button', { name: 'Month', exact: true }).click();
             await page.locator('.fc-dow').first().waitFor({ state: 'attached' });
             for (const view of ['Week', 'Day', 'Agenda', 'Month']) {
               await page.locator('.cal-view-tab', { hasText: view }).click();
@@ -84,6 +89,14 @@ try {
             expected.push(editor ? 'mail-compose' : 'mail-inbox');
             await page.locator(editor ? '[data-compose-page][data-ready="true"]' : '[data-inbox-page][data-ready="true"]').waitFor();
           }
+          if (file === 'chat.html') {
+            expected.push('team-chat');
+            await page.locator('[data-chat-page][data-ready="true"]').waitFor();
+          }
+          if (file === 'index.html') {
+            expected.push('recent-chats');
+            await page.locator('[data-quick-chat-messages] .chat-row').first().waitFor({ state: 'attached' });
+          }
           if (file === 'sales.html') {
             expected.push('sales-report');
             await page.locator('[data-sales-report][data-ready="true"]').waitFor();
@@ -101,6 +114,8 @@ try {
             await page.locator('[data-ready="true"]').first().waitFor();
           }
           assert.deepEqual([...features].sort(), expected.sort(), 'Only features required by this page should load initially');
+          if (file === 'calendar.html') await checkCalendar(page, base);
+          if (file === 'chat.html') await checkChat(page, base);
           if (file === 'email.html') await checkMail(page, base);
           if (file === 'usage.html') await checkOperations(page, base);
           if (file === 'workspace.html') await checkWorkspace(page, base);

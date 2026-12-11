@@ -1,143 +1,208 @@
-/**
- * FullCalendar wiring for the 2026 design system.
- *
- * A page declares the calendar mount as <div data-fc></div>; this module
- * initializes FullCalendar with the seed events below, themes it via the
- * 2026 toolbar (we hide FC's built-in toolbar and let our own buttons drive
- * .next() / .prev() / .today() / .changeView()), and re-renders on theme
- * change so colors stay in sync.
- */
+import '../../styles/2026/_calendar-page.scss';
+import { CALENDAR_KEY, CATEGORIES, SAMPLE_DATE, localDate, overlaps, readEvents, validDay, writeEvent } from './calendar-store.js';
+import { initEventEditor, selectionDefaults } from './calendar-editor.js';
 
-/*
- * FullCalendar plus its four plugins is by far the heaviest dependency
- * (~247 KB). It is loaded with a dynamic import() so only calendar.html pays
- * for it — initCalendarPage() bails before the import when the page has no
- * [data-fc] host.
- */
-let FC = null;
-
-async function loadFullCalendar() {
-  if (FC) return FC;
-  const mod = await import(/* webpackChunkName: "vendor-fullcalendar" */ './vendor-fullcalendar.js');
-  FC = { Calendar: mod.Calendar, plugins: mod.plugins };
-  return FC;
+function node(tag, className, text) {
+  const element = document.createElement(tag);
+  element.className = className;
+  if (text !== undefined) element.textContent = text;
+  return element;
 }
 
-const SEED_EVENTS = [
-  { title: 'Q2 kickoff',         start: '2026-04-01T09:00', className: 'fc-cat-work' },
-  { title: 'Design review',      start: '2026-04-02T11:00', className: 'fc-cat-team' },
-  { title: 'Lunch w/ Marcus',    start: '2026-04-03T13:00', className: 'fc-cat-personal' },
-  { title: '🎂 Sara birthday',    start: '2026-04-05',      allDay: true, className: 'fc-cat-birthday' },
-  { title: 'Standup',            start: '2026-04-07T10:00', className: 'fc-cat-work' },
-  { title: 'Brand workshop',     start: '2026-04-07T14:00', className: 'fc-cat-team' },
-  { title: 'All-hands',          start: '2026-04-08T15:00', className: 'fc-cat-work' },
-  { title: '✈ Lisbon trip',       start: '2026-04-09',      end: '2026-04-13', allDay: true, className: 'fc-cat-travel' },
-  { title: 'Investor sync',      start: '2026-04-14T16:00', className: 'fc-cat-work' },
-  { title: '📑 Tax deadline',     start: '2026-04-15',      allDay: true, className: 'fc-cat-finance' },
-  { title: 'Invoice approval',   start: '2026-04-17T12:00', className: 'fc-cat-finance' },
-  { title: 'Run with Mira',      start: '2026-04-20T07:00', className: 'fc-cat-personal' },
-  { title: 'Earth day talk',     start: '2026-04-22T14:00', className: 'fc-cat-team' },
-  { title: '✓ Dependency merge', start: '2026-04-23',      allDay: true, className: 'fc-cat-work' },
-  { title: 'Coffee w/ Rita',     start: '2026-04-24T10:00', className: 'fc-cat-personal' },
-  { title: 'PR reviews',         start: '2026-04-24T15:00', className: 'fc-cat-work' },
-  { title: 'Run · 5K',           start: '2026-04-25T07:00', className: 'fc-cat-personal' },
-  { title: "Dinner @ Carla's",   start: '2026-04-25T20:00', className: 'fc-cat-personal' },
-  { title: 'Sprint planning',    start: '2026-04-27T10:00', className: 'fc-cat-work' },
-  { title: 'Board review',       start: '2026-04-28T14:00', className: 'fc-cat-work' },
-  { title: 'Eng review',         start: '2026-04-28T17:00', className: 'fc-cat-team' },
-  { title: 'Anya 1:1',           start: '2026-04-29T11:30', className: 'fc-cat-team' },
-  { title: 'Newsletter goes out',start: '2026-04-30T09:00', className: 'fc-cat-team' },
-  { title: 'Yoga',               start: '2026-04-30T19:00', className: 'fc-cat-personal' },
-];
-
-const VIEW_MAP = { Day: 'timeGridDay', Week: 'timeGridWeek', Month: 'dayGridMonth', Agenda: 'listWeek' };
-
-let calendar = null;
-
-function bindToolbar(host) {
-  // Wire the page's existing toolbar buttons to the FC instance.
-  const root = host.closest('.cal-main') || document;
-  const monthEl = root.querySelector('.cal-month');
-
-  const updateTitle = () => {
-    if (!monthEl || !calendar) return;
-    const d = calendar.getDate();
-    const month = d.toLocaleString('en-US', { month: 'long' });
-    const year  = d.getFullYear();
-    monthEl.innerHTML = `${month} <span class="yr">${year}</span>`;
-  };
-
-  root.querySelectorAll('.cal-nav-btn').forEach((btn, idx) => {
-    btn.addEventListener('click', () => {
-      if (!calendar) return;
-      if (idx === 0) calendar.prev();
-      if (idx === 1) calendar.next();
-      updateTitle();
-    });
-  });
-
-  const today = root.querySelector('.cal-today-btn');
-  if (today) today.addEventListener('click', () => { calendar.today(); updateTitle(); });
-
-  root.querySelectorAll('.cal-view-tab').forEach((tab) => {
-    tab.addEventListener('click', () => {
-      const label = tab.textContent.trim();
-      const view = VIEW_MAP[label] || 'dayGridMonth';
-      root.querySelectorAll('.cal-view-tab').forEach((t) => t.classList.toggle('is-active', t === tab));
-      calendar.changeView(view);
-      updateTitle();
-    });
-  });
-
-  // Title isn't filled in until the calendar is rendered.
-  setTimeout(updateTitle, 0);
-}
-
-async function build(host) {
-  const { Calendar, plugins } = await loadFullCalendar();
-  if (calendar) {
-    try { calendar.destroy(); } catch { /* re-build below */ }
+function renderMini(container, day, visible) {
+  const current = new Date(`${day}T12:00`);
+  const date = new Date(current.getFullYear(), current.getMonth(), 1, 12);
+  const children = [...'SMTWTFS'].map(letter => node('span', 'mini-cal-wd', letter));
+  for (let i = 0; i < date.getDay(); i++) children.push(node('span', ''));
+  while (date.getMonth() === current.getMonth()) {
+    const value = localDate(date);
+    const button = node('button', 'mini-cal-day', date.getDate());
+    button.type = 'button';
+    button.dataset.day = value;
+    button.classList.toggle('is-today', value === day);
+    if (value === day) button.setAttribute('aria-current', 'date');
+    button.setAttribute('aria-label', date.toLocaleDateString(undefined, { dateStyle: 'full' }));
+    date.setDate(date.getDate() + 1);
+    button.classList.toggle('has-event', visible.some(event => overlaps(event, value, localDate(date))));
+    children.push(button);
   }
-  calendar = new Calendar(host, {
-    plugins,
-    initialView: 'dayGridMonth',
-    initialDate: '2026-04-25',
-    headerToolbar: false,
-    height: '100%',
-    expandRows: true,
-    dayMaxEvents: 3,
-    fixedWeekCount: false,
-    firstDay: 0,
-    nowIndicator: true,
-    selectable: true,
-    editable: true,
-    events: SEED_EVENTS,
-    dayHeaderFormat: { weekday: 'short' },
-    /* Timed events default to a dot + label in month view. The 2026 design uses
-       filled pills, and `block` is what makes FullCalendar paint the event with
-       --fc-event-color / --fc-event-contrast-color (see _fullcalendar.scss). */
-    eventDisplay: 'block',
-    /* v7 emits hashed class names, so the mono uppercase column headers can't be
-       reached with a selector. Rendering our own element gives the stylesheet a
-       stable hook. */
-    dayHeaderContent: (arg) => ({
-      html: `<span class="fc-dow">${arg.text}</span>`,
-    }),
-  });
-  calendar.render();
-  bindToolbar(host);
+  container.replaceChildren(...children);
 }
 
-export function initCalendarPage() {
-  const host = document.querySelector('[data-fc]');
-  if (!host) return;
-  build(host);
-  // Re-render on theme change so any token-driven colors update.
-  const observer = new MutationObserver((records) => {
-    if (records.some((r) => r.attributeName === 'data-theme')) {
-      // Just trigger a redraw — colors come from CSS, not from JS.
-      if (calendar) calendar.render();
+function agendaRow(event) {
+  const date = new Date(event.start.length === 10 ? `${event.start}T12:00` : event.start);
+  const row = node('button', 'upc-item');
+  row.type = 'button';
+  row.dataset.event = event.id;
+  row.setAttribute('aria-label', `Edit ${event.title}`);
+  const stamp = node('span', 'upc-date');
+  stamp.append(node('span', 'day', date.getDate()), node('span', 'mo', date.toLocaleString(undefined, { month: 'short' })));
+  const meta = node('span', 'upc-meta');
+  const details = node('span', 'upc-time');
+  const dot = node('span', `dot cal-color-${event.category}`);
+  const time = event.allDay ? 'All day' : date.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+  details.append(dot, node('span', 'mono', time), node('span', '', CATEGORIES[event.category]));
+  meta.append(node('span', 'upc-title', event.title), details);
+  row.append(stamp, meta);
+  return row;
+}
+
+function createFilters(container) {
+  const filters = new Map();
+  for (const [category, name] of Object.entries(CATEGORIES)) {
+    const label = node('label', 'cal-list-item');
+    const checkbox = node('input', `cal-color-${category}`);
+    checkbox.type = 'checkbox';
+    checkbox.checked = true;
+    checkbox.setAttribute('aria-label', name);
+    const count = node('span', 'cal-list-count');
+    label.append(checkbox, node('span', 'cal-list-name', name), count);
+    container.append(label);
+    filters.set(category, { checkbox, count });
+  }
+  return filters;
+}
+
+export async function initCalendarPage() {
+  const root = document.querySelector('[data-calendar-page]');
+  if (!root || root.dataset.ready) return;
+  const { Calendar, plugins } = await import(/* webpackChunkName: "vendor-fullcalendar" */ './vendor-fullcalendar.js');
+  const find = name => root.querySelector(`[data-calendar-${name}]`);
+  const filters = createFilters(find('filters'));
+  const buttons = [...root.querySelectorAll('[data-view]')];
+  const newButton = find('new');
+  const notice = find('notice');
+  const params = new URLSearchParams(location.search);
+  let events = readEvents();
+  const linkedId = params.get('event');
+  const linked = events.find(event => event.id === linkedId);
+  const visibleEvents = () => events.filter(event => filters.get(event.category).checkbox.checked);
+
+  function syncView() {
+    const { view } = calendar;
+    const day = localDate(calendar.getDate());
+    const from = localDate(view.currentStart);
+    const until = localDate(view.currentEnd);
+    const range = events.filter(event => overlaps(event, from, until));
+    const visible = range.filter(event => filters.get(event.category).checkbox.checked);
+    find('title').textContent = view.title;
+    find('jump').value = day;
+    for (const button of buttons) {
+      const active = view.type === button.dataset.view;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', String(active));
+    }
+    for (const [category, filter] of filters) filter.count.textContent = range.filter(event => event.category === category).length;
+    const count = `${visible.length} ${visible.length === 1 ? 'event' : 'events'}`;
+    find('summary').textContent = `${count} in view · Saved in this browser`;
+    find('count').textContent = count;
+    const rows = visible.map(agendaRow);
+    find('agenda').replaceChildren(...(rows.length ? rows : [node('p', 'cal-empty', 'No events in this view.')]));
+    renderMini(find('mini'), day, visibleEvents());
+    const url = new URL(location.href);
+    url.searchParams.set('date', day);
+    url.searchParams.set('view', view.type);
+    history.replaceState(history.state, '', url);
+  }
+
+  function refresh() {
+    events = readEvents();
+    calendar.refetchEvents();
+    syncView();
+  }
+
+  const open = initEventEditor(find('editor'), saved => {
+    if (saved) {
+      filters.get(saved.category).checkbox.checked = true;
+      calendar.gotoDate(saved.start.slice(0, 10));
+    }
+    refresh();
+    notice.textContent = saved ? 'Event saved.' : 'Event deleted.';
+  }, trigger => {
+    if (trigger?.isConnected) trigger.focus({ preventScroll: true });
+    else newButton.focus({ preventScroll: true });
+    const url = new URL(location.href);
+    if (url.searchParams.has('event')) {
+      url.searchParams.delete('event');
+      history.replaceState(history.state, '', url);
     }
   });
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  function openNew(start, end, allDay, source) {
+    const category = [...filters].find(([, filter]) => filter.checkbox.checked)?.[0] || 'work';
+    open(null, selectionDefaults(start, end, allDay, category), source);
+  }
+
+  function edit(id, source) {
+    const event = events.find(item => item.id === id);
+    if (event) open(event, null, source);
+  }
+
+  function move(info) {
+    const api = info.event;
+    const original = events.find(event => event.id === api.id);
+    try {
+      if (!original || !api.start || !api.end) throw new Error('Reopen this event to change its dates.');
+      writeEvent(original, { ...original, allDay: api.allDay, start: localDate(api.start, !api.allDay), end: localDate(api.end, !api.allDay) });
+      notice.textContent = 'Event moved.';
+    } catch (reason) {
+      info.revert();
+      notice.textContent = reason.message;
+    }
+    refresh();
+  }
+
+  const requested = params.get('date');
+  const initialDate = linked?.start.slice(0, 10) || (validDay(requested) ? requested : SAMPLE_DATE);
+  const defaultView = window.matchMedia('(max-width: 600px)').matches ? 'listWeek' : 'dayGridMonth';
+  const requestedView = params.get('view');
+  const initialView = buttons.some(button => button.dataset.view === requestedView) ? requestedView : defaultView;
+  const calendar = new Calendar(root.querySelector('[data-fc]'), {
+    plugins, initialDate, initialView,
+    headerToolbar: false, height: 'auto', expandRows: true, dayMaxEvents: 3, fixedWeekCount: false,
+    firstDay: 0, nowIndicator: true, selectable: true, editable: true, forceEventDuration: true,
+    eventInteractive: true, eventDisplay: 'block', dayHeaderFormat: { weekday: 'short' },
+    listItemEventTimeClass: 'cal-agenda-time', listItemEventTitleClass: 'cal-agenda-title',
+    dayHeaderContent: info => ({ domNodes: [node('span', 'fc-dow', info.text)] }),
+    events: (_range, done) => done(visibleEvents().map(event => ({ ...event, className: `fc-cat-${event.category}` }))),
+    datesSet: syncView,
+    select: info => {
+      calendar.unselect();
+      openNew(info.start, info.end, info.allDay, newButton);
+    },
+    eventClick: info => edit(info.event.id, info.el),
+    eventDidMount: info => info.el.setAttribute('aria-label', `Edit ${info.event.title}`),
+    eventDrop: move, eventResize: move,
+  });
+  calendar.render();
+
+  newButton.addEventListener('click', () => {
+    const start = calendar.getDate();
+    start.setHours(9, 0, 0, 0);
+    openNew(start, new Date(start.getTime() + 3600000), false, newButton);
+  });
+  for (const button of buttons) button.addEventListener('click', () => calendar.changeView(button.dataset.view));
+  for (const button of root.querySelectorAll('[data-calendar-action]')) {
+    button.addEventListener('click', () => calendar[button.dataset.calendarAction]());
+  }
+  find('jump').addEventListener('change', event => {
+    if (validDay(event.target.value)) { calendar.gotoDate(event.target.value); syncView(); }
+  });
+  find('mini').addEventListener('click', event => {
+    const button = event.target.closest('[data-day]');
+    if (button) calendar.changeView('timeGridDay', button.dataset.day);
+  });
+  find('filters').addEventListener('change', refresh);
+  find('agenda').addEventListener('click', event => {
+    const button = event.target.closest('[data-event]');
+    if (button) edit(button.dataset.event, button);
+  });
+  window.addEventListener('storage', event => {
+    if (event.key === null || event.key.startsWith(CALENDAR_KEY)) refresh();
+  });
+  window.addEventListener('pageshow', event => { if (event.persisted) refresh(); });
+  newButton.disabled = false;
+  root.dataset.ready = 'true';
+  if (linked) open(linked, null, newButton);
+  else if (linkedId) notice.textContent = 'This event is no longer available.';
 }

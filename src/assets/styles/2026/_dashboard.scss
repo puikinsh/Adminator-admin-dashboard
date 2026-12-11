@@ -474,6 +474,12 @@
 .chat-stack { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .chat-row.me .chat-stack { align-items: flex-end; }
 .chat-bubble {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
   padding: 8px 12px;
   background: var(--bg-card);
   border: 1px solid var(--border);
@@ -496,25 +502,3 @@
   letter-spacing: 0.04em;
   padding: 0 4px;
 }
-.chat-input-row {
-  display: flex; align-items: center; gap: 8px;
-  padding: 12px 14px;
-  background: var(--bg-card);
-  border-top: 1px solid var(--border);
-}
-.chat-input {
-  flex: 1; background: transparent; border: 0; outline: 0;
-  font-size: 13.5px; color: var(--t-base); padding: 4px 0;
-}
-.chat-input::placeholder { color: var(--t-light); }
-.chat-send {
-  width: 34px; height: 34px;
-  display: grid; place-items: center;
-  border-radius: 999px;
-  background: var(--primary); color: #fff;
-  transition: background 180ms;
-  flex-shrink: 0;
-  box-shadow: 0 2px 6px -1px color-mix(in oklab, var(--primary) 40%, transparent);
-}
-.chat-send:hover { background: var(--primary-dark); }
-.chat-send svg { width: 15px; height: 15px; stroke: currentColor; stroke-width: 2; fill: none; }

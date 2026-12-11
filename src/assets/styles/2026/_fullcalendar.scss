@@ -68,13 +68,17 @@
    element in v7, so these keep working. With eventDisplay: 'block' the theme
    paints the event background from --fc-event-color and its text from
    --fc-event-contrast-color, so the soft/strong pairing reproduces the v6 pill:
-   a tinted background with the saturated hue as the label. */
-.fc-cat-work     { --fc-classic-event: var(--primary-soft); --fc-classic-event-contrast: var(--primary); }
-.fc-cat-team     { --fc-classic-event: var(--success-soft); --fc-classic-event-contrast: var(--success); }
-.fc-cat-personal { --fc-classic-event: var(--purple-soft);  --fc-classic-event-contrast: var(--purple); }
-.fc-cat-travel   { --fc-classic-event: var(--info-soft);    --fc-classic-event-contrast: var(--info); }
-.fc-cat-finance  { --fc-classic-event: var(--warning-soft); --fc-classic-event-contrast: var(--warning); }
-.fc-cat-birthday { --fc-classic-event: var(--pink-soft);    --fc-classic-event-contrast: var(--pink); }
+   a tinted background with a legible category-colored label. */
+.fc-cat-work     { --fc-classic-event: var(--primary-soft); --cal-accent: var(--primary); }
+.fc-cat-team     { --fc-classic-event: var(--success-soft); --cal-accent: var(--success); }
+.fc-cat-personal { --fc-classic-event: var(--purple-soft);  --cal-accent: var(--purple); }
+.fc-cat-travel   { --fc-classic-event: var(--info-soft);    --cal-accent: var(--info); }
+.fc-cat-finance  { --fc-classic-event: var(--warning-soft); --cal-accent: var(--warning); }
+.fc-cat-birthday { --fc-classic-event: var(--pink-soft);    --cal-accent: var(--pink); }
+
+:is(.fc-cat-work, .fc-cat-team, .fc-cat-personal, .fc-cat-travel, .fc-cat-finance, .fc-cat-birthday) {
+  --fc-classic-event-contrast: color-mix(in srgb, var(--cal-accent) 35%, var(--t-base));
+}
 
 /* Column headers (SUN MON TUE …), rendered via dayHeaderContent so there is a
    stable class to target. Note there is no `.fc` ancestor to qualify with — v7's

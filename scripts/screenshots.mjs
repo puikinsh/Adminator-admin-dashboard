@@ -30,6 +30,7 @@ const SHOTS = [
   { slug: 'workspace',       path: '/workspace.html', viewport: { width: 1440, height: 900 } },
   { slug: 'email',           path: '/email.html?thread=dependencies', viewport: { width: 1440, height: 900 } },
   { slug: 'compose-mobile', path: '/compose.html?reply=dependencies', viewport: { width: 390, height: 844 }, dark: true },
+  { slug: 'chat-mobile',     path: '/chat.html?thread=sara', viewport: { width: 390, height: 844 }, dark: true },
   { slug: 'calendar',        path: '/calendar.html',  viewport: { width: 1440, height: 900 } },
   { slug: 'charts',          path: '/charts.html',    viewport: { width: 1440, height: 900 } },
   { slug: 'forms',           path: '/forms.html',     viewport: { width: 1440, height: 900 } },
@@ -56,6 +57,12 @@ async function capture(browser, shot) {
   process.stdout.write(`  → ${url}${shot.dark ? ' (dark)' : ''} ... `);
 
   await page.goto(url, { waitUntil: 'networkidle', timeout: 30000 });
+  if (shot.slug === 'chat-mobile') {
+    await page.locator('[data-chat-page][data-ready="true"]').waitFor();
+  }
+  if (shot.slug === 'calendar') {
+    await page.locator('[data-calendar-page][data-ready="true"]').waitFor();
+  }
   if (shot.slug === 'compose-mobile') {
     await page.locator('[data-compose-page][data-ready="true"]').waitFor();
     await page.getByRole('textbox', { name: 'Message', exact: true })

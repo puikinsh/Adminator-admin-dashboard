@@ -16,7 +16,6 @@ import { mountShell } from './Shell.js';
 import { initShellBehaviors } from './init.js';
 import { initCharts } from './charts.js';
 import { initVectorMaps } from './maps.js';
-import { initCalendarPage } from './calendar.js';
 import { initPalette } from './palette.js';
 
 function loadAnalyst() {
@@ -84,6 +83,20 @@ function initWorkspaceFeatures() {
       .then(({ initAutomations }) => initAutomations())
       .catch(() => showLoadError(automations));
   }
+  const quickChat = document.querySelector('[data-quick-chat]');
+  if (quickChat) {
+    import(/* webpackChunkName: "recent-chats" */ './recent-chats.js')
+      .then(({ initQuickChat }) => initQuickChat(quickChat))
+      .catch(() => { quickChat.querySelector('[data-quick-chat-name]').textContent = 'Open chat to view conversations.'; });
+  }
+  const messages = document.querySelector('[data-chat-menu]');
+  messages?.addEventListener('click', () => {
+    if (messages.getAttribute('aria-expanded') !== 'true') return;
+    const list = document.querySelector('[data-chat-menu-list]');
+    import(/* webpackChunkName: "recent-chats" */ './recent-chats.js')
+      .then(({ renderRecentChats }) => renderRecentChats(list))
+      .catch(() => { list.textContent = 'Recent chats could not load.'; });
+  });
   const notifications = document.querySelector('[data-workspace-notifications]');
   const list = document.querySelector('[data-notification-list]');
   function loadNotifications() {
@@ -119,7 +132,18 @@ function start() {
   }
   initCharts();
   initVectorMaps();
-  initCalendarPage();
+  const chat = document.querySelector('[data-chat-page]');
+  if (chat) {
+    import(/* webpackChunkName: "team-chat" */ './chat.js')
+      .then(({ initChat }) => initChat())
+      .catch(() => showLoadError(chat));
+  }
+  const calendar = document.querySelector('[data-calendar-page]');
+  if (calendar) {
+    import(/* webpackChunkName: "calendar-page" */ './calendar.js')
+      .then(({ initCalendarPage }) => initCalendarPage())
+      .catch(() => showLoadError(calendar));
+  }
   initSalesWorkspace();
 }
 

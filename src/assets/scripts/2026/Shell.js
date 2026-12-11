@@ -215,39 +215,13 @@ function renderTopbar(crumbsAttr) {
         </div>
 
         <div class="dd-wrap">
-          <button class="icon-btn" data-dropdown aria-label="Messages">
-            <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
-            <span class="count info">3</span>
+          <button class="icon-btn" data-dropdown data-chat-menu aria-controls="recent-chats" aria-label="Messages">
+            <svg viewBox="0 0 24 24"><path d="M21 11a8 8 0 0 1-8 8H8l-5 3V11a9 9 0 0 1 18 0Z"/></svg>
           </button>
-          <div class="dd-menu" role="menu">
-            <div class="dd-head">
-              <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
-              Messages
-            </div>
-            <div class="dd-list">
-              <a class="dd-item" href="#">
-                <div class="dd-avatar a1">JD</div>
-                <div class="dd-body">
-                  <div class="dd-row-head"><strong>John Doe</strong><span class="dd-time">5 MIN</span></div>
-                  <div class="dd-preview">Want to create your own customized data generator for your app…</div>
-                </div>
-              </a>
-              <a class="dd-item" href="#">
-                <div class="dd-avatar a2">MD</div>
-                <div class="dd-body">
-                  <div class="dd-row-head"><strong>Moo Doe</strong><span class="dd-time">15 MIN</span></div>
-                  <div class="dd-preview">Want to create your own customized data generator for your app…</div>
-                </div>
-              </a>
-              <a class="dd-item" href="#">
-                <div class="dd-avatar a3">LD</div>
-                <div class="dd-body">
-                  <div class="dd-row-head"><strong>Lee Doe</strong><span class="dd-time">25 MIN</span></div>
-                  <div class="dd-preview">Want to create your own customized data generator for your app…</div>
-                </div>
-              </a>
-            </div>
-            <a class="dd-footer" href="#">View all messages →</a>
+          <div class="dd-menu" id="recent-chats" role="navigation" aria-label="Recent chats">
+            <div class="dd-head">Recent chats</div>
+            <div class="dd-list" data-chat-menu-list></div>
+            <a class="dd-footer" href="chat.html">View all conversations →</a>
           </div>
         </div>
 
@@ -270,7 +244,7 @@ function renderTopbar(crumbsAttr) {
             </a>
             <a class="dd-menu-item" href="email.html">
               <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
-              Messages
+              Email inbox
             </a>
             <div class="dd-divider"></div>
             <a class="dd-menu-item danger" href="#">
