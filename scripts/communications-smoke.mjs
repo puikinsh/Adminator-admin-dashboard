@@ -177,5 +177,5 @@ async function checkCalendarTools(page, calendar, agenda, title) {
   await match(copy).waitFor({ state: 'detached' });
   await match(title).waitFor();
   await search.fill('');
-  assert.equal(new URL(page.url()).searchParams.has('q'), false);
+  await page.waitForURL(url => url.pathname.endsWith('/calendar.html') && !url.searchParams.has('q'));
 }
