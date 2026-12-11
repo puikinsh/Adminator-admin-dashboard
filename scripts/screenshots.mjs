@@ -45,6 +45,7 @@ const SHOTS = [
   { slug: 'datatable',       path: '/datatable.html', viewport: { width: 1440, height: 900 } },
   { slug: 'sales',           path: '/sales.html',     viewport: { width: 1440, height: 900 } },
   { slug: 'analyst',         path: '/analyst.html',   viewport: { width: 1440, height: 900 }, dark: true },
+  { slug: 'signup-mobile',   path: '/signup.html', viewport: { width: 390, height: 844 }, dark: true },
   { slug: 'signin',          path: '/signin.html',    viewport: { width: 1440, height: 900 } },
 ];
 
@@ -65,6 +66,16 @@ async function capture(browser, shot) {
   process.stdout.write(`  → ${url}${shot.dark ? ' (dark)' : ''} ... `);
 
   await page.goto(url, { waitUntil: 'networkidle', timeout: 30000 });
+  if (shot.slug === 'signup-mobile' || shot.slug === 'signin') {
+    await page.locator('[data-auth-page][data-ready="true"]').waitFor();
+  }
+  if (shot.slug === 'signup-mobile') {
+    await page.getByLabel('Full name', { exact: true }).fill('Alex Rivera');
+    await page.getByLabel('Email', { exact: true }).fill('alex@example.test');
+    await page.getByLabel('Workspace slug', { exact: true }).fill('rivera-studio');
+    await page.getByLabel('Password', { exact: true }).fill('preview-only-password');
+    await page.getByLabel('Password', { exact: true }).blur();
+  }
   if (shot.slug === 'office-mobile') {
     await page.locator('[data-office-map][data-ready="true"]').waitFor();
   }

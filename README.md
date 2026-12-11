@@ -36,7 +36,7 @@
   <tr>
     <td align="center"><img src="screenshots/adminator-2026-forms.png" alt="Forms"><br><strong>Forms</strong> — profile settings and drafts</td>
     <td align="center"><img src="screenshots/adminator-2026-datatable.png" alt="Data Table"><br><strong>Data Table</strong> — sort, filter, paginate</td>
-    <td align="center"><img src="screenshots/adminator-2026-signin.png" alt="Sign In"><br><strong>Sign In</strong> — split-screen auth</td>
+    <td align="center"><img src="screenshots/adminator-2026-signin.png" alt="Sign In"><br><strong>Sign In</strong> — browser-local demo accounts</td>
   </tr>
 </table>
 
@@ -279,8 +279,14 @@ Dashboard pages share a sidebar, topbar, footer, and theme. Authentication and e
 | Google Maps       | Searchable office directory, saved locations and directions                               |
 | Vector Maps       | City session map with region filtering, city details and SVG export                |
 | Blank             | Starter page with hero + empty card                                  |
-| Sign In / Sign Up | Split-screen auth with social buttons                                |
+| Sign In / Sign Up | Browser-local demo accounts, validated forms and remembered sign-in                                |
 | 404 / 500         | Themed error pages with gradient codes                               |
+
+### Sign In and Sign Up
+
+Create a demo account with a made-up email, a workspace handle and a unique demo password. **Sign In** opens the sample dashboard with the account name and workspace in the account menu. Sign-in lasts for the tab unless you choose the 30-day option. **Sign out** ends the session. You can also explore the sample dashboard as a guest.
+
+Accounts live in this browser’s IndexedDB on the preview origin. The demo uses Web Crypto to derive a salted password verifier and runs on localhost or HTTPS. The dashboard’s sample data stays publicly accessible. A deployed app handling private data needs authentication and authorization on the server.
 
 ### Forms and UI Elements
 
