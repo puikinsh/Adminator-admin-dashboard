@@ -89,7 +89,7 @@ export const NAV = [
       { key: 'pages', text: 'Pages',
         icon: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/>',
         children: [
-          { key: 'blank',   text: 'Blank',   href: 'blank.html' },
+          { key: 'blank',   text: 'Blank page starter', href: 'blank.html' },
           { key: '404',     text: '404',     href: '404.html' },
           { key: '500',     text: '500',     href: '500.html' },
           { key: 'signin',  text: 'Sign In', href: 'signin.html' },
@@ -180,7 +180,8 @@ function renderCrumbs(crumbsAttr) {
   const sep = '<svg class="sep" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 18 6-6-6-6"/></svg>';
   return parts.map((p, i) => {
     const cls = i === parts.length - 1 ? ' class="current"' : '';
-    return `${i > 0 ? sep : ''}<span${cls}>${p}</span>`;
+    const label = p.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+    return `${i > 0 ? sep : ''}<span${cls}>${label}</span>`;
   }).join('');
 }
 

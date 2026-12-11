@@ -45,6 +45,8 @@ const SHOTS = [
   { slug: 'datatable',       path: '/datatable.html', viewport: { width: 1440, height: 900 } },
   { slug: 'sales',           path: '/sales.html',     viewport: { width: 1440, height: 900 } },
   { slug: 'analyst',         path: '/analyst.html',   viewport: { width: 1440, height: 900 }, dark: true },
+  { slug: 'page-starter',    path: '/blank.html', viewport: { width: 1440, height: 980 } },
+  { slug: 'page-starter-mobile', path: '/blank.html', viewport: { width: 390, height: 844 }, dark: true },
   { slug: '404',            path: '/404.html', viewport: { width: 1440, height: 900 } },
   { slug: '500-mobile',     path: '/500.html', viewport: { width: 390, height: 844 }, dark: true },
   { slug: 'signup-mobile',   path: '/signup.html', viewport: { width: 390, height: 844 }, dark: true },
@@ -68,6 +70,23 @@ async function capture(browser, shot) {
   process.stdout.write(`  → ${url}${shot.dark ? ' (dark)' : ''} ... `);
 
   await page.goto(url, { waitUntil: 'networkidle', timeout: 30000 });
+  if (shot.path === '/blank.html') {
+    const builder = page.locator('[data-page-starter][data-ready="true"]');
+    await builder.waitFor();
+    if (shot.slug === 'page-starter') {
+      await builder.getByLabel('Page title').fill('Weekly team review');
+      await builder.getByRole('button', { name: 'Add metric' }).click();
+      await builder.getByLabel('Section title').fill('New subscriptions');
+      await builder.getByLabel('Value', { exact: true }).fill('128');
+      await builder.getByLabel('Detail').fill('18 more than last week');
+      await builder.getByRole('button', { name: 'Save changes' }).click();
+      await builder.getByRole('button', { name: 'Add note' }).click();
+      await builder.getByLabel('Section title').fill('Team update');
+      await builder.getByLabel('Note text').fill('Onboarding experiments go live on Wednesday.');
+      await builder.getByRole('button', { name: 'Save changes' }).click();
+      await page.evaluate(() => window.scrollTo(0, 0));
+    }
+  }
   if (shot.slug === 'signup-mobile' || shot.slug === 'signin') {
     await page.locator('[data-auth-page][data-ready="true"]').waitFor();
   }

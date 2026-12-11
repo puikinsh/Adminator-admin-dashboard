@@ -128,6 +128,12 @@ function start() {
       .then(({ initAuthForms }) => initAuthForms())
       .catch(() => showLoadError(authPage));
   }
+  const starter = document.querySelector('[data-page-starter]');
+  if (starter) {
+    import(/* webpackChunkName: "page-starter" */ './page-starter.js')
+      .then(({ initPageStarter }) => initPageStarter())
+      .catch(() => showLoadError(starter));
+  }
   const profile = document.querySelector('[data-profile-form]');
   if (profile) {
     import(/* webpackChunkName: "profile-form" */ './profile-form.js')

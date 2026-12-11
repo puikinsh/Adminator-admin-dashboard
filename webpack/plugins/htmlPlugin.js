@@ -22,7 +22,7 @@ const titles = {
   'datatable': 'Adminator · Data Table',
   'google-maps': 'Adminator · Google Maps',
   'vector-maps': 'Adminator · Vector Maps',
-  'blank': 'Adminator · Blank',
+  'blank': 'Adminator · Page starter',
   'signin': 'Adminator · Sign In',
   'signup': 'Adminator · Sign Up',
   '404': 'Adminator · 404',
