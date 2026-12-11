@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
-  MAIL_KEY, MAIL_USER, discardDraft, listMail, markRead, prepareDraft, readMail, saveDraft, sendDraft, setArchived,
+  MAIL_KEY, MAIL_USER, archiveSelected, discardDraft, listMail, markRead, prepareDraft, readMail, saveDraft, sendDraft, setArchived, setStarred,
 } from '../src/assets/scripts/2026/mail-store.js';
 
 function blockStorageMethod(method) {
@@ -33,6 +33,40 @@ describe('mail folders', () => {
     setArchived('launch', false);
     expect(listing('inbox').find(row => row.id === 'launch').unread).toBe(false);
     expect(listing('archive')).toEqual([]);
+  });
+
+  it('keeps stars independent of folder, draft and read state', () => {
+    const draft = saveDraft({ ...prepareDraft({ reply: 'statement' }), body: 'Ready to review' });
+    setStarred('statement', true);
+    markRead('statement', false);
+    setArchived('statement', true);
+    expect(listing('starred', 'Finance').map(row => [row.id, row.unread])).toEqual([['statement', true]]);
+    expect(listing('inbox').some(row => row.id === 'statement')).toBe(false);
+    expect(listing('drafts').map(row => row.id)).toEqual([draft.id]);
+    setStarred('statement', false);
+    expect(listing('starred')).toEqual([]);
+    expect(listing('archive').map(row => row.id)).toEqual(['statement']);
+    sendDraft(draft);
+    expect(listing('archive')[0].unread).toBe(false);
+    markRead('statement', false);
+    expect(listing('archive')[0].unread).toBe(true);
+  });
+
+  it('undoes only its own archived rows and reports partial storage failures', () => {
+    const owner = Object.hasOwn(localStorage, 'setItem') ? localStorage : Object.getPrototypeOf(localStorage);
+    const original = owner.setItem;
+    const spy = vi.spyOn(owner, 'setItem').mockImplementation(function (key, value) {
+      if (key.endsWith(':coffee')) throw new Error('Storage unavailable');
+      original.call(this, key, value);
+    });
+    const first = archiveSelected(['invoice', 'statement', 'coffee']);
+    spy.mockRestore();
+    expect(first.changed).toEqual(['invoice', 'statement']);
+    expect(first.error).toMatch(/save mail/);
+    setArchived('invoice', false);
+    setArchived('invoice', true);
+    expect(archiveSelected(first.changed, first.token).changed).toEqual(['statement']);
+    expect(listing('archive').map(row => row.id)).toEqual(['invoice']);
   });
 
   it('ignores malformed unrelated mail records and rejects unknown URL IDs', () => {

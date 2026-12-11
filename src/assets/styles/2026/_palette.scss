@@ -148,7 +148,9 @@ body.has-palette-open .palette-backdrop {
 
 .palette-foot {
   display: flex;
-  gap: 18px;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 18px;
   padding: 10px 16px;
   border-top: 1px solid var(--border-soft);
   background: var(--bg-card);
@@ -167,7 +169,25 @@ body.has-palette-open .palette-backdrop {
   letter-spacing: 0.04em;
 }
 
+.palette-pin {
+  padding: 6px 12px;
+  min-height: 36px;
+  margin-right: auto;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--primary);
+  background: var(--bg-card);
+  font-size: 13px;
+  font-weight: 600;
+}
+.palette-status { margin: 0; padding: 4px 16px; font-size: 13px; color: var(--t-muted); }
+.palette-status:empty { display: none; }
+.palette-modal button:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
 @media (max-width: 600px) {
+  .palette-pin { min-height: 44px; }
+  .palette-foot > span { display: none; }
+  .palette-esc { min-width: 44px; min-height: 44px; }
   .palette-backdrop { padding-top: 6vh; }
   .palette-foot { flex-wrap: wrap; gap: 10px; font-size: 10px; }
 }

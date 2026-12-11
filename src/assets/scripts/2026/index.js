@@ -174,10 +174,15 @@ function start() {
       });
   }
   const explorer = document.querySelector('[data-chart-explorer]');
+  const dashboard = document.querySelector('[data-dashboard-insights]');
   if (explorer) {
     import(/* webpackChunkName: "chart-explorer" */ './chart-explorer.js')
       .then(({ initChartExplorer }) => initChartExplorer())
       .catch(() => showLoadError(explorer));
+  } else if (dashboard) {
+    import(/* webpackChunkName: "dashboard-insights" */ './dashboard-insights.js')
+      .then(({ initDashboardInsights }) => initDashboardInsights())
+      .catch(() => showLoadError(dashboard));
   } else {
     initCharts();
   }

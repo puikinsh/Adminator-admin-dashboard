@@ -101,6 +101,55 @@ describe('palette.js', () => {
     });
   });
 
+  describe('page pins', () => {
+    beforeEach(() => { document.body.dataset.active = 'blank'; });
+    afterEach(() => { delete document.body.dataset.active; });
+
+    it('pins a page, ranks it first on another page, and can remove it', () => {
+      open();
+      document.querySelector('.palette-pin').click();
+      expect(document.querySelector('.palette-pin').textContent).toBe('Unpin this page');
+      expect(document.querySelector('.palette-result-label').textContent).toBe('Blank page starter');
+      close();
+      document.body.dataset.active = 'calendar';
+      open();
+      expect(document.querySelector('.palette-pin').textContent).toBe('Pin this page');
+      expect(document.querySelector('.palette-result-section').textContent).toBe('Pinned');
+      close();
+      document.body.dataset.active = 'blank';
+      open();
+      document.querySelector('.palette-pin').click();
+      expect(document.querySelector('.palette-result-label').textContent).toBe('Dashboard');
+    });
+
+    it('updates pins from other tabs and keeps search usable if a write fails', () => {
+      open();
+      const key = 'adminator-palette-pin:blank';
+      localStorage.setItem(key, '1');
+      window.dispatchEvent(new StorageEvent('storage', { key }));
+      expect(document.querySelector('.palette-pin').textContent).toBe('Unpin this page');
+      const owner = Object.hasOwn(localStorage, 'removeItem') ? localStorage : Object.getPrototypeOf(localStorage);
+      vi.spyOn(owner, 'removeItem').mockImplementation(() => { throw new Error('Storage unavailable'); });
+      document.querySelector('.palette-pin').click();
+      expect(document.querySelector('.palette-status').textContent).toContain('could not save');
+      expect(document.querySelector('.palette-result-section').textContent).toBe('Pinned');
+      const input = document.querySelector('.palette-input');
+      input.value = 'email';
+      input.dispatchEvent(new Event('input'));
+      expect(document.querySelector('.palette-result-label').textContent).toBe('Email inbox');
+    });
+
+    it('returns focus from the pin control to the opener when Escape closes search', () => {
+      const trigger = document.querySelector('[data-palette-open]');
+      trigger.click();
+      const pin = document.querySelector('.palette-pin');
+      pin.focus();
+      pin.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      expect(isOpen()).toBe(false);
+      expect(document.activeElement).toBe(trigger);
+    });
+  });
+
   describe('keyboard navigation', () => {
     it('Esc closes', () => {
       open();

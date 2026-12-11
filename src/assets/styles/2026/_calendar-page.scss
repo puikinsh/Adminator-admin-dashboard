@@ -17,6 +17,17 @@
   .cal-toolbar-left { flex-wrap: wrap; gap: 10px; }
   .cal-month { font-size: clamp(16px, 2vw, 22px); white-space: normal; }
   [data-fc] { height: auto; min-width: 0; }
+  .cal-search {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .cal-search input { width: min(100%, 300px); min-width: 0; }
   .cal-agenda-title { white-space: normal; overflow-wrap: anywhere; }
   .cal-list-count, .mini-cal-wd { color: var(--t-muted); }
   .cal-list-item input { accent-color: var(--cal-color); inline-size: 15px; block-size: 15px; }
@@ -64,7 +75,7 @@
   .cal-check { display: flex; align-items: center; gap: 8px; }
   .cal-check input { accent-color: var(--primary); width: 16px; height: 16px; }
   .cal-edit-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-  .cal-editor-actions, .cal-confirm { display: flex; flex-wrap: wrap; gap: 8px; }
+  .cal-event-tools, .cal-editor-actions, .cal-confirm { display: flex; flex-wrap: wrap; gap: 8px; }
   .cal-editor-actions { justify-content: flex-end; }
   .cal-delete { margin-inline-end: auto; color: var(--danger); }
   .cal-confirm p { flex: 1 0 100%; margin: 0 0 8px; overflow-wrap: anywhere; }
@@ -83,6 +94,8 @@
   [data-calendar-page] {
     .cal-hero { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 12px; }
     .cal-toolbar { padding: 12px; }
+    .cal-search { padding: 10px 12px; }
+    .cal-search input { width: 100%; font-size: 16px; }
     .cal-toolbar-left { width: 100%; justify-content: space-between; }
     .cal-nav-btn { width: 34px; height: 36px; }
     .cal-today-btn, .cal-view-tab { min-height: 36px; }

@@ -1,4 +1,9 @@
+import { downloadCalendarEvent } from './calendar-export.js';
 import { CATEGORIES, localDate, shiftDay, writeEvent } from './calendar-store.js';
+
+function newEventId() {
+  return Array.from(crypto.getRandomValues(new Uint32Array(4)), n => n.toString(16)).join('-');
+}
 
 export function initEventEditor(dialog, onSaved, onReturn) {
   const form = dialog.querySelector('form');
@@ -24,6 +29,7 @@ export function initEventEditor(dialog, onSaved, onReturn) {
 
   function confirming(active) {
     confirm.hidden = !active;
+    find('tools').hidden = active || !original;
     dialog.querySelector('.cal-edit-fields').hidden = active;
     dialog.querySelector('.cal-editor-actions').hidden = active;
     error.textContent = '';
@@ -33,7 +39,7 @@ export function initEventEditor(dialog, onSaved, onReturn) {
     if (dialog.open) return;
     original = event;
     trigger = source;
-    id = event?.id || Array.from(crypto.getRandomValues(new Uint32Array(4)), n => n.toString(16)).join('-');
+    id = event?.id || newEventId();
     const data = event || defaults;
     field('title').value = event?.title || '';
     field('category').value = data.category;
@@ -61,6 +67,22 @@ export function initEventEditor(dialog, onSaved, onReturn) {
     onSaved(replacement);
   }
 
+  find('duplicate').addEventListener('click', () => {
+    if (!original) return;
+    original = null;
+    id = newEventId();
+    heading.textContent = 'New event';
+    const title = field('title');
+    const copyTitle = `Copy of ${title.value}`;
+    if (copyTitle.length <= title.maxLength) title.value = copyTitle;
+    find('delete').hidden = true;
+    confirming(false);
+    title.focus();
+    title.select();
+  });
+  find('export').addEventListener('click', () => {
+    if (original) downloadCalendarEvent(original);
+  });
   field('allDay').addEventListener('change', times);
   field('startDate').addEventListener('change', () => {
     if (field('endDate').value < field('startDate').value) field('endDate').value = field('startDate').value;

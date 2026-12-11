@@ -72,6 +72,41 @@ describe('Inbox', () => {
     expect(find('[data-mail-results]').textContent).toContain('No mail in Archive');
   });
 
+  it('stars from the list, marks a read conversation unread, and restores the filtered route', () => {
+    mount('?folder=inbox&q=statement');
+    find('[data-mail-star="statement"]').click();
+    mount('?folder=starred');
+    expect(rows().map(row => row.dataset.thread)).toEqual(['statement']);
+    rows()[0].click();
+    find('[data-mail-mark-unread]').click();
+    expect(find('[data-inbox-page]').dataset.view).toBe('list');
+    expect(rows()[0].classList.contains('is-unread')).toBe(true);
+    mount('?folder=inbox&q=statement&unread=1');
+    expect(rows().map(row => row.dataset.thread)).toEqual(['statement']);
+    find('[data-folder="starred"]').click();
+    find('[data-mail-star="statement"]').click();
+    expect(rows()).toHaveLength(0);
+  });
+
+  it('limits bulk archive and undo to matching selected rows while preserving reply drafts', () => {
+    mount();
+    const draft = saveDraft({ ...prepareDraft({ reply: 'invoice' }), body: 'Keep this draft' });
+    find('[data-mail-select]').click();
+    find('[data-mail-all]').click();
+    const search = find('[data-mail-search]');
+    search.value = 'Finance';
+    search.dispatchEvent(new Event('input'));
+    expect(find('[data-mail-selected-archive]').textContent).toBe('Archive selected (2)');
+    find('[data-mail-check="statement"]').click();
+    expect(find('[data-mail-all]').indeterminate).toBe(true);
+    find('[data-mail-selected-archive]').click();
+    expect(rows().map(row => row.dataset.thread)).toEqual(['statement']);
+    expect(document.activeElement).toBe(find('[data-mail-undo]'));
+    find('[data-mail-undo]').click();
+    expect(rows().map(row => row.dataset.thread)).toEqual(['invoice', 'statement']);
+    expect(readMail().drafts.map(item => item.id)).toEqual([draft.id]);
+  });
+
   it('refreshes resumed drafts on browser return and renders the sent reply after a reload', () => {
     mount('?folder=inbox&thread=launch');
     const body = 'Ready for review.\n<details>Use the second option</details>';

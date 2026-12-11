@@ -15,7 +15,7 @@
  * Keyboard navigation: ↑ / ↓ to move, Enter to select.
  *
  * The palette renders into <body> the first time it's opened, then re-uses
- * that DOM node. All state is local to this module.
+ * that DOM node. Page pins are saved in this browser.
  */
 
 import { NAV } from './Shell.js';
@@ -27,11 +27,13 @@ const PANEL_HTML = `
         <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/>
         <path d="m21 21-4.3-4.3" fill="none" stroke="currentColor" stroke-width="2"/>
       </svg>
-      <input class="palette-input" type="text" placeholder="Search pages, actions…" autocomplete="off" spellcheck="false">
-      <kbd class="palette-esc">esc</kbd>
+      <input class="palette-input" type="text" placeholder="Search pages, actions…" role="combobox" aria-label="Search pages and actions" aria-expanded="true" aria-controls="palette-results" autocomplete="off" spellcheck="false">
+      <button type="button" class="palette-esc" aria-label="Close search">esc</button>
     </div>
-    <div class="palette-results" role="listbox"></div>
+    <div id="palette-results" class="palette-results" role="listbox" aria-label="Search results"></div>
+    <p class="palette-status" role="status"></p>
     <div class="palette-foot">
+      <button class="palette-pin" type="button" hidden>Pin this page</button>
       <span><kbd>↑</kbd><kbd>↓</kbd> navigate</span>
       <span><kbd>↵</kbd> select</span>
       <span><kbd>esc</kbd> close</span>
@@ -46,6 +48,42 @@ let resultsEl = null;
 let allItems = [];
 let filtered = [];
 let cursor = 0;
+let returnFocus;
+let pinButton;
+let currentPage;
+const pinPrefix = 'adminator-palette-pin:';
+const pins = new Set();
+
+function readPins() {
+  pins.clear();
+  try {
+    for (const item of allItems) {
+      if (item.key && localStorage.getItem(pinPrefix + item.key) === '1') pins.add(item.key);
+    }
+  } catch { /* Search also works when browser storage is unavailable. */ }
+}
+
+function updatePinButton() {
+  pinButton.hidden = !currentPage;
+  pinButton.textContent = pins.has(currentPage?.key) ? 'Unpin this page' : 'Pin this page';
+}
+
+function toggleCurrentPin() {
+  if (!currentPage) return;
+  const key = pinPrefix + currentPage.key;
+  const status = modal.querySelector('.palette-status');
+  try {
+    if (localStorage.getItem(key) === '1') localStorage.removeItem(key);
+    else localStorage.setItem(key, '1');
+  } catch {
+    status.textContent = 'This browser could not save your page pins.';
+    return;
+  }
+  readPins();
+  updatePinButton();
+  update(input.value);
+  status.textContent = pins.has(currentPage.key) ? `${currentPage.label} pinned.` : `${currentPage.label} unpinned.`;
+}
 
 function buildItems() {
   // Flatten the NAV manifest into a single list of selectable rows.
@@ -58,6 +96,7 @@ function buildItems() {
           items.push({
             kind: 'page',
             label: child.text,
+            key: child.key,
             section: `${section.label} › ${item.text}`,
             href: child.href,
             icon: item.icon,
@@ -67,6 +106,7 @@ function buildItems() {
         items.push({
           kind: 'page',
           label: item.text,
+          key: item.href.endsWith('.html') ? item.key : undefined,
           section: section.label,
           href: item.href,
           icon: item.icon,
@@ -128,19 +168,21 @@ function renderResults() {
   resultsEl.innerHTML = filtered.length === 0
     ? '<div class="palette-empty">No results</div>'
     : filtered.map((item, i) => `
-      <div class="palette-result${i === cursor ? ' is-selected' : ''}" role="option" data-index="${i}" aria-selected="${i === cursor}">
+      <div class="palette-result${i === cursor ? ' is-selected' : ''}" role="option" id="palette-option-${i}" data-index="${i}" aria-selected="${i === cursor}">
         <span class="palette-result-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">${item.icon || ''}</svg></span>
         <span class="palette-result-label">${item.label}</span>
-        <span class="palette-result-section">${item.section}</span>
+        <span class="palette-result-section">${pins.has(item.key) ? 'Pinned' : item.section}</span>
       </div>
     `).join('');
+  if (filtered[cursor]) input.setAttribute('aria-activedescendant', `palette-option-${cursor}`);
+  else input.removeAttribute('aria-activedescendant');
 }
 
 function update(query) {
   filtered = allItems
     .map((item) => ({ item, s: score(item, query) }))
     .filter((x) => x.s > 0)
-    .sort((a, b) => b.s - a.s)
+    .sort((a, b) => b.s - a.s || Number(pins.has(b.item.key)) - Number(pins.has(a.item.key)))
     .slice(0, 12)
     .map((x) => x.item);
   cursor = 0;
@@ -176,6 +218,24 @@ function ensureMounted() {
   modal = backdrop.querySelector('.palette-modal');
   input = backdrop.querySelector('.palette-input');
   resultsEl = backdrop.querySelector('.palette-results');
+  pinButton = modal.querySelector('.palette-pin');
+  pinButton.addEventListener('click', toggleCurrentPin);
+  modal.querySelector('.palette-esc').addEventListener('click', close);
+  modal.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      close();
+    } else if (event.key === 'Tab') {
+      const last = pinButton.hidden ? modal.querySelector('.palette-esc') : pinButton;
+      if (event.shiftKey && document.activeElement === input) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        input.focus();
+      }
+    }
+  });
 
   backdrop.addEventListener('click', (e) => {
     if (e.target === backdrop) close();
@@ -195,9 +255,6 @@ function ensureMounted() {
     } else if (e.key === 'Enter') {
       e.preventDefault();
       activate(filtered[cursor]);
-    } else if (e.key === 'Escape') {
-      e.preventDefault();
-      close();
     }
   });
   resultsEl.addEventListener('click', (e) => {
@@ -213,19 +270,24 @@ function scrollCursorIntoView() {
   }
 }
 
-export function open() {
+export function open(trigger = document.activeElement) {
   ensureMounted();
   if (allItems.length === 0) allItems = buildItems();
+  returnFocus = trigger;
+  currentPage = allItems.find(item => item.key && item.key === document.body.dataset.active);
+  readPins();
+  updatePinButton();
+  modal.querySelector('.palette-status').textContent = '';
   input.value = '';
   update('');
   document.body.classList.add('has-palette-open');
-  // Focus on next tick (jsdom-friendly).
-  setTimeout(() => input.focus(), 0);
+  input.focus();
 }
 
 export function close() {
-  if (!modal) return;
+  if (!isOpen()) return;
   document.body.classList.remove('has-palette-open');
+  if (returnFocus?.isConnected) returnFocus.focus();
 }
 
 export function isOpen() {
@@ -242,10 +304,19 @@ export function initPalette() {
   if (_initialized) return;
   _initialized = true;
 
+  window.addEventListener('storage', event => {
+    if (!isOpen() || (event.key !== null && !event.key.startsWith(pinPrefix))) return;
+    readPins();
+    updatePinButton();
+    update(input.value);
+    modal.querySelector('.palette-status').textContent = '';
+  });
+
   document.addEventListener('click', (e) => {
-    if (e.target.closest('[data-palette-open]')) {
+    const trigger = e.target.closest('[data-palette-open]');
+    if (trigger) {
       e.preventDefault();
-      open();
+      open(trigger);
     }
   });
 

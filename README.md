@@ -312,6 +312,12 @@ On **Google Maps**, pick an office to see its address, get directions, or load i
 
 On **Vector Maps**, filter the sample sessions by region or select a city from the map or the ranked list. **Export SVG** downloads the current map. Use **View office** and **View city sessions** to move between the two pages for any of the five sample offices.
 
+### Dashboard widgets and pinned pages
+
+Under **Site visits**, select a region to open its cities in Vector Maps. Change the **Reporting month** in **Monthly stats** to compare revenue with the previous year and see the year-to-date total. The sample Rīga forecast has a **Temperature unit** selector that remembers your choice across reloads.
+
+Open Search from a dashboard page and choose **Pin this page**. Your pinned pages appear first when the search field is empty. Return to a pinned page and choose **Unpin this page** to remove it. Pins are saved in this browser.
+
 ### Dashboard tasks
 
 In **Tasks**, choose **Add task**, select a workspace member, and set a due date. Select the due date to open the same task in Calendar. Reschedule it by editing its due date or dragging it on the calendar. Completing or reopening the task on either page updates both. Tasks are saved in this browser on this origin.
@@ -326,11 +332,13 @@ In **Chat**, choose **New message** and search for an active workspace member. Y
 
 Pick a conversation and start typing. Switch to another thread or reload the page, then return to finish the draft. **Send** adds the message to that conversation. The topbar **Messages** button opens your most recent chats from any dashboard page. In the sample conversation with Sara Kim, **Open in calendar** takes you to the pricing meeting she shared.
 
-In **Calendar**, choose **New event** or open an existing event to edit it. Use the calendar filters and the day, week, month, or agenda view to find it again. Chat and calendar changes are stored in the current browser on this origin.
+In **Calendar**, choose **New event** or open an existing event to edit it. Use the calendar filters and the day, week, month, or agenda view to find it again. Search the visible dates by title, calendar category or task assignee. Open a saved event to duplicate it as an editable copy or download its .ics file for another calendar. Chat and calendar changes are stored in the current browser on this origin.
 
 ### Inbox and Compose
 
 Open **Email inbox**, select a thread, and choose **Reply**. Compose saves your edits as you type. Leave the editor and reopen the reply from the thread or **Drafts**. Choose **Send** to add it to the conversation and **Sent**, where it remains after a reload. **Compose** starts a separate message. The demo keeps mail in this browser on this origin and simulates delivery locally.
+
+Star a conversation to find it in **Starred**, or choose **Mark as unread** in the reader to revisit it later. In the Inbox, use **Select** to archive several conversations at once. **Select all matches** respects the current search and unread filter. **Undo** restores the threads moved by that action.
 
 ### AI usage and automations
 

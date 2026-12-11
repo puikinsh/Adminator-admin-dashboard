@@ -25,6 +25,9 @@ mkdirSync(OUT, { recursive: true });
 // Each entry → one screenshot. `dark: true` flips data-theme before capture.
 const SHOTS = [
   { slug: 'dashboard-light', path: '/index.html',     viewport: { width: 1440, height: 900 } },
+  { slug: 'dashboard-insights', path: '/index.html#site-visits', viewport: { width: 1440, height: 1000 } },
+  { slug: 'pinned-pages', path: '/calendar.html', viewport: { width: 390, height: 844 }, dark: true },
+  { slug: 'inbox-selection', path: '/email.html?q=Finance', viewport: { width: 390, height: 844 } },
   { slug: 'dashboard-dark',  path: '/index.html',     viewport: { width: 1440, height: 900 }, dark: true },
   { slug: 'usage',           path: '/usage.html',       viewport: { width: 1440, height: 900 } },
   { slug: 'automations',     path: '/automations.html', viewport: { width: 1440, height: 900 }, dark: true },
@@ -70,6 +73,21 @@ async function capture(browser, shot) {
   process.stdout.write(`  → ${url}${shot.dark ? ' (dark)' : ''} ... `);
 
   await page.goto(url, { waitUntil: 'networkidle', timeout: 30000 });
+  if (shot.slug === 'pinned-pages') {
+    await page.getByRole('button', { name: 'Open command palette' }).click();
+    await page.getByRole('button', { name: 'Pin this page', exact: true }).click();
+  }
+  if (shot.slug === 'dashboard-insights') {
+    await page.locator('[data-dashboard-insights][data-ready="true"]').waitFor();
+    await page.getByRole('combobox', { name: 'Reporting month' }).selectOption({ label: 'August 2026' });
+    await page.locator('#site-visits').evaluate(el => window.scrollTo(0, window.scrollY + el.getBoundingClientRect().top - 80));
+  }
+  if (shot.slug === 'inbox-selection') {
+    const inbox = page.locator('[data-inbox-page][data-ready="true"]');
+    await inbox.locator('[data-mail-star="statement"]').click();
+    await inbox.getByRole('button', { name: 'Select', exact: true }).click();
+    await inbox.getByRole('checkbox', { name: 'Select all matches' }).check();
+  }
   if (shot.path === '/blank.html') {
     const builder = page.locator('[data-page-starter][data-ready="true"]');
     await builder.waitFor();

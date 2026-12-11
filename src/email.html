@@ -46,6 +46,10 @@
                   <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M22 12h-6l-2 3h-4l-2-3H2M5.5 5.2 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.8A2 2 0 0 0 16.7 4H7.3a2 2 0 0 0-1.8 1.2z"/></svg>
                   <span class="mail-folder-name">Inbox</span><span class="mail-folder-count"></span>
                 </a>
+                <a class="mail-folder" href="email.html?folder=starred" data-folder="starred" aria-label="Starred">
+                  <svg aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.3.9-4.5 4.4 1 6.2-5.6-3-5.6 3 1-6.2L3 9.6l6.2-.9z"/></svg>
+                  <span class="mail-folder-name">Starred</span><span class="mail-folder-count"></span>
+                </a>
                 <a class="mail-folder" href="email.html?folder=drafts" data-folder="drafts" aria-label="Drafts">
                   <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6"/></svg>
                   <span class="mail-folder-name">Drafts</span><span class="mail-folder-count"></span>
@@ -64,11 +68,18 @@
               <header class="mail-list-head">
                 <div class="mail-list-toptools">
                   <h2 class="mail-list-title" id="mail-list-title" tabindex="-1">Inbox</h2>
-                  <button type="button" class="inbox-unread" data-mail-unread aria-pressed="false">Unread only</button>
+                  <div class="inbox-list-filters">
+                    <button type="button" class="inbox-unread" data-mail-unread aria-pressed="false">Unread only</button>
+                    <button type="button" class="inbox-unread" data-mail-select aria-pressed="false">Select</button>
+                  </div>
                 </div>
                 <div class="mail-search">
                   <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>
                   <input type="search" aria-label="Search mail" placeholder="Search mail" data-mail-search>
+                </div>
+                <div class="inbox-bulk" data-mail-bulk hidden>
+                  <label><input type="checkbox" data-mail-all> Select all matches</label>
+                  <button type="button" class="card-action" data-mail-selected-archive disabled>Archive selected</button>
                 </div>
               </header>
               <div class="mail-list-scroll" data-mail-results></div>

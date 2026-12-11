@@ -33,7 +33,8 @@ function readRecords() {
   const drafts = [];
   const sent = [];
   const discarded = new Set();
-  const read = new Set();
+  const read = new Map();
+  const starred = new Set();
   const archived = new Set();
   const storage = window.localStorage;
   for (let i = 0; i < storage.length; i++) {
@@ -42,14 +43,15 @@ function readRecords() {
     const [kind, id] = name.slice(MAIL_KEY.length).split(':');
     if (!validId(id)) continue;
     const record = parse(storage.getItem(name));
-    if (kind === 'read' && record === true) read.add(id);
-    if (kind === 'archived' && record === true) archived.add(id);
+    if (kind === 'read' && (record === true || validId(record))) read.set(id, record);
+    if (kind === 'starred' && record === true) starred.add(id);
+    if (kind === 'archived' && (record === true || (typeof record === 'string' && record.startsWith('bulk-')))) archived.add(id);
     if (kind === 'discarded' && record === true) discarded.add(id);
     if (!validFields(record) || record.id !== id || !validDate(record.updatedAt)) continue;
     if (kind === 'draft' && Number.isSafeInteger(record.revision) && record.revision > 0) drafts.push(record);
     if (kind === 'sent' && validId(record.threadId)) sent.push(record);
   }
-  return { drafts, sent, discarded, read, archived };
+  return { drafts, sent, discarded, read, starred, archived };
 }
 
 export function readMail() {
@@ -74,7 +76,12 @@ export function readMail() {
     });
   }
   for (const thread of threads) {
-    thread.unread = thread.unread && !records.read.has(thread.id) && !thread.messages.some(message => message.outgoing);
+    const readMarker = records.read.get(thread.id);
+    // Marking unread refers to the current message. Sending a later reply
+    // naturally reads the conversation, including replies sent from a draft.
+    thread.unread = readMarker === undefined ? thread.unread && !thread.messages.some(message => message.outgoing)
+      : readMarker === thread.messages.at(-1)?.id;
+    thread.starred = records.starred.has(thread.id);
     thread.archived = records.archived.has(thread.id);
   }
   const drafts = records.drafts.filter(draft => !finalized.has(draft.id) && (!draft.threadId || byId.has(draft.threadId)));
@@ -167,14 +174,41 @@ export function discardDraft(draft) {
   clearDraftBody(draft.id);
 }
 
-export function markRead(id) {
-  if (findThread(readMail(), id).unread) write('read', id, true);
+export function markRead(id, read = true) {
+  const thread = findThread(readMail(), id);
+  if (thread.unread === read) write('read', id, read ? true : thread.messages.at(-1).id);
+}
+
+export function setStarred(id, starred) {
+  findThread(readMail(), id);
+  write('starred', id, Boolean(starred));
 }
 
 export function setArchived(id, archived) {
   findThread(readMail(), id);
   if (typeof archived !== 'boolean') throw new Error('Choose a valid archive action.');
   write('archived', id, archived);
+}
+
+// A receipt identifies the writes this action owns. Undo leaves any later
+// individual move (including one in another tab) intact.
+export function archiveSelected(ids, undoToken = null) {
+  const token = undoToken || `bulk-${Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-')}`;
+  const eligible = new Set(listMail(readMail(), undoToken ? 'archive' : 'inbox').map(row => row.id));
+  const changed = [];
+  let error = '';
+  for (const id of new Set(ids)) {
+    if (!eligible.has(id)) continue;
+    try {
+      if (undoToken && stored('archived', id) !== undoToken) continue;
+      write('archived', id, undoToken ? false : token);
+      changed.push(id);
+    } catch (failure) {
+      error = failure.message;
+      break;
+    }
+  }
+  return { token, changed, error };
 }
 
 function includesQuery(values, query) {
@@ -195,13 +229,14 @@ export function listMail(state, folder = 'inbox', query = '') {
     const messages = folder === 'sent' ? thread.messages.filter(message => message.outgoing) : thread.messages;
     if (!messages.length) continue;
     if (folder === 'archive' && !thread.archived) continue;
+    if (folder === 'starred' && !thread.starred) continue;
     if (folder === 'inbox' && (first.outgoing || thread.archived)) continue;
     if (!includesQuery([thread.subject, ...thread.labels], query) && !messages.some(message =>
       includesQuery([message.fromName, message.fromEmail, message.to, message.body], query))) continue;
     const last = messages[messages.length - 1];
     rows.push({ id: thread.id, threadId: thread.id, subject: thread.subject,
-      name: folder === 'sent' ? last.to : first.fromName, preview: last.body, at: last.at,
-      unread: folder === 'inbox' && thread.unread, labels: thread.labels });
+      name: folder === 'sent' || first.outgoing ? last.to : first.fromName, preview: last.body, at: last.at,
+      unread: folder !== 'sent' && thread.unread, starred: Boolean(thread.starred), labels: thread.labels });
   }
   return rows.sort(newestFirst);
 }

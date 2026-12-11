@@ -56,6 +56,7 @@ export async function checkMail(page, base) {
   await page.goto(`${base}/email.html`);
   await row.waitFor();
   await checkNewMessage(page);
+  await checkInboxTriage(page, base);
 }
 
 async function checkNewMessage(page) {
@@ -89,4 +90,29 @@ async function checkNewMessage(page) {
   assert.equal(await row.count(), 1);
   await folders.getByRole('link', { name: 'Drafts', exact: true }).click();
   assert.equal(await row.count(), 0, 'Sending a new message also removes its standalone draft');
+}
+
+async function checkInboxTriage(page, base) {
+  const inbox = page.locator('[data-inbox-page][data-ready="true"]');
+  const results = inbox.locator('[data-mail-results]');
+  const folders = inbox.getByRole('navigation', { name: 'Mail folders' });
+  await page.goto(`${base}/email.html?folder=inbox&q=Finance`);
+  await results.locator('[data-mail-star="statement"]').click();
+  await folders.getByRole('link', { name: 'Starred', exact: true }).click();
+  await page.reload();
+  await results.locator('[data-thread="statement"]').click();
+  await inbox.getByRole('button', { name: 'Mark as unread' }).click();
+  await page.goto(`${base}/email.html?folder=inbox&q=Finance&unread=1`);
+  await inbox.waitFor();
+  assert.equal(await results.locator('[data-thread="statement"].is-unread').count(), 1);
+  await inbox.getByRole('button', { name: 'Unread only' }).click();
+  await inbox.getByRole('button', { name: 'Select', exact: true }).click();
+  await inbox.getByRole('checkbox', { name: 'Select all matches' }).check();
+  await inbox.getByRole('button', { name: 'Archive selected (2)' }).click();
+  assert.equal(await results.getByRole('link').count(), 0);
+  await inbox.getByRole('button', { name: 'Undo', exact: true }).click();
+  assert.equal(await results.getByRole('link').count(), 2);
+  await folders.getByRole('link', { name: 'Starred', exact: true }).click();
+  await results.locator('[data-mail-star="statement"]').click();
+  await results.getByText('No mail in Starred').waitFor();
 }

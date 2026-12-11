@@ -1,6 +1,7 @@
 import markup from '../src/calendar.html?raw';
 import { describe, expect, it, vi } from 'vitest';
 import { CALENDAR_KEY, overlaps, readEvents, validDay, writeEvent } from '../src/assets/scripts/2026/calendar-store.js';
+import { calendarEventFile } from '../src/assets/scripts/2026/calendar-export.js';
 import { initEventEditor } from '../src/assets/scripts/2026/calendar-editor.js';
 
 const meeting = { id: 'my-meeting', title: 'Review', category: 'work', allDay: false, start: '2026-04-15T09:00', end: '2026-04-15T10:00' };
@@ -78,6 +79,28 @@ describe('calendar editor', () => {
     expect(field('startTime').disabled).toBe(true);
   });
 
+  it('opens a prefilled copy of an event and writes it only when saved', () => {
+    const { open, saved, field, find, submit } = mountEditor();
+    const source = readEvents().find(event => event.category === 'travel');
+    const initial = readEvents().length;
+    open(source, null, null);
+    find('duplicate').click();
+    expect(field('title').value).toBe(`Copy of ${source.title}`);
+    expect(find('tools').hidden).toBe(true);
+    expect(find('delete').hidden).toBe(true);
+    find('cancel').click();
+    expect(readEvents()).toHaveLength(initial);
+    open(source, null, null);
+    find('duplicate').click();
+    field('title').value = 'New trip';
+    submit();
+    const [copy] = saved.mock.calls[0];
+    expect(copy).toEqual({ ...source, title: 'New trip', id: expect.any(String) });
+    expect(copy.id).not.toBe(source.id);
+    expect(readEvents()).toContainEqual(source);
+    expect(readEvents()).toContainEqual(copy);
+  });
+
   it('keeps an event when deletion is cancelled and persists an explicit confirmation', () => {
     const { open, saved, find } = mountEditor();
     const event = readEvents().find(item => item.id === 'pricing-sync');
@@ -95,5 +118,28 @@ describe('calendar editor', () => {
     find('remove').click();
     expect(saved).toHaveBeenCalledWith(null);
     expect(readEvents()).not.toContainEqual(event);
+  });
+});
+
+describe('calendar downloads', () => {
+  it('exports timed appointments at the local appointment instant with a stable UID', () => {
+    const file = calendarEventFile(meeting, new Date('2026-03-20T08:30:15Z'));
+    const lines = file.split('\r\n');
+    const parseUtc = value => new Date(value.replace(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})Z$/, '$1-$2-$3T$4:$5:$6Z'));
+    expect(parseUtc(lines.find(line => line.startsWith('DTSTART:')).slice(8)).getTime()).toBe(new Date(meeting.start).getTime());
+    expect(parseUtc(lines.find(line => line.startsWith('DTEND:')).slice(6)).getTime()).toBe(new Date(meeting.end).getTime());
+    expect(lines).toContain('UID:my-meeting@adminator.local');
+    expect(lines).toContain('DTSTAMP:20260320T083015Z');
+    expect(lines).toContain('CATEGORIES:Work');
+    expect(file.endsWith('END:VCALENDAR\r\n')).toBe(true);
+  });
+
+  it('retains the exclusive all-day end and folds escaped Unicode text at character boundaries', () => {
+    const title = `Review, travel; Q4\\Q1\n${'🚀'.repeat(65)}`;
+    const file = calendarEventFile({ ...meeting, title, allDay: true, start: '2026-04-15', end: '2026-04-18' });
+    expect(file).toContain('DTSTART;VALUE=DATE:20260415\r\nDTEND;VALUE=DATE:20260418\r\n');
+    expect(file).toContain('\r\n ');
+    expect(file.split('\r\n').every(line => new TextEncoder().encode(line).length <= 75)).toBe(true);
+    expect(file.replaceAll('\r\n ', '')).toContain(`SUMMARY:Review\\, travel\\; Q4\\\\Q1\\n${'🚀'.repeat(65)}`);
   });
 });

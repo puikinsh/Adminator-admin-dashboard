@@ -199,34 +199,21 @@ export const SEEDS = {
     },
   }),
 
-  'dashboard-monthly': (t) => ({
-    type: 'line',
-    data: {
-      labels: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
-      datasets: [{
-        label: 'Revenue',
-        data: [42, 38, 56, 50, 78, 70, 96, 88, 118, 102, 144, 168],
-        borderColor: t.primary,
-        backgroundColor: `${t.primary}24`,
-        tension: 0.4,
-        fill: true,
-        pointRadius: 0,
-        pointHoverRadius: 5,
-        pointHoverBackgroundColor: t.primary,
-        pointHoverBorderColor: t.bg,
-        pointHoverBorderWidth: 3,
-        borderWidth: 2.5,
-      }],
-    },
-    options: {
-      responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { display: false } },
-      scales: {
-        y: { grid: { color: t.soft, drawBorder: false }, ticks: { color: t.light, maxTicksLimit: 4 } },
-        x: { grid: { display: false }, ticks: { color: t.light, font: { size: 10 } } },
-      },
-    },
-  }),
+  'dashboard-monthly': (t, lastMonth = monthlyRevenue.length - 1) => {
+    const config = SEEDS['revenue-line'](t);
+    config.data.labels = config.data.labels.slice(0, lastMonth + 1);
+    for (const dataset of config.data.datasets) {
+      dataset.data = dataset.data.slice(0, lastMonth + 1);
+      dataset.pointRadius = lastMonth === 0 ? 4 : 0;
+    }
+    config.options.animation = false;
+    config.options.scales.y.beginAtZero = true;
+    config.options.scales.y.ticks.callback = value => `$${value}K`;
+    config.options.plugins = { tooltip: { callbacks: {
+      label: item => `${item.dataset.label}: $${item.parsed.y}K`,
+    } } };
+    return config;
+  },
 
   'sessions-area': (t) => ({
     type: 'line',
