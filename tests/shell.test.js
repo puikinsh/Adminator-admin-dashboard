@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { mountShell, NAV } from '../src/assets/scripts/2026/Shell.js';
+import { initAccountMenu } from '../src/assets/scripts/2026/account-menu.js';
+import { endSession, startSession, SESSION_KEY } from '../src/assets/scripts/2026/auth-session.js';
 
 function setupShellDom({ active = '', crumbs = '' } = {}) {
   document.body.setAttribute('data-active', active);
@@ -120,6 +122,33 @@ describe('Shell', () => {
       mountShell();
       const cmd = document.querySelector('.cmd[data-palette-open]');
       expect(cmd).toBeTruthy();
+    });
+
+    it('reflects the active demo account and restores guest links after sign-out in another tab', () => {
+      const account = { name: 'Rory <Studio>', email: 'rory@example.test', workspace: 'design-team' };
+      setupShellDom();
+      const greeting = document.createElement('span');
+      greeting.dataset.accountGreeting = '';
+      document.querySelector('main').append(greeting);
+      mountShell();
+      startSession(account, true);
+      initAccountMenu();
+
+      const name = document.querySelector('[data-account-name]');
+      const sidebar = document.querySelector('.sidebar-footer .workspace');
+      expect(greeting.textContent).toBe('Rory');
+      expect(name.textContent).toBe(account.name);
+      expect(name.children).toHaveLength(0);
+      expect(document.querySelector('[data-account-workspace]').textContent).toBe(account.workspace);
+      expect(document.querySelector('[data-auth-signout]').hidden).toBe(false);
+      expect(sidebar.getAttribute('href')).toBe('workspace.html#members');
+      endSession();
+      window.dispatchEvent(new StorageEvent('storage', { key: SESSION_KEY }));
+      expect(name.textContent).toBe('Guest preview');
+      expect(greeting.textContent).toBe('John');
+      expect(document.querySelector('[data-auth-signin]').hidden).toBe(false);
+      expect(document.querySelector('[data-auth-signout]').hidden).toBe(true);
+      expect(sidebar.getAttribute('href')).toBe('workspace.html#profile');
     });
 
     it('silently no-ops when placeholders are missing (standalone pages)', () => {

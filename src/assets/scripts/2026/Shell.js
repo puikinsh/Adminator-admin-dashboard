@@ -228,11 +228,12 @@ function renderTopbar(crumbsAttr) {
         <button class="icon-btn" id="themeToggle" aria-label="Toggle theme"></button>
 
         <div class="dd-wrap">
-          <button type="button" class="avatar" data-dropdown aria-controls="account-links" aria-label="Account menu">JD</button>
+          <button type="button" class="avatar" data-dropdown aria-controls="account-links" aria-label="Account menu">G</button>
           <div class="dd-menu dd-profile" id="account-links" role="navigation" aria-label="Account links">
             <div class="dd-profile-head">
-              <div class="dd-profile-name">John Doe</div>
-              <div class="dd-profile-email">john@adminator.app</div>
+              <div class="dd-profile-name" data-account-name>Guest preview</div>
+              <div class="dd-profile-email" data-account-email hidden></div>
+              <div class="dd-profile-workspace" data-account-workspace hidden></div>
             </div>
             <a class="dd-menu-item" href="workspace.html#settings">
               <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -240,17 +241,19 @@ function renderTopbar(crumbsAttr) {
             </a>
             <a class="dd-menu-item" href="workspace.html#profile">
               <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-              Profile
+              <span data-account-profile-label>Profile</span>
             </a>
             <a class="dd-menu-item" href="email.html">
               <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
               Email inbox
             </a>
             <div class="dd-divider"></div>
-            <a class="dd-menu-item danger" href="#">
+            <a class="dd-menu-item" href="signin.html" data-auth-signin>Sign in</a>
+            <button type="button" class="dd-menu-item danger" data-auth-signout hidden>
               <svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
-              Logout
-            </a>
+              Sign out
+            </button>
+            <p class="dd-auth-error" data-signout-error role="alert" hidden></p>
           </div>
         </div>
       </div>

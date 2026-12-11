@@ -13,6 +13,7 @@
 
 import '../../styles/2026/index.scss';
 import { mountShell } from './Shell.js';
+import { initAccountMenu } from './account-menu.js';
 import { initShellBehaviors } from './init.js';
 import { initCharts } from './charts.js';
 import { initPalette } from './palette.js';
@@ -118,8 +119,15 @@ function initWorkspaceFeatures() {
 function start() {
   mountShell();
   initShellBehaviors();
+  initAccountMenu();
   initPalette();
   initWorkspaceFeatures();
+  const authPage = document.querySelector('[data-auth-page]');
+  if (authPage) {
+    import(/* webpackChunkName: "auth-forms" */ './auth-forms.js')
+      .then(({ initAuthForms }) => initAuthForms())
+      .catch(() => showLoadError(authPage));
+  }
   const profile = document.querySelector('[data-profile-form]');
   if (profile) {
     import(/* webpackChunkName: "profile-form" */ './profile-form.js')

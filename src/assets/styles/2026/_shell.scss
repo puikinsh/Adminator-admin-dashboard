@@ -157,7 +157,7 @@
   flex-shrink: 0;
 }
 .workspace-text { line-height: 1.2; min-width: 0; }
-.workspace-name { font-size: 13px; color: var(--t-base); font-weight: 600; }
+.workspace-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--t-base); font-weight: 600; }
 .workspace-role { font-size: 11px; color: var(--t-light); }
 .workspace-chev { margin-left: auto; color: var(--t-light); }
 

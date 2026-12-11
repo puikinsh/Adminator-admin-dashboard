@@ -107,7 +107,12 @@
 .dd-footer:hover { color: var(--primary-dark); background: var(--bg-hover); }
 
 /* Profile menu variant */
-.dd-menu.dd-profile { min-width: 220px; }
+.dd-menu.dd-profile { min-width: 220px; max-width: min(320px, calc(100vw - 24px)); }
+.dd-profile [hidden] { display: none; }
+.dd-profile-head { overflow-wrap: anywhere; }
+.dd-profile-workspace { margin-top: 4px; font-size: 12px; color: var(--t-muted); }
+.dd-profile button.dd-menu-item { width: 100%; text-align: start; }
+.dd-auth-error { margin: 0; padding: 8px 18px; font-size: 12px; color: var(--t-base); }
 .dd-menu-item {
   display: flex; align-items: center; gap: 12px;
   padding: 10px 18px;
