@@ -1,0 +1,41 @@
+[data-basic-table] {
+  .orders-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .orders-toolbar .field:first-child { flex: 1 1 200px; max-width: 330px; }
+  .orders-toolbar .select { min-width: 138px; }
+  .orders-toolbar .card-action { min-height: 38px; }
+  .card-head { flex-wrap: wrap; align-items: center; }
+  .card-head > [data-services-attention] { padding-block: 8px; }
+  [data-services-attention][aria-pressed="true"] { color: var(--primary); background: var(--primary-soft); border-color: var(--primary); }
+  .data-foot { flex-wrap: wrap; gap: 8px 16px; }
+  .data-foot .card-action { min-height: 28px; }
+  .btn:disabled, .card-action:disabled { opacity: 0.55; cursor: default; }
+  .orders-empty { margin: 0; padding: 22px 0; font-size: 13px; color: var(--t-muted); }
+  .table { min-width: 620px; }
+  .table thead th { color: var(--t-muted); }
+  .table :is(th, td):not(:last-child) { padding-inline-end: 12px; }
+  .table [data-orders-sort] { display: inline-flex; align-items: center; gap: 4px; min-height: 30px; text-transform: inherit; letter-spacing: inherit; }
+  .table [aria-sort] { color: var(--primary); }
+  #orders-table thead th:last-child { text-align: end; }
+  .sort-indicator::before { content: '↕'; }
+  [aria-sort="ascending"] .sort-indicator::before { content: '↑'; }
+  [aria-sort="descending"] .sort-indicator::before { content: '↓'; }
+  .service-uptime { display: flex; align-items: center; gap: 8px; font-variant-numeric: tabular-nums; }
+  .service-uptime .progress { width: 68px; }
+  .service-uptime span { min-width: 4ch; }
+  :is(button, input, select, .table-scroll):focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  [hidden] { display: none; }
+
+  @media (max-width: 720px) {
+    .orders-toolbar .field:first-child { flex-basis: 100%; max-width: none; }
+    .orders-toolbar .field { flex-grow: 1; }
+    .orders-toolbar :is(.input, .select) { font-size: 16px; }
+    .orders-toolbar :is(.input, .select, .card-action), .data-foot .card-action, .btn, .table [data-orders-sort] { min-height: 44px; }
+  }
+}

@@ -13,6 +13,7 @@
   --t-muted:       #64748B;
   --t-light:       #94A3B8;
   --t-inverse:     #FFFFFF;
+  --button-on-bright: #0B1120;
 
   /* Borders */
   --border:        #E4E8EF;
@@ -58,6 +59,7 @@
   --t-muted:       #94A3B8;
   --t-light:       #64748B;
   --t-inverse:     #0B1120;
+  --button-on-bright: var(--t-inverse);
   --border:        #222C42;
   --border-soft:   #1A2237;
   --primary:       #60A5FA;

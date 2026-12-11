@@ -36,7 +36,7 @@
 .btn svg { width: 14px; height: 14px; stroke: currentColor; stroke-width: 2; fill: none; }
 .btn--ghost { color: var(--t-base); border-color: var(--border); background: var(--bg-card); }
 .btn--ghost:hover { border-color: var(--t-light); box-shadow: var(--shadow-sm); }
-.btn--primary { background: var(--primary); color: #fff; box-shadow: 0 1px 2px var(--primary-ring); }
+.btn--primary { background: var(--primary); color: var(--t-inverse); box-shadow: 0 1px 2px var(--primary-ring); }
 .btn--primary:hover { background: var(--primary-dark); }
 
 /* Card */

@@ -270,8 +270,8 @@ Dashboard pages share a sidebar, topbar, footer, and theme. Authentication and e
 | Charts            | Six themed charts with a revenue table, shareable grouping, and PNG export |
 | Forms             | Edit a local profile, resume a draft, and fix field validation errors |
 | UI Elements       | Keyboard-accessible tabs, disclosures, tooltips, and a confirmation dialog with undo |
-| Buttons           | Solid/soft/outline/ghost variants, sizes, icons, button groups       |
-| Basic Table       | Striped table with status tags and trend indicators                  |
+| Buttons           | Button playground with live preview, loading state and copyable HTML       |
+| Basic Table       | Searchable, sortable orders, CSV export and server status                  |
 | Data Table        | Shared member directory with search, filters, sorting, selection, and CSV export |
 | AI usage & costs  | Filter sample spend, requests, and tokens by period and model, and set a monthly budget |
 | Automations       | Evaluate usage rules, inspect run history, and acknowledge flagged results |
@@ -287,6 +287,12 @@ Dashboard pages share a sidebar, topbar, footer, and theme. Authentication and e
 In **Forms**, edit the example profile and reload to pick up your draft. Choose **Save profile** to keep your changes in this browser, or **Discard draft** to restore the saved profile. The example uses its own local data.
 
 In **UI Elements**, use the arrow keys to switch tabs. Open the sample project's confirmation dialog, use Escape to cancel, or confirm and then undo the change.
+
+### Buttons and Basic Table
+
+On **Buttons**, choose a variant, size, label and icon placement. Click the preview to try the loading state, or copy its HTML to reuse in another Adminator page.
+
+On **Basic Table**, search orders by ID or customer, filter by status and use the column headers to sort. The first eight orders appear initially. **Show all orders** expands the list, and **Export CSV** downloads every matching order in the current sort order. The server table has its own **Needs attention** filter for degraded or down services.
 
 ### Dashboard tasks
 
