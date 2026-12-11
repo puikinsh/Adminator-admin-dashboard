@@ -24,127 +24,102 @@
       <div data-shell-sidebar></div>
       <div class="main">
         <div data-shell-topbar></div>
-        <main class="content">
-        <section class="hero">
-          <div class="hero-text">
-            <span class="eyebrow">Components · Maps</span>
-            <h1 class="hero-title">Vector map</h1>
-            <p class="hero-sub">Real jsvectormap rendered with the 2026 tokens — interactive markers for every region you operate in. Re-themes automatically.</p>
+        <main class="content" data-vector-explorer>
+          <section class="hero">
+            <div class="hero-text">
+              <h1 class="hero-title">Vector map</h1>
+              <p class="hero-sub">Explore sample session counts by city and region.</p>
+            </div>
+            <div class="hero-actions">
+              <button type="button" class="btn btn--ghost" data-vector-reset disabled>Reset view</button>
+              <button type="button" class="btn btn--primary" data-vector-export disabled>
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
+                Export SVG
+              </button>
+            </div>
+          </section>
+          <div class="vector-layout">
+            <section class="card" aria-labelledby="vector-map-title">
+              <div class="card-head vector-map-head">
+                <div>
+                  <h2 class="card-title" id="vector-map-title">Sessions by city</h2>
+                  <p class="vector-total" data-map-total aria-live="polite"></p>
+                </div>
+                <div class="field vector-filter">
+                  <label class="field-label" for="vector-region">Region</label>
+                  <select class="select" id="vector-region" data-vector-region>
+                    <option value="all">All regions</option>
+                    <option value="europe">Europe</option>
+                    <option value="americas">Americas</option>
+                    <option value="asia-pacific">Asia-Pacific</option>
+                    <option value="africa-middle-east">Africa &amp; Middle East</option>
+                  </select>
+                </div>
+              </div>
+              <div class="vector-stage">
+                <div data-vmap aria-hidden="true"></div>
+                <div class="vector-zoom">
+                  <button type="button" data-map-zoom-in aria-label="Zoom in">+</button>
+                  <button type="button" data-map-zoom-out aria-label="Zoom out">−</button>
+                </div>
+              </div>
+              <div class="vector-detail" data-city-detail aria-live="polite">
+                <div class="vector-place">
+                  <h3 data-city-name></h3>
+                  <span data-city-country></span>
+                  <a class="card-action" data-office-link hidden>View office</a>
+                </div>
+                <dl>
+                  <div><dt>Sessions</dt><dd data-city-sessions></dd></div>
+                  <div><dt>Share of view</dt><dd data-city-share></dd></div>
+                  <div><dt>Change</dt><dd data-city-change></dd></div>
+                </dl>
+              </div>
+              <p class="vector-status" role="status" data-export-status></p>
+            </section>
+            <section class="card" aria-labelledby="vector-cities-title">
+              <div class="card-head">
+                <h2 class="card-title" id="vector-cities-title">Active sessions</h2>
+                <span class="vector-list-count" data-city-count></span>
+              </div>
+              <ol class="vector-cities">
+                  <li><button type="button" class="vector-city" data-vector-city="riga" data-country="Latvia" data-region="europe" data-coords="56.95,24.1" data-change="12" data-office>
+                    <span class="vector-city-label">Riga</span><span class="vector-city-value">486</span>
+                  </button></li>
+                  <li><button type="button" class="vector-city" data-vector-city="london" data-country="United Kingdom" data-region="europe" data-coords="51.5,-0.12" data-change="8" data-office>
+                    <span class="vector-city-label">London</span><span class="vector-city-value">412</span>
+                  </button></li>
+                  <li><button type="button" class="vector-city" data-vector-city="new-york" data-country="United States" data-region="americas" data-coords="40.71,-74" data-change="0">
+                    <span class="vector-city-label">New York</span><span class="vector-city-value">380</span>
+                  </button></li>
+                  <li><button type="button" class="vector-city" data-vector-city="berlin" data-country="Germany" data-region="europe" data-coords="52.52,13.4" data-change="4">
+                    <span class="vector-city-label">Berlin</span><span class="vector-city-value">316</span>
+                  </button></li>
+                  <li><button type="button" class="vector-city" data-vector-city="tokyo" data-country="Japan" data-region="asia-pacific" data-coords="35.68,139.69" data-change="-3" data-office>
+                    <span class="vector-city-label">Tokyo</span><span class="vector-city-value">252</span>
+                  </button></li>
+                  <li><button type="button" class="vector-city" data-vector-city="san-francisco" data-country="United States" data-region="americas" data-coords="37.77,-122.42" data-change="22" data-office>
+                    <span class="vector-city-label">San Francisco</span><span class="vector-city-value">198</span>
+                  </button></li>
+                  <li><button type="button" class="vector-city" data-vector-city="sydney" data-country="Australia" data-region="asia-pacific" data-coords="-33.86,151.21" data-change="6">
+                    <span class="vector-city-label">Sydney</span><span class="vector-city-value">76</span>
+                  </button></li>
+                  <li><button type="button" class="vector-city" data-vector-city="sao-paulo" data-country="Brazil" data-region="americas" data-coords="-23.55,-46.63" data-change="3" data-office>
+                    <span class="vector-city-label">São Paulo</span><span class="vector-city-value">34</span>
+                  </button></li>
+                  <li><button type="button" class="vector-city" data-vector-city="cape-town" data-country="South Africa" data-region="africa-middle-east" data-coords="-33.92,18.42" data-change="2">
+                    <span class="vector-city-label">Cape Town</span><span class="vector-city-value">18</span>
+                  </button></li>
+                  <li><button type="button" class="vector-city" data-vector-city="dubai" data-country="United Arab Emirates" data-region="africa-middle-east" data-coords="25.27,55.3" data-change="-4">
+                    <span class="vector-city-label">Dubai</span><span class="vector-city-value">12</span>
+                  </button></li>
+              </ol>
+            </section>
+            <section class="card vector-mix" aria-labelledby="vector-regions-title">
+              <div class="card-head"><h2 class="card-title" id="vector-regions-title">Global session share</h2></div>
+              <ul data-region-mix></ul>
+            </section>
           </div>
-          <div class="hero-actions">
-            <button class="btn btn--ghost">
-              <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
-              Export SVG
-            </button>
-            <button class="btn btn--primary">
-              <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-              Add region
-            </button>
-          </div>
-        </section>
-
-        <div class="grid">
-          <section class="col-12 card">
-            <div class="card-head">
-              <div class="card-title-wrap">
-                <span class="eyebrow">World · 10 markers</span>
-                <h2 class="card-title">Sessions by city</h2>
-              </div>
-              <span class="badge primary">LIVE · 2,184 ACTIVE</span>
-            </div>
-            <div data-vmap style="height: 420px; width: 100%;"></div>
-          </section>
-
-          <section class="col-6 card">
-            <div class="card-head">
-              <div class="card-title-wrap">
-                <span class="eyebrow">Top cities</span>
-                <h2 class="card-title">Active sessions</h2>
-              </div>
-            </div>
-            <div style="display: flex; flex-direction: column; gap: 14px;">
-              <div style="display: grid; grid-template-columns: 1fr auto auto; gap: 14px; align-items: center;">
-                <div>
-                  <div style="font-size: 13px; font-weight: 600; color: var(--t-base);">Riga</div>
-                  <div class="progress thin" style="margin-top: 6px;"><div class="progress-fill" style="width: 92%;"></div></div>
-                </div>
-                <span class="data-cell-mono">486</span>
-                <span class="badge success dot">+12%</span>
-              </div>
-              <div style="display: grid; grid-template-columns: 1fr auto auto; gap: 14px; align-items: center;">
-                <div>
-                  <div style="font-size: 13px; font-weight: 600; color: var(--t-base);">London</div>
-                  <div class="progress thin" style="margin-top: 6px;"><div class="progress-fill" style="width: 78%;"></div></div>
-                </div>
-                <span class="data-cell-mono">412</span>
-                <span class="badge success dot">+8%</span>
-              </div>
-              <div style="display: grid; grid-template-columns: 1fr auto auto; gap: 14px; align-items: center;">
-                <div>
-                  <div style="font-size: 13px; font-weight: 600; color: var(--t-base);">New York</div>
-                  <div class="progress thin" style="margin-top: 6px;"><div class="progress-fill" style="width: 72%;"></div></div>
-                </div>
-                <span class="data-cell-mono">380</span>
-                <span class="badge dot" style="color: var(--t-light);">flat</span>
-              </div>
-              <div style="display: grid; grid-template-columns: 1fr auto auto; gap: 14px; align-items: center;">
-                <div>
-                  <div style="font-size: 13px; font-weight: 600; color: var(--t-base);">Berlin</div>
-                  <div class="progress thin" style="margin-top: 6px;"><div class="progress-fill" style="width: 60%;"></div></div>
-                </div>
-                <span class="data-cell-mono">316</span>
-                <span class="badge success dot">+4%</span>
-              </div>
-              <div style="display: grid; grid-template-columns: 1fr auto auto; gap: 14px; align-items: center;">
-                <div>
-                  <div style="font-size: 13px; font-weight: 600; color: var(--t-base);">Tokyo</div>
-                  <div class="progress thin" style="margin-top: 6px;"><div class="progress-fill" style="width: 48%;"></div></div>
-                </div>
-                <span class="data-cell-mono">252</span>
-                <span class="badge danger dot">−3%</span>
-              </div>
-              <div style="display: grid; grid-template-columns: 1fr auto auto; gap: 14px; align-items: center;">
-                <div>
-                  <div style="font-size: 13px; font-weight: 600; color: var(--t-base);">San Francisco</div>
-                  <div class="progress thin" style="margin-top: 6px;"><div class="progress-fill" style="width: 38%;"></div></div>
-                </div>
-                <span class="data-cell-mono">198</span>
-                <span class="badge success dot">+22%</span>
-              </div>
-            </div>
-          </section>
-
-          <section class="col-6 card">
-            <div class="card-head">
-              <div class="card-title-wrap">
-                <span class="eyebrow">Continent split</span>
-                <h2 class="card-title">Geographic mix</h2>
-              </div>
-            </div>
-            <div class="kpi-grid" style="grid-template-columns: 1fr 1fr; margin-bottom: 0;">
-              <div class="kpi-card c-primary" style="padding: 16px;">
-                <div class="kpi-label" style="margin: 0;">Europe</div>
-                <div class="kpi-value" style="font-size: 28px;">52<sup>%</sup></div>
-                <div class="kpi-compare" style="padding-top: 8px;">↑ <strong>1,134</strong> sessions</div>
-              </div>
-              <div class="kpi-card c-purple" style="padding: 16px;">
-                <div class="kpi-label" style="margin: 0;">Americas</div>
-                <div class="kpi-value" style="font-size: 28px;">28<sup>%</sup></div>
-                <div class="kpi-compare" style="padding-top: 8px;">↑ <strong>612</strong> sessions</div>
-              </div>
-              <div class="kpi-card c-success" style="padding: 16px;">
-                <div class="kpi-label" style="margin: 0;">Asia-Pac</div>
-                <div class="kpi-value" style="font-size: 28px;">15<sup>%</sup></div>
-                <div class="kpi-compare" style="padding-top: 8px;">↑ <strong>328</strong> sessions</div>
-              </div>
-              <div class="kpi-card c-danger" style="padding: 16px;">
-                <div class="kpi-label" style="margin: 0;">Other</div>
-                <div class="kpi-value" style="font-size: 28px;">5<sup>%</sup></div>
-                <div class="kpi-compare" style="padding-top: 8px;">↓ <strong>110</strong> sessions</div>
-              </div>
-            </div>
-          </section>
-        </div>
         </main>
         <div data-shell-footer></div>
       </div>
