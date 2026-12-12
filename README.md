@@ -141,7 +141,9 @@ A ground-up redesign and rewrite. The whole template is built around a single CS
 
 ### Bundle size
 
-Since v4.2.0 the three heavy libraries are lazy-loaded, so what a page costs depends on what it actually renders.
+The current production build links shared styles and each page’s own stylesheet before first paint. The dashboard loads Chart.js when the monthly chart approaches the viewport. Run `npm run release:minified` to check each page against the initial JS and CSS budgets of 140 KiB raw and 35 KiB gzip.
+
+The following table shows the original releases through v4.2.0.
 
 | Metric                              | v3.0.0  | v4.0.0  | v4.2.0                |
 | ----------------------------------- | ------- | ------- | --------------------- |
@@ -506,7 +508,7 @@ Charts and maps update automatically when the theme changes.
 - [**Inter Tight**](https://rsms.me/inter/) — display headings
 - [**JetBrains Mono**](https://www.jetbrains.com/lp/mono/) — numerics, code, eyebrows
 
-All fonts loaded from Google Fonts via a single `@import` at the top of `_base.scss`.
+Each HTML template links Google Fonts in its head so the browser can request the font stylesheet alongside the dashboard styles.
 
 ### Removed in v4.0
 

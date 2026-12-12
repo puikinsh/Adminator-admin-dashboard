@@ -3,7 +3,7 @@
 [data-vector-explorer] {
   .vector-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(230px, 1fr); gap: 20px; }
   .vector-map-head { align-items: center; flex-wrap: wrap; }
-  .vector-total { color: var(--t-muted); margin: 3px 0 0; font-size: 13px; font-variant-numeric: tabular-nums; }
+  .vector-total { min-height: 1.55em; color: var(--t-muted); margin: 3px 0 0; font-size: 13px; font-variant-numeric: tabular-nums; }
   .vector-filter { min-width: 154px; }
   .vector-stage { container-type: inline-size; position: relative; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--bg-hover); }
   [data-vmap] { height: 300px; height: clamp(190px, 52cqi, 60svh); }

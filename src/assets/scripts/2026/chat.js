@@ -14,6 +14,15 @@ function el(tag, className, value) {
   return node;
 }
 
+function updatePreview(preview, draft, last) {
+  if (draft) {
+    if (preview.firstElementChild) preview.lastChild.data = draft;
+    else preview.replaceChildren(el('strong', 'chat-draft-tag', 'Draft · '), draft);
+  } else if (last) {
+    preview.textContent = last.outgoing ? `You: ${last.body}` : last.body;
+  }
+}
+
 function row(thread, draft, selected) {
   const link = el('a', 'chat-conv');
   link.href = chatHref(thread.id);
@@ -35,8 +44,7 @@ function row(thread, draft, selected) {
     top.append(time);
   }
   const preview = el('span', 'chat-conv-preview');
-  if (draft) preview.append(el('strong', 'chat-draft-tag', 'Draft · '), draft);
-  else if (last) preview.textContent = last.outgoing ? `You: ${last.body}` : last.body;
+  updatePreview(preview, draft, last);
   const body = el('span', 'chat-conv-body');
   body.append(top, preview);
   link.append(avatar, body);
@@ -44,7 +52,7 @@ function row(thread, draft, selected) {
 }
 
 function renderMessages(host, thread) {
-  const records = document.createDocumentFragment();
+  const records = el('div', 'chat-history');
   let day = '';
   for (const message of thread.messages) {
     const date = new Date(message.at);
@@ -72,7 +80,7 @@ function renderMessages(host, thread) {
   }
   if (!thread.messages.length) records.append(el('p', 'chat-empty-history', `Start a conversation with ${thread.name}.`));
   host.replaceChildren(records);
-  host.scrollTop = host.scrollHeight;
+  host.scrollTop = 0;
 }
 
 function feedback(error) {
@@ -101,6 +109,7 @@ export function initChat() {
   let thread;
 
   function renderList() {
+    const focused = list.contains(document.activeElement) && document.activeElement.dataset.chatId;
     const filter = search.value.trim().toLowerCase();
     const conversations = threads.filter(item => item.messages.length || item.draft || pending.get(item.id)?.body);
     find('count').textContent = conversations.length;
@@ -109,6 +118,7 @@ export function initChat() {
     list.replaceChildren(...matches.map(item => row(item, pending.get(item.id)?.body ?? item.draft?.body,
       showSelection && item.id === thread?.id)));
     if (!matches.length) list.append(el('p', 'chat-no-matches', 'No matching conversations.'));
+    if (focused) list.querySelector(`[data-chat-id="${focused}"]`)?.focus({ preventScroll: true });
   }
 
   function render() {
@@ -167,7 +177,11 @@ export function initChat() {
     if (!thread?.writable) return;
     save();
     send.disabled = !input.value.trim();
-    renderList();
+    const preview = list.querySelector(`[data-chat-id="${thread.id}"] .chat-conv-preview`);
+    const last = thread.messages.at(-1);
+    // The first draft adds a conversation, and clearing its text removes it.
+    if (!last && (!preview || !input.value)) renderList();
+    else if (preview) updatePreview(preview, input.value, last);
   }
 
   function onSubmit(event) {
@@ -249,7 +263,14 @@ export function initChat() {
   }
 
   function onStorage(event) {
-    if (event.key?.startsWith(CHAT_KEY)) render();
+    if (!event.key?.startsWith(CHAT_KEY)) return;
+    if (!thread || event.key.startsWith(`${CHAT_KEY}${thread.id}:`)) {
+      render();
+      return;
+    }
+    // A draft in another conversation should leave the reader and composer alone.
+    threads = readChats(thread.id).map(item => item.id === thread.id ? thread : item);
+    renderList();
   }
 
   function onShow(event) {
@@ -261,7 +282,6 @@ export function initChat() {
 
   render();
   find('shell').hidden = false;
-  historyPane.scrollTop = historyPane.scrollHeight;
   const listeners = new window.AbortController();
   const options = { signal: listeners.signal };
   const unsubscribe = subscribeWorkspace(() => {
@@ -277,11 +297,7 @@ export function initChat() {
   }, options);
   pickerSearch.addEventListener('input', renderMembers, options);
   search.addEventListener('input', renderList, options);
-  splitView.addEventListener('change', () => {
-    const focused = list.contains(document.activeElement) && document.activeElement.dataset.chatId;
-    renderList();
-    if (focused) list.querySelector(`[data-chat-id="${focused}"]`)?.focus({ preventScroll: true });
-  }, options);
+  splitView.addEventListener('change', renderList, options);
   root.addEventListener('click', follow, options);
   input.addEventListener('input', onInput, options);
   input.addEventListener('keydown', onKey, options);

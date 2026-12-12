@@ -14,7 +14,10 @@
   visibility: hidden;
   transform: translateY(-4px);
   transition: opacity 180ms ease, transform 180ms ease, visibility 180ms;
-  overflow: hidden;
+  max-height: calc(100vh - 74px);
+  max-height: calc(100dvh - 74px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   z-index: 100;
 }
 .dd-wrap.is-open .dd-menu {
@@ -34,7 +37,7 @@
 }
 .dd-head svg { width: 14px; height: 14px; stroke: currentColor; stroke-width: 1.8; fill: none; color: var(--t-muted); }
 
-.dd-list { max-height: 320px; overflow-y: auto; }
+.dd-list { max-height: min(320px, max(100px, 100dvh - 175px)); overflow-y: auto; }
 .dd-list::-webkit-scrollbar { width: 4px; }
 .dd-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
 

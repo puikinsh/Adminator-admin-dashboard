@@ -93,8 +93,11 @@ describe('Shell', () => {
       setupShellDom({ active: 'datatable', crumbs: 'Components | Tables | Data' });
       mountShell();
       const openGroups = document.querySelectorAll('.nav-item-group.is-open');
-      // The Tables group should be open because datatable is one of its children.
-      expect(openGroups.length).toBeGreaterThan(0);
+      expect(openGroups).toHaveLength(1);
+      const toggle = openGroups[0].querySelector('button[data-nav-toggle]');
+      expect(toggle.getAttribute('aria-expanded')).toBe('true');
+      const menu = document.getElementById(toggle.getAttribute('aria-controls'));
+      expect(menu.querySelector('[aria-current="page"]').getAttribute('href')).toBe('datatable.html');
     });
 
     it('renders breadcrumb segments separated by chevron SVG', () => {

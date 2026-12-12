@@ -378,3 +378,21 @@
 }
 .cal-chip-more:hover { color: var(--primary); }
 
+
+@media (max-width: 1200px) {
+  /* Calendar */
+  .cal-shell { grid-template-columns: 240px 1fr; }
+  .cal-grid { grid-auto-rows: minmax(96px, 1fr); }
+}
+
+@media (max-width: 720px) {
+  /* ---- Calendar ---- */
+  .cal-shell { grid-template-columns: 1fr; }
+  .cal-toolbar { flex-wrap: wrap; gap: 10px; padding: 14px; }
+  .cal-toolbar-left { width: 100%; justify-content: space-between; }
+  .cal-views { order: 3; }
+  .cal-grid { grid-auto-rows: minmax(78px, 1fr); }
+  .cal-weekdays > div { padding: 8px 6px; font-size: 9px; letter-spacing: 0.1em; }
+  .cal-cell { padding: 5px; }
+  .cal-chip-time { display: none; }
+}

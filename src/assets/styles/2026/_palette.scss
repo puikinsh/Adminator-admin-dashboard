@@ -25,6 +25,7 @@ body.has-palette-open .palette-backdrop {
   width: 100%;
   max-width: 560px;
   max-height: 70vh;
+  max-height: 75dvh;
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: 14px;
@@ -189,5 +190,9 @@ body.has-palette-open .palette-backdrop {
   .palette-foot > span { display: none; }
   .palette-esc { min-width: 44px; min-height: 44px; }
   .palette-backdrop { padding-top: 6vh; }
+  .palette-input { font-size: 16px; }
+  .palette-result { grid-template-columns: 28px minmax(0, 1fr); gap: 0 10px; }
+  .palette-result-icon { grid-row: span 2; }
+  .palette-result-section { font-size: 9px; }
   .palette-foot { flex-wrap: wrap; gap: 10px; font-size: 10px; }
 }

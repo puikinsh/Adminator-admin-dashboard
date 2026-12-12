@@ -224,6 +224,18 @@ describe('palette.js', () => {
       expect(document.getElementById('themeToggle').innerHTML).toContain('circle cx="12"');
     });
 
+    it('offers the sidebar documentation destination once, in a new tab', () => {
+      const spy = vi.spyOn(window, 'open').mockImplementation(() => null);
+      open();
+      const input = document.querySelector('.palette-input');
+      input.value = 'Documentation';
+      input.dispatchEvent(new Event('input'));
+      const results = document.querySelectorAll('.palette-result');
+      expect(results).toHaveLength(1);
+      results[0].click();
+      expect(spy).toHaveBeenCalledWith('https://adminator.colorlib.com/docs/', '_blank', 'noopener');
+    });
+
     it('clicking a result with an external link opens window', () => {
       const spy = vi.spyOn(window, 'open').mockImplementation(() => null);
       open();

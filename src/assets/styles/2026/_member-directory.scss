@@ -1,5 +1,7 @@
 @use 'page-layout';
 
+[data-directory-demo]:empty { min-height: 75vh; }
+
 .md-card {
   padding: 0;
   overflow: hidden;

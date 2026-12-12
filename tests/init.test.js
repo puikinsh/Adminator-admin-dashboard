@@ -58,10 +58,22 @@ describe('init.js — initShellBehaviors', () => {
     beforeEach(() => {
       document.body.innerHTML = `
         <div class="nav-item-group" data-nav-group>
-          <a href="javascript:void(0)" data-nav-toggle>Tables</a>
+          <button data-nav-toggle>Tables</button>
+          <div class="nav-submenu"><a href="basic-table.html">Basic Table</a></div>
         </div>
       `;
       initShellBehaviors();
+    });
+
+    it('returns focus to the group on Escape and synchronizes its expanded state', () => {
+      const button = document.querySelector('[data-nav-toggle]');
+      button.click();
+      expect(button.getAttribute('aria-expanded')).toBe('true');
+      const child = document.querySelector('.nav-submenu a');
+      child.focus();
+      child.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+      expect(button.getAttribute('aria-expanded')).toBe('false');
+      expect(document.activeElement).toBe(button);
     });
 
     it('toggles is-open on the parent group when the trigger is clicked', () => {
@@ -152,10 +164,11 @@ describe('init.js — initShellBehaviors', () => {
   describe('mobile drawer', () => {
     beforeEach(() => {
       document.body.innerHTML = `
-        <button class="hamburger" data-drawer-open>≡</button>
+        <div class="main"><button class="hamburger" data-drawer-open>≡</button></div>
         <aside class="d-sidebar">
+          <button data-drawer-close>Close</button>
           <a href="email.html">Email</a>
-          <a href="javascript:void(0)" data-nav-toggle>Group</a>
+          <button data-nav-toggle>Group</button>
         </aside>
       `;
       initShellBehaviors();
@@ -168,6 +181,20 @@ describe('init.js — initShellBehaviors', () => {
     it('opens on hamburger click (adds has-drawer-open to body)', () => {
       document.querySelector('[data-drawer-open]').click();
       expect(document.body.classList.contains('has-drawer-open')).toBe(true);
+    });
+
+    it('moves focus into navigation, disables the page behind it and restores both on close', () => {
+      const trigger = document.querySelector('[data-drawer-open]');
+      const close = document.querySelector('[data-drawer-close]');
+      const main = document.querySelector('.main');
+      trigger.click();
+      expect(trigger.getAttribute('aria-expanded')).toBe('true');
+      expect(main.inert).toBe(true);
+      expect(document.activeElement).toBe(close);
+      close.click();
+      expect(document.activeElement).toBe(trigger);
+      expect(main.inert).toBe(false);
+      expect(trigger.getAttribute('aria-expanded')).toBe('false');
     });
 
     it('closes on backdrop click', () => {
@@ -188,9 +215,9 @@ describe('init.js — initShellBehaviors', () => {
       expect(document.body.classList.contains('has-drawer-open')).toBe(false);
     });
 
-    it('does NOT close when a javascript:void(0) toggle (nav-group) is clicked', () => {
+    it('stays open when a nav group is toggled', () => {
       document.querySelector('[data-drawer-open]').click();
-      document.querySelector('.d-sidebar a[href="javascript:void(0)"]').click();
+      document.querySelector('.d-sidebar [data-nav-toggle]').click();
       expect(document.body.classList.contains('has-drawer-open')).toBe(true);
     });
   });

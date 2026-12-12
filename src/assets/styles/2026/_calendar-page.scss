@@ -1,3 +1,5 @@
+@use 'calendar';
+@use 'fullcalendar';
 @use 'page-layout';
 
 [data-calendar-page] {
@@ -19,6 +21,7 @@
   .cal-toolbar-left { flex-wrap: wrap; gap: 10px; }
   .cal-month { font-size: clamp(16px, 2vw, 22px); white-space: normal; }
   [data-fc] { height: auto; min-width: 0; }
+  [data-fc]:empty { min-height: 60vh; }
   .cal-search {
     display: flex;
     flex-wrap: wrap;

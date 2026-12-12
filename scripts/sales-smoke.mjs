@@ -75,6 +75,13 @@ export async function checkSalesWorkflow(page) {
   const dialog = page.locator('[data-analyst-dialog]');
   await dialog.waitFor();
   assert((await dialog.locator('[data-analyst-answer]').textContent()).includes(revenue));
+  const viewport = page.viewportSize();
+  if (viewport.width === 390) {
+    await page.setViewportSize({ width: 640, height: 375 });
+    const send = await dialog.locator('[data-analyst-send]').boundingBox();
+    assert(send.y + send.height <= 375, 'The analyst composer fits in landscape');
+    await page.setViewportSize(viewport);
+  }
   const fullPage = await dialog.locator('[data-analyst-expand]').getAttribute('href');
   assertContext(new URL(fullPage, page.url()), filters);
   await page.keyboard.press('Escape');

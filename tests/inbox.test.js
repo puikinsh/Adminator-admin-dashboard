@@ -55,6 +55,15 @@ describe('Inbox', () => {
     expect(find('[data-mail-results]').textContent).toContain('No mail in Sent');
   });
 
+  it('keeps the active filters when replying or resuming from the reader', () => {
+    mount('?folder=inbox&q=Finance&unread=1&thread=invoice');
+    const reply = find('.reader-head a');
+    expect(reply.search).toBe('?reply=invoice&folder=inbox&q=Finance&unread=1');
+    const draft = saveDraft({ ...prepareDraft({ reply: 'invoice' }), body: 'Checking totals' });
+    window.dispatchEvent(new Event('pageshow'));
+    expect(find('.reader-head a').search).toBe(`?draft=${draft.id}&folder=inbox&q=Finance&unread=1`);
+  });
+
   it('archives a conversation and lets the user undo the move', () => {
     mount('?folder=inbox&thread=launch');
     find('[data-mail-archive]').click();

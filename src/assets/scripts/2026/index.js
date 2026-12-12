@@ -6,16 +6,15 @@
  *   2. Mount the shell (sidebar/topbar/footer) into the page placeholders.
  *   3. Wire shell behaviors (theme toggle, dropdowns, nav groups, todos).
  *
- * Each *-2026.html page has data-active + data-crumbs on <body> and three
+ * Each dashboard page has data-active + data-crumbs on <body> and three
  * placeholder divs ([data-shell-sidebar], [data-shell-topbar],
  * [data-shell-footer]) inside the .shell wrapper.
  */
 
-import '../../styles/2026/index.scss';
+import '../../styles/2026/_shared.scss';
 import { mountShell } from './Shell.js';
 import { initAccountMenu } from './account-menu.js';
 import { initShellBehaviors } from './init.js';
-import { initCharts } from './charts.js';
 import { initPalette } from './palette.js';
 
 function loadAnalyst() {
@@ -183,8 +182,10 @@ function start() {
     import(/* webpackChunkName: "dashboard-insights" */ './dashboard-insights.js')
       .then(({ initDashboardInsights }) => initDashboardInsights())
       .catch(() => showLoadError(dashboard));
-  } else {
-    initCharts();
+  } else if (document.querySelector('canvas[data-chart-key]')) {
+    import(/* webpackChunkName: "chart-runtime" */ './charts.js')
+      .then(({ initCharts }) => initCharts())
+      .catch(() => showLoadError(document.querySelector('.content') || document.body));
   }
   const offices = document.querySelector('[data-office-map]');
   if (offices) {

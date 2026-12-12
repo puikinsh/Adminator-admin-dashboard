@@ -1,12 +1,4 @@
 /* ============ EMAIL — 3-pane layout ============ */
-.mail-hero {
-  display: flex; justify-content: space-between; align-items: flex-end;
-  gap: 24px; margin-bottom: 20px;
-  animation: rise-in 600ms cubic-bezier(.2,.7,.2,1) both;
-}
-.mail-hero .hero-title { font-size: clamp(24px, 2.4vw, 28px); margin-bottom: 6px; }
-.mail-hero .hero-sub { font-size: 13.5px; }
-
 .mail-shell {
   display: grid;
   grid-template-columns: 220px minmax(320px, 1fr) minmax(0, 1.4fr);
@@ -17,7 +9,8 @@
   box-shadow: var(--shadow-card);
   overflow: hidden;
   height: calc(100vh - 240px);
-  min-height: 560px;
+  height: calc(100dvh - 240px);
+  min-height: 340px;
   animation: rise-in 600ms cubic-bezier(.2,.7,.2,1) both;
   animation-delay: 80ms;
 }
@@ -281,12 +274,6 @@
   font-size: 12px;
   flex-shrink: 0;
 }
-.ma-1 { background: linear-gradient(135deg, var(--primary), var(--purple)); }
-.ma-2 { background: linear-gradient(135deg, var(--success), var(--teal)); }
-.ma-3 { background: linear-gradient(135deg, var(--danger), var(--warning)); }
-.ma-4 { background: linear-gradient(135deg, var(--info), var(--primary-light)); }
-.ma-5 { background: linear-gradient(135deg, var(--orange), var(--pink)); }
-.ma-6 { background: linear-gradient(135deg, var(--purple), var(--pink)); }
 
 .mail-row-body { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .mail-row-top {
@@ -596,4 +583,3 @@
 }
 .reader-replybar .reply-send:hover { background: var(--primary-dark); }
 .reader-replybar .reply-send svg { width: 14px; height: 14px; stroke: currentColor; stroke-width: 2; fill: none; }
-

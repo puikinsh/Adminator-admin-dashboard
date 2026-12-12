@@ -71,6 +71,19 @@ describe('Compose', () => {
     expect(find('form').elements.body.value).toBe('See my notes tomorrow.');
   });
 
+  it('preserves search and unread filters when leaving a reply after reload', () => {
+    mount('?reply=invoice&folder=inbox&q=Finance&unread=1');
+    input('body', 'Check totals');
+    mount(location.search);
+    const target = 'email.html?folder=inbox&thread=invoice&q=Finance&unread=1';
+    expect(find('back').getAttribute('href')).toBe(target);
+    find('close').click();
+    expect(navigate).toHaveBeenLastCalledWith(target);
+    mount(location.search);
+    submit();
+    expect(navigate).toHaveBeenLastCalledWith('email.html?folder=sent&thread=invoice');
+  });
+
   it('sends once, consumes the draft, and refuses to revive a cached editor after delivery', () => {
     mount('?reply=launch');
     input('body', 'Approved.');

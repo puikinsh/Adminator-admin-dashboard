@@ -76,9 +76,8 @@
   font-size: 13px;
   color: var(--t-muted);
   font-weight: 500;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.3;
+  text-wrap: balance;
 }
 
 .kpi-value {
@@ -102,7 +101,7 @@
 .kpi-compare {
   display: flex; align-items: center; gap: 7px;
   font-size: 12px;
-  color: var(--t-light);
+  color: var(--t-muted);
   font-weight: 500;
   padding-top: 12px;
   border-top: 1px dashed var(--border-soft);
@@ -116,17 +115,16 @@
   letter-spacing: -0.01em;
 }
 .kpi-compare svg {
+  flex-shrink: 0;
   width: 11px; height: 11px;
   stroke: currentColor;
   stroke-width: 2.2;
   fill: none;
-  flex-shrink: 0;
 }
 .kpi-compare .up   { color: var(--success); }
 .kpi-compare .down { color: var(--danger); }
 .kpi-compare .flat { color: var(--purple); }
 .kpi-compare .info { color: var(--info); }
-.kpi-compare .sep { color: var(--t-light); opacity: 0.45; font-weight: 400; }
 
 .kpi-pill {
   font-family: 'JetBrains Mono', monospace;
@@ -143,6 +141,21 @@
 .kpi-pill.flat { background: var(--purple-soft);  color: var(--purple); }
 .kpi-pill.info { background: var(--info-soft);    color: var(--info); }
 .kpi-pill svg { width: 10px; height: 10px; stroke: currentColor; stroke-width: 2.5; fill: none; }
+
+/* Keep the label intact when four tiles fit but the trend needs its own space. */
+@container page (900px <= width < 1120px) {
+  .kpi-card {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 14px 6px;
+    padding-inline: 16px;
+  }
+  .kpi-top { display: contents; }
+  .kpi-identity, .kpi-compare { grid-column: 1 / -1; }
+  .kpi-pill { grid-column: 2; grid-row: 2; }
+  .kpi-card .kpi-value { grid-column: 1; grid-row: 2; font-size: 36px; }
+}
 
 /* Site Visits regional + radials */
 .sv-regions {
@@ -239,7 +252,7 @@
 }
 
 /* Monthly chart */
-.monthly-chart { height: 240px; height: clamp(240px, 22cqi, 385px); }
+.monthly-chart { height: 240px; height: clamp(240px, 44cqi, 385px); }
 .chart-svg { width: 100%; height: auto; display: block; }
 .chart-svg .grid-line { stroke: var(--border-soft); stroke-width: 1; stroke-dasharray: 2 4; }
 .chart-svg .axis-label { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; fill: var(--t-light); letter-spacing: 0.04em; }
@@ -253,12 +266,16 @@
 }
 .chart-svg .dot-peak { fill: var(--primary); stroke: var(--bg-card); stroke-width: 3; opacity: 0; animation: fade-in 600ms ease 1400ms forwards; }
 
+#monthly-stats { container: monthly / inline-size; }
 .monthly-footer {
-  display: grid; grid-template-columns: repeat(4, 1fr);
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 18px;
   padding-top: 18px;
   border-top: 1px solid var(--border-soft);
-  margin-top: 18px;
+  margin: 18px 0 0;
+}
+@container monthly (min-width: 440px) {
+  .monthly-footer { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 .stat-cell {
   display: flex; flex-direction: column; gap: 4px;
@@ -512,4 +529,3 @@
 .sv-region:focus-visible { outline: 2px solid var(--primary); outline-offset: 4px; border-radius: 2px; }
 .card-head .insight-select { width: auto; max-width: 100%; min-height: 44px; padding-block: 9px; }
 .monthly-footer .stat-cell-value { margin: 0; }
-#monthly-stats .monthly-footer { grid-template-columns: repeat(auto-fit, minmax(88px, 1fr)); margin-bottom: 0; }

@@ -33,6 +33,7 @@
 }
 .au-source { gap: 12px; }
 .au-source h2 { font-size: 16px; }
+[data-snapshot-date] { min-height: 1.55em; }
 .au-source p, .au-note, .au-time, .au-local, .au-asof { color: var(--t-muted); font-size: 12px; }
 .au-symbol {
   display: grid;
@@ -51,6 +52,10 @@
 .au-link, .au-control { font-size: 12px; font-weight: 600; color: var(--primary); }
 .au-link { flex: none; }
 .au-link:hover, .au-control:hover { text-decoration: underline; }
+
+/* Keep the history panel in place until the default rules render. */
+.au-rules:empty { min-height: 9.5rem; }
+[data-review-queue]:empty, [data-run-history]:empty { min-height: 5.75rem; }
 .au-columns { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: start; gap: 20px; margin-top: 20px; }
 .au-card { padding: 0; }
 .au-section-head { padding: 18px var(--au-padding); min-height: 66px; border-bottom: 1px solid var(--border-soft); }
@@ -122,6 +127,7 @@
   .au-columns { margin-top: 16px; gap: 16px; }
   .au-section-head { min-height: 55px; }
   .au-section-head, .au-rule, .au-flag { padding-block: 13px; }
+  .au-rules:empty { min-height: 13rem; }
   .au-rule { grid-template-columns: minmax(0, 1fr); }
   .au-controls { grid-column: 1; grid-row: auto; }
   .au-run-summary { gap: 8px; }

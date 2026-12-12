@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import template from '../src/chat.html?raw';
 import { initChat } from '../src/assets/scripts/2026/chat.js';
 import { setMemberStatus } from '../src/assets/scripts/2026/workspace-store.js';
-import { readChats, saveChatDraft, sendChatDraft } from '../src/assets/scripts/2026/chat-store.js';
+import { CHAT_KEY, readChats, saveChatDraft, sendChatDraft } from '../src/assets/scripts/2026/chat-store.js';
 
 const find = name => document.querySelector(`[data-chat-${name}]`);
 const threadLink = id => find('list').querySelector(`[data-chat-id="${id}"]`);
@@ -48,6 +48,26 @@ describe('Team chat', () => {
     splitView.matches = false;
     splitView.dispatchEvent(new Event('change'));
     expect(threadLink('sara').hasAttribute('aria-current')).toBe(false);
+  });
+
+  it('edits one preview without replacing the conversation list or losing the active history', () => {
+    mount('?thread=sara');
+    const peer = threadLink('leo');
+    const active = threadLink('sara');
+    const message = find('messages').querySelector('article');
+    type('input', 'Hello');
+    expect(threadLink('sara')).toBe(active);
+    expect(threadLink('leo')).toBe(peer);
+    expect(active.textContent).toContain('Draft · Hello');
+    type('input', '');
+    expect(active.textContent).toContain('Calendar invite');
+    saveChatDraft('leo', null, 'Peer draft');
+    window.dispatchEvent(new StorageEvent('storage', { key: `${CHAT_KEY}leo:draft` }));
+    expect(threadLink('leo').textContent).toContain('Peer draft');
+    expect(find('messages').querySelector('article')).toBe(message);
+    type('input', 'Continuing here');
+    type('search', 'Sara');
+    expect(threadLink('sara').textContent).toContain('Continuing here');
   });
 
   it('searches contacts and restores conversation list and focus using Back', async () => {
@@ -139,6 +159,10 @@ describe('Team chat', () => {
     expect(find('messages').textContent).toContain('Start a conversation');
     expect(threadLink('USR-1033')).toBeNull();
     expect(get('USR-1033')).toBeUndefined();
+    type('input', 'First draft');
+    expect(threadLink('USR-1033').textContent).toContain('First draft');
+    type('input', '');
+    expect(threadLink('USR-1033')).toBeNull();
     type('input', 'Could you review the report?');
     expect(threadLink('USR-1033').textContent).toContain('Draft');
     mount('?thread=USR-1033');

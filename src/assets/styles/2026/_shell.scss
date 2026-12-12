@@ -94,6 +94,8 @@
 .nav-badge.new { background: var(--success-soft); color: var(--success); }
 
 /* Dropdown nav items */
+button.nav-link { width: 100%; text-align: start; }
+.nav-item-group:not(.is-open) .nav-submenu { visibility: hidden; }
 .nav-item-group .nav-link .chev {
   width: 11px; height: 11px; margin-left: auto;
   transition: transform 200ms ease;
@@ -179,6 +181,7 @@
   margin-right: 4px;
   transition: background 160ms;
 }
+.brand .hamburger { margin: 0 0 0 auto; }
 .hamburger:hover { background: var(--bg-hover); }
 .hamburger svg { width: 20px; height: 20px; }
 

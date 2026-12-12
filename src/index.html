@@ -1,18 +1,18 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Inter+Tight:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
-    <title>Dashboard · 2026 Redesign Preview</title>
+    <title>Dashboard · Adminator</title>
     <script>
       (function () {
         try {
           var saved = localStorage.getItem('dash26-theme');
           var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-          document.documentElement.setAttribute('data-theme', saved || (prefersDark ? 'dark' : 'light'));
+          document.documentElement.setAttribute('data-theme', saved === 'dark' || saved === 'light' ? saved : (prefersDark ? 'dark' : 'light'));
         } catch (e) {
           document.documentElement.setAttribute('data-theme', 'light');
         }
@@ -30,7 +30,7 @@
           <div class="hero-text">
             <span class="eyebrow" id="heroDate">Thursday · April 23 · 2026</span>
             <h1 class="hero-title">Welcome back, <span class="accent" data-account-greeting>John</span></h1>
-            <p class="hero-sub">Total visits are <strong>+10%</strong> week over week, unique visitors steady, and bounce rate holding at 33%. Two new regions came online overnight.</p>
+            <p class="hero-sub">Visits rose <strong>10.7%</strong> this week while page views fell 7.1%. The bounce rate held at 33%.</p>
           </div>
           <div class="hero-actions">
             <a class="btn btn--ghost" href="analyst.html" data-analyst-open>
@@ -56,13 +56,13 @@
               </div>
               <span class="kpi-pill up">
                 <svg viewBox="0 0 24 24"><path d="M7 17l10-10M7 7h10v10"/></svg>
-                +10%
+                +10.7%
               </span>
             </div>
             <div class="kpi-value">1.24<sup>M</sup></div>
             <div class="kpi-compare">
               <svg class="up" viewBox="0 0 24 24"><path d="M7 17l10-10M7 7h10v10"/></svg>
-              up from <strong>1.12M</strong> <span class="sep">·</span> last week
+              Last week <strong>1.12M</strong>
             </div>
           </article>
 
@@ -76,13 +76,13 @@
               </div>
               <span class="kpi-pill down">
                 <svg viewBox="0 0 24 24"><path d="M7 7l10 10M7 17h10V7"/></svg>
-                −7%
+                −7.1%
               </span>
             </div>
             <div class="kpi-value">4.08<sup>M</sup></div>
             <div class="kpi-compare">
               <svg class="down" viewBox="0 0 24 24"><path d="M7 7l10 10M7 17h10V7"/></svg>
-              down from <strong>4.39M</strong> <span class="sep">·</span> last week
+              Last week <strong>4.39M</strong>
             </div>
           </article>
 
@@ -95,14 +95,14 @@
                 <div class="kpi-label">Unique visitors</div>
               </div>
               <span class="kpi-pill flat">
-                <svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>
-                ~12%
+                <svg viewBox="0 0 24 24"><path d="M7 17l10-10M7 7h10v10"/></svg>
+                +0.8%
               </span>
             </div>
             <div class="kpi-value">842<sup>K</sup></div>
             <div class="kpi-compare">
-              <svg class="flat" viewBox="0 0 24 24"><path d="M5 12h14"/></svg>
-              holding around <strong>835K</strong> <span class="sep">·</span> last week
+              <svg class="flat" viewBox="0 0 24 24"><path d="M7 17l10-10M7 7h10v10"/></svg>
+              Last week <strong>835K</strong>
             </div>
           </article>
 
@@ -122,7 +122,7 @@
             <div class="kpi-value">33<sup>%</sup></div>
             <div class="kpi-compare">
               <svg class="info" viewBox="0 0 24 24"><path d="M5 12h14"/></svg>
-              matching <strong>33%</strong> <span class="sep">·</span> last week
+              Last week <strong>33%</strong>
             </div>
           </article>
         </section>

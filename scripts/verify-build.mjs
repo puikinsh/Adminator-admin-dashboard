@@ -7,9 +7,12 @@ import { JSDOM } from 'jsdom';
 
 const root = resolve(fileURLToPath(new URL('../dist/', import.meta.url)));
 const pages = (await readdir(new URL('../src/', import.meta.url))).filter(file => file.endsWith('.html'));
-const initial = new Set();
+const sizes = new Map();
+let largestRaw = 0;
+let largestGzip = 0;
 assert(pages.length > 0, 'Expected page templates in src/');
 for (const page of pages) {
+  const initial = new Set();
   const dom = new JSDOM(await readFile(resolve(root, page), 'utf8'));
   try {
     const assets = [...dom.window.document.querySelectorAll('script[src], link[rel="stylesheet"][href], img[src]')];
@@ -24,16 +27,24 @@ for (const page of pages) {
   } finally {
     dom.window.close();
   }
+  // Each HTML document has its own entry cost. Count shared files once per
+  // document and keep the original budgets on every page, including its CSS.
+  let raw = 0;
+  let gzip = 0;
+  for (const file of initial) {
+    if (!sizes.has(file)) {
+      const data = await readFile(file);
+      sizes.set(file, { bytes: data.length, compressed: gzipSync(data).length });
+    }
+    const { bytes, compressed } = sizes.get(file);
+    raw += bytes;
+    gzip += compressed;
+  }
+  if (process.argv.includes('--budget')) {
+    assert(raw <= 140 * 1024, `${page}: initial assets exceed 140 KiB: ${raw} bytes`);
+    assert(gzip <= 35 * 1024, `${page}: initial gzip assets exceed 35 KiB: ${gzip} bytes`);
+  }
+  largestRaw = Math.max(largestRaw, raw);
+  largestGzip = Math.max(largestGzip, gzip);
 }
-let raw = 0;
-let gzip = 0;
-for (const file of initial) {
-  const data = await readFile(file);
-  raw += data.length;
-  gzip += gzipSync(data).length;
-}
-if (process.argv.includes('--budget')) {
-  assert(raw <= 140 * 1024, `Initial assets exceed 140 KiB: ${raw} bytes`);
-  assert(gzip <= 35 * 1024, `Initial gzip assets exceed 35 KiB: ${gzip} bytes`);
-}
-console.log(`Verified ${pages.length} pages and local asset references; initial JS/CSS: ${(raw / 1024).toFixed(1)} KiB (${(gzip / 1024).toFixed(1)} KiB gzip).`);
+console.log(`Verified ${pages.length} pages and local asset references. Maximum initial JS/CSS: ${(largestRaw / 1024).toFixed(1)} KiB (${(largestGzip / 1024).toFixed(1)} KiB gzip).`);

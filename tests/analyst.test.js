@@ -34,12 +34,16 @@ describe('sales analyst', () => {
   it('stops a local response and retries the same question without duplicating it', async () => {
     vi.useFakeTimers();
     const host = setup();
+    const field = host.querySelector('textarea');
+    field.value = 'Draft question';
     host.querySelector('[data-analyst-suggestion]').click();
+    expect(field.value).toBe('Draft question');
     expect(host.querySelector('[data-analyst-stop]').hidden).toBe(false);
     host.querySelector('[data-analyst-stop]').click();
     await vi.runAllTimersAsync();
     expect(host.querySelector('[data-analyst-retry]')).toBeTruthy();
     host.querySelector('[data-analyst-retry]').click();
+    expect(field.value).toBe('Draft question');
     await vi.runAllTimersAsync();
     expect(host.querySelectorAll('.analyst-user')).toHaveLength(1);
     expect(host.querySelectorAll('[data-analyst-answer]')).toHaveLength(2);
@@ -58,6 +62,7 @@ describe('sales analyst', () => {
     field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
     await vi.runAllTimersAsync();
     expect(host.querySelector('.analyst-user').textContent).toBe('How many orders?');
+    expect(field.value).toBe('');
     expect(host.querySelectorAll('[data-analyst-answer]')[1].textContent).toContain('Order count');
   });
 

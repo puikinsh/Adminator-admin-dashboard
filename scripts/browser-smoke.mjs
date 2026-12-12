@@ -61,6 +61,11 @@ try {
           const expected = [];
           if (await page.locator('canvas[data-chart-key]').count()) {
             expected.push('chartjs');
+            if (file === 'index.html') {
+              await page.locator('[data-dashboard-insights][data-ready="true"]').waitFor();
+              if (width === 390) assert(!features.has('chartjs'), 'Chart.js loaded while offscreen');
+              await page.locator('[data-chart-key="dashboard-monthly"]').scrollIntoViewIfNeeded();
+            }
             await page.waitForFunction(() => [...document.querySelectorAll('canvas[data-chart-key]')].every(canvas => {
               const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
               return pixels.some((value, index) => index % 4 === 3 && value > 0);

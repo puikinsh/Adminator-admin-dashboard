@@ -263,6 +263,7 @@ export async function initCharts(overrides = {}) {
       existing.update();
       return existing;
     }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) config.options.animation = false;
     const chart = new Chart(canvas, config);
     instances.set(canvas, chart);
     return chart;

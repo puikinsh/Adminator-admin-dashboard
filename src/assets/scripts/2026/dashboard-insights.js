@@ -57,13 +57,27 @@ export async function initDashboardInsights() {
   showMonth();
   month.addEventListener('change', showMonth);
   month.disabled = false;
-  try {
-    charts = await initCharts({
-      'dashboard-monthly': tokens => SEEDS['dashboard-monthly'](tokens, Number(month.value)),
-    });
-  } catch {
-    canvas.parentElement.hidden = true;
-    root.querySelector('[data-month-chart-notice]').hidden = false;
+  async function loadChart() {
+    try {
+      charts = await initCharts({
+        'dashboard-monthly': tokens => SEEDS['dashboard-monthly'](tokens, Number(month.value)),
+      });
+    } catch {
+      canvas.parentElement.hidden = true;
+      root.querySelector('[data-month-chart-notice]').hidden = false;
+    }
+  }
+
+  // On narrow layouts the monthly chart sits several screens below the totals.
+  if (window.IntersectionObserver) {
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      observer.disconnect();
+      loadChart();
+    }, { rootMargin: '200px 0px' });
+    observer.observe(canvas.parentElement);
+  } else {
+    await loadChart();
   }
   root.dataset.ready = 'true';
 }

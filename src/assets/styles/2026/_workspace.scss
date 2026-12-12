@@ -1,6 +1,7 @@
 @use 'page-layout';
 
 [data-workspace] [hidden] { display: none; }
+[data-ws-directory]:empty { min-height: 75vh; }
 
 .ws-header {
   display: flex;

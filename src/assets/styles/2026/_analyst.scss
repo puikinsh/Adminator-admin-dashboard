@@ -300,6 +300,7 @@
 }
 
 .analyst-dialog .analyst-thread {
+  overflow: visible;
   border: 0;
   border-radius: 0;
   box-shadow: none;
@@ -309,6 +310,15 @@
   flex: 1;
   min-height: 100px;
   max-height: none;
+}
+
+@media (max-height: 500px) {
+  .analyst-dialog {
+    .analyst-dialog-head, .analyst-heading, .analyst-composer { padding: 8px 14px; }
+    .analyst-prompts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-bottom: 8px; }
+    .analyst-prompt { padding: 4px; line-height: 1.25; text-wrap: balance; }
+    .analyst-history { min-height: 84px; padding: 12px 14px; }
+  }
 }
 
 .analyst-thread [hidden],
@@ -346,6 +356,7 @@
 }
 
 @include page-layout.compact(48rem, 1050px) {
+  [data-analyst-page] > p:only-child { min-height: 75vh; }
   .analyst-layout { grid-template-columns: minmax(0, 1fr); }
 
   .analyst-details { grid-template-columns: minmax(100px, auto) 1fr; gap: 6px 12px; }
@@ -360,5 +371,6 @@
   .analyst-context { padding: 14px; }
 
   .analyst-answer { padding: 13px; }
+  .analyst-input-row textarea { font-size: 16px; }
   .analyst-bar-row { gap: 5px; font-size: 11px; }
 }

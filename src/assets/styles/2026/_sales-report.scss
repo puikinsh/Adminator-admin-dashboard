@@ -31,6 +31,7 @@
 
 .sales-toolbar {
   align-items: end;
+  label:first-child { flex-basis: 200px; }
   gap: 8px 16px;
   border-block: 1px solid var(--border);
   padding-block: 14px;
@@ -66,7 +67,7 @@
 
   > span, > small { color: var(--t-muted); }
   > span { font-size: 13px; font-weight: 600; }
-  > small { font-size: 12px; }
+  > small { font-size: 12px; min-height: 1.55em; }
 
   strong {
     color: var(--t-base);
@@ -88,7 +89,7 @@
   color: var(--t-muted);
   font-size: 12px;
 
-  span { display: inline-flex; align-items: center; gap: 6px; }
+  span { display: inline-flex; align-items: center; gap: 6px; min-height: 1.55em; }
 
   span::before {
     content: '';
@@ -123,6 +124,7 @@
 
 .sales-chart-days {
   display: grid;
+  min-height: calc(var(--plot-height) + 45px);
   grid-template-columns: repeat(7, minmax(0, 1fr));
   background: linear-gradient(to bottom, var(--border) 1px, transparent 1px) left top / 100% calc(var(--plot-height) / 2) repeat-y;
 }
@@ -169,8 +171,13 @@
   small { color: var(--t-muted); font-weight: 400; }
 }
 
+/* Reserve the first screen of rows while the report module loads. */
+.sales-report:not([data-ready]) .sales-orders { min-height: 60vh; }
+
 .sales-orders {
   scroll-margin-top: 80px;
+
+  .sales-subtitle { min-height: 1.55em; }
 
   .sales-section-head { padding-bottom: 16px; }
 }
@@ -244,4 +251,8 @@
   .sales-axis { min-width: 0; font-size: 9px; }
   .sales-tick { font-size: 10px; }
   .sales-tick small { font-size: 9px; }
+}
+
+@include page-layout.compact(24rem, 416px) {
+  .sales-kpi:not(:first-child) small { min-height: 3.1em; }
 }

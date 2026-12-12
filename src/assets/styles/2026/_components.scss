@@ -5,6 +5,9 @@
   padding: 32px var(--page-gutter) 24px;
 }
 
+// Reserve the topbar while the deferred shell script starts.
+[data-shell-topbar] { height: 60px; }
+
 /* Hero */
 .hero {
   display: flex; justify-content: space-between; align-items: flex-end;
@@ -88,7 +91,6 @@
   grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: 20px;
   animation: rise-in 600ms cubic-bezier(.2,.7,.2,1) both;
-  animation-delay: 260ms;
 }
 .grid > * { min-width: 0; }
 .col-6 { grid-column: span 6; }
@@ -142,3 +144,19 @@
 .tag.t-unavail   { background: var(--danger-soft);  color: var(--danger); }
 .tag.t-active    { background: var(--success-soft); color: var(--success); }
 .tag.t-info      { background: var(--info-soft);    color: var(--info); }
+
+/* Shared by Mail, Chat and the avatar examples. */
+.mail-hero {
+  display: flex; justify-content: space-between; align-items: flex-end;
+  gap: 24px; margin-bottom: 20px;
+  animation: rise-in 600ms cubic-bezier(.2,.7,.2,1) both;
+}
+.mail-hero .hero-title { font-size: clamp(24px, 2.4vw, 28px); margin-bottom: 6px; }
+.mail-hero .hero-sub { font-size: 13.5px; }
+
+.ma-1 { background: linear-gradient(135deg, var(--primary), var(--purple)); }
+.ma-2 { background: linear-gradient(135deg, var(--success), var(--teal)); }
+.ma-3 { background: linear-gradient(135deg, var(--danger), var(--warning)); }
+.ma-4 { background: linear-gradient(135deg, var(--info), var(--primary-light)); }
+.ma-5 { background: linear-gradient(135deg, var(--orange), var(--pink)); }
+.ma-6 { background: linear-gradient(135deg, var(--purple), var(--pink)); }

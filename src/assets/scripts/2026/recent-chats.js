@@ -59,7 +59,7 @@ export function initQuickChat(host) {
   const options = { signal: controller.signal };
   window.addEventListener('pageshow', event => { if (event.persisted) render(); }, options);
   window.addEventListener('storage', event => {
-    if (event.key?.startsWith(CHAT_KEY)) render();
+    if (event.key?.startsWith(CHAT_KEY) && event.key.includes(':message:')) render();
   }, options);
   return () => { controller.abort(); unsubscribe(); };
 }

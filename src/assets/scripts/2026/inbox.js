@@ -25,8 +25,11 @@ function mailUrl({ folder, thread, query, unread }) {
   return `email.html?${params}`;
 }
 
-function composeUrl(key, id, folder) {
-  return `compose.html?${new URLSearchParams({ [key]: id, folder })}`;
+function composeUrl(key, id, page) {
+  const params = new URLSearchParams({ [key]: id, folder: page.folder });
+  if (page.query) params.set('q', page.query);
+  if (page.unread) params.set('unread', '1');
+  return `compose.html?${params}`;
 }
 
 function el(tag, className, value) {
@@ -66,7 +69,7 @@ function tags(labels) {
 function rowLink(row, page, draft) {
   const link = el('a', 'mail-row');
   if (page.folder === 'drafts') {
-    link.href = composeUrl('draft', row.id, 'drafts');
+    link.href = composeUrl('draft', row.id, page);
   } else {
     link.href = mailUrl({ ...page, thread: row.threadId });
     link.dataset.thread = row.threadId;
@@ -153,7 +156,7 @@ function renderThread(reader, thread, draft, page) {
   const subject = el('h2', 'reader-subject', thread.subject || '(No subject)');
   subject.tabIndex = -1;
   const reply = el('a', 'btn btn--primary inbox-compose', draft ? 'Resume draft' : 'Reply');
-  reply.href = draft ? composeUrl('draft', draft.id, page.folder) : composeUrl('reply', thread.id, page.folder);
+  reply.href = draft ? composeUrl('draft', draft.id, page) : composeUrl('reply', thread.id, page);
   const actions = el('div', 'inbox-reader-actions');
   actions.append(tags(thread.labels), starButton(thread.id, thread.subject, thread.starred), reply);
   head.append(subject, actions);

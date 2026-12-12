@@ -11,6 +11,8 @@ export async function checkMail(page, base) {
   const message = editor.getByRole('textbox', { name: 'Message', exact: true });
   const inboxReady = page.locator('[data-inbox-page][data-ready="true"]');
 
+  const search = page.getByRole('searchbox', { name: 'Search mail' });
+  await search.fill(subject);
   await row.click();
   await reader.getByRole('link', { name: 'Reply', exact: true }).click();
   await message.fill(reply);
@@ -27,6 +29,8 @@ export async function checkMail(page, base) {
 
   const back = reader.getByRole('link', { name: 'Back to list' });
   if (await back.isVisible()) await back.click();
+  await search.waitFor();
+  assert.equal(await search.inputValue(), subject);
   await folders.getByRole('link', { name: 'Drafts', exact: true }).click();
   await row.click();
   assert.equal(await message.inputValue(), reply);
@@ -46,7 +50,6 @@ export async function checkMail(page, base) {
   assert.equal(await row.count(), 0, 'Sending removes the reply draft');
 
   await folders.getByRole('link', { name: 'Inbox', exact: true }).click();
-  const search = page.getByRole('searchbox', { name: 'Search mail' });
   await search.fill('no matching conversation test');
   assert.equal(await results.getByRole('link').count(), 0);
   await search.fill(subject);

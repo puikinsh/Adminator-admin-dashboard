@@ -47,8 +47,49 @@ if (manifest.MINIFY) {
   };
 }
 
+// Link the extracted page stylesheet before first paint. The JS still loads
+// through the mount checks, and webpack reuses the existing stylesheet link.
+const pageStyles = {
+  index: 'dashboard-tasks',
+  sales: 'sales-report',
+  usage: 'ai-usage',
+  automations: 'automations',
+  analyst: 'sales-analyst',
+  email: 'mail-inbox',
+  compose: 'mail-compose',
+  calendar: 'calendar-page',
+  chat: 'team-chat',
+  charts: 'chart-explorer',
+  forms: 'profile-form',
+  ui: 'ui-elements',
+  buttons: 'button-playground',
+  'basic-table': 'basic-table',
+  workspace: 'workspace',
+  datatable: 'member-directory',
+  'google-maps': 'office-map',
+  'vector-maps': 'vector-explorer',
+  blank: 'page-starter',
+  signin: 'auth-forms',
+  signup: 'auth-forms',
+};
 
-// Every page is now a 2026 page. They all get the 2026 bundle and nothing else.
+const linkPageStyles = {
+  apply(compiler) {
+    compiler.hooks.compilation.tap('PageStyles', compilation => {
+      const hooks = HtmlWebpackPlugin.getHooks(compilation);
+      hooks.beforeAssetTagGeneration.tap('PageStyles', data => {
+        const name = pageStyles[path.basename(data.outputName, '.html')];
+        if (!name) return data;
+        const chunk = compilation.namedChunks.get(name);
+        const stylesheet = [...(chunk?.files ?? [])].find(file => file.endsWith('.css'));
+        if (!stylesheet) throw new Error(`Missing page styles for ${data.outputName}`);
+        data.assets.css.push(data.assets.publicPath + stylesheet);
+        return data;
+      });
+    });
+  },
+};
+
 module.exports = Object.keys(titles).map(title => {
   return new HtmlWebpackPlugin({
     template: path.join(manifest.paths.src, `${title}.html`),
@@ -59,3 +100,5 @@ module.exports = Object.keys(titles).map(title => {
     minify,
   });
 });
+
+if (manifest.IS_PRODUCTION) module.exports.push(linkPageStyles);

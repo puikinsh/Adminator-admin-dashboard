@@ -24,6 +24,18 @@ export async function checkChat(page, base) {
   assert.equal(await conversation('Leo Reyes').isVisible(), false);
   await search.fill('');
   await openConversation('Sara Kim');
+  const viewport = page.viewportSize();
+  if (viewport.width > 720) {
+    await page.setViewportSize({ width: 1024, height: 600 });
+    await page.waitForFunction(() => {
+      const timeline = document.querySelector('[data-chat-messages]');
+      const latest = timeline.querySelector('article:last-child');
+      return latest.getBoundingClientRect().bottom <= timeline.getBoundingClientRect().bottom + 1;
+    });
+    const send = await chat.getByRole('button', { name: 'Send', exact: true }).boundingBox();
+    assert(send.y + send.height <= 600, 'The chat composer fits on shorter laptop screens');
+    await page.setViewportSize(viewport);
+  }
   await composer.fill(review);
   await openConversation('Leo Reyes');
   assert.equal(await composer.inputValue(), '', 'A conversation opens its own draft');

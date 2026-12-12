@@ -137,7 +137,6 @@ function mount(host, filters, inPanel = false) {
     const controller = new AbortController();
     pending = controller;
     setBusy(true);
-    input.value = '';
     card.textContent = 'Preparing answer…';
     status.textContent = 'Preparing answer.';
     history.scrollTop = history.scrollHeight;
@@ -179,7 +178,10 @@ function mount(host, filters, inPanel = false) {
   }
   function submitQuestion() {
     const question = input.value.trim();
-    if (question && !pending) respond(question);
+    if (question && !pending) {
+      input.value = '';
+      respond(question);
+    }
     input.focus();
   }
   composer.addEventListener('submit', event => {

@@ -121,18 +121,18 @@ function renderNavLink(item, activeKey) {
 }
 
 function renderNavGroup(item, activeKey) {
-  const open = item.children.some((c) => c.key === activeKey) ? ' is-open' : '';
+  const active = item.children.some(child => child.key === activeKey);
   const submenu = item.children
-    .map((c) => `<a href="${c.href}">${c.text}</a>`)
+    .map(child => `<a href="${child.href}"${child.key === activeKey ? ' class="is-active" aria-current="page"' : ''}>${child.text}</a>`)
     .join('');
   return `
-    <div class="nav-item-group${open}" data-nav-group>
-      <a class="nav-link" href="javascript:void(0)" aria-label="${item.text}" data-nav-toggle>
+    <div class="nav-item-group${active ? ' is-open' : ''}" data-nav-group>
+      <button type="button" class="nav-link" aria-label="${item.text}" aria-expanded="${active}" aria-controls="nav-${item.key}" data-nav-toggle>
         <svg viewBox="0 0 24 24">${item.icon}</svg>
         <span>${item.text}</span>
         ${CHEV}
-      </a>
-      <div class="nav-submenu">${submenu}</div>
+      </button>
+      <div class="nav-submenu" id="nav-${item.key}">${submenu}</div>
     </div>`;
 }
 
@@ -141,7 +141,7 @@ function renderSection(section, activeKey) {
     item.children ? renderNavGroup(item, activeKey) : renderNavLink(item, activeKey)
   )).join('');
   return `
-    <nav class="nav-section">
+    <nav class="nav-section" aria-label="${section.label}">
       <div class="nav-label">${section.label}</div>
       ${items}
     </nav>`;
@@ -150,13 +150,16 @@ function renderSection(section, activeKey) {
 function renderSidebar(activeKey) {
   const sections = NAV.map((s) => renderSection(s, activeKey)).join('');
   return `
-    <aside class="d-sidebar">
+    <aside class="d-sidebar" id="sidebar" aria-label="Main navigation">
       <div class="brand">
         <div class="brand-logo">${BRAND_LOGO}</div>
         <div class="brand-text">
           <div class="brand-name">Adminator</div>
           <div class="brand-tag">v${packageInfo.version} · preview</div>
         </div>
+        <button type="button" class="hamburger" data-drawer-close aria-label="Close navigation">
+          <svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M6 18 18 6"/></svg>
+        </button>
       </div>
       ${sections}
       <div class="sidebar-footer">
@@ -189,7 +192,7 @@ function renderTopbar(crumbsAttr) {
   return `
     <header class="d-topbar">
       <div class="crumbs">
-        <button class="hamburger" data-drawer-open aria-label="Open navigation">
+        <button class="hamburger" data-drawer-open aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
         </button>
         ${renderCrumbs(crumbsAttr)}

@@ -4,20 +4,20 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Architecture (2026 redesign)
 
-This is the **Adminator 2026** template — a vanilla-JS admin dashboard with a token-driven CSS-variable design system. There is **one** entry bundle, **one** stylesheet root, **one** shell renderer.
+This is the **Adminator 2026** template — a vanilla-JS admin dashboard with a token-driven CSS-variable design system. There is **one** entry bundle, a shared stylesheet and page styles, **one** shell renderer.
 
 - No jQuery. No Bootstrap. No legacy admin.js / Sidebar component.
 - Theme (light/dark) is a `data-theme` attribute on `<html>`, set by an early-paint script in each page and toggled at runtime via `init.js`.
 - Sidebar, topbar, and footer are rendered by `Shell.js` from a single `NAV` manifest. Pages provide three placeholder divs (`data-shell-sidebar`, `data-shell-topbar`, `data-shell-footer`) plus `<body data-active="..." data-crumbs="...">`.
 - Heavy widgets: real **Chart.js** (`charts.js`), real **FullCalendar** (`calendar.js`), real **jsvectormap** (`maps.js`). All three read CSS variables at render and re-render on theme toggle via a `MutationObserver` on `data-theme`.
-- **All three are lazy-loaded** via `import()`. Each `init*()` checks for its mount point and returns *before* the import when the page has no such element, so a page only downloads the library it actually uses. Every page's initial payload is `runtime.js` + `2026.js` + `style.css` (~130 KB raw / ~28 KB gzip) and nothing else.
+- **All three are lazy-loaded** via `import()`. Each `init*()` checks for its mount point and returns *before* the import when the page has no such element, so a page only downloads the library it actually uses. Production pages link `style.css` and their own extracted stylesheet up front. The dashboard loads Chart.js as its monthly chart approaches the viewport.
 - **No Babel.** webpack 5 parses ESM natively and the browserslist floor (Chrome/Firefox 90, Safari/iOS 15) needs no transpiling — an A/B build showed byte-equivalent output, so the toolchain was removed in 4.2.0. If you widen `browserslist` to older engines, reintroduce `babel-loader` in `webpack/rules/`.
 
 ## File layout
 
 ```text
 src/
-├── *.html                       # 18 pages — each ~500 lines, mostly content
+├── *.html                       # page templates registered in htmlPlugin.js
 ├── assets/
 │   ├── scripts/2026/            # The only JS
 │   │   ├── index.js             # entry — imports SCSS, mounts shell, runs init
@@ -29,7 +29,8 @@ src/
 │   │   ├── maps.js              # jsvectormap world map — lazy-loaded
 │   │   └── vendor-jsvectormap.js # re-export so lib + map data + CSS share one chunk
 │   ├── styles/2026/             # The only SCSS
-│   │   ├── index.scss           # entry — @use's every partial below
+│   │   ├── index.scss           # standalone Sass entry for consumers
+│   │   ├── _shared.scss         # common styles loaded by webpack
 │   │   ├── _tokens.scss         # CSS variables, light + dark
 │   │   ├── _base.scss           # reset, body, .eyebrow, .mono
 │   │   ├── _animations.scss     # rise-in / bar-in / fade-in / draw / spin
@@ -58,7 +59,7 @@ scripts/                         # Playwright screenshot + publishing helpers (n
 
 webpack uses a filesystem cache separated by build mode and minification setting. Modern Sass options are `style` and `loadPaths`. Chart.js registration lives in `vendor-chartjs.js`; add components there when introducing new chart types.
 
-The 2026 webpack entry produces two **initial** chunks — `runtime.js` and `2026.js` — which HtmlWebpackPlugin injects into every page, plus three **async** chunks fetched on demand: `vendor-chartjs.js`, `vendor-fullcalendar.js`, `vendor-jsvectormap.js` (+ its small CSS). In production, JS and CSS filenames get an 8-char contenthash; dev keeps plain names for readable source maps and HMR.
+The 2026 webpack entry produces two **initial** chunks — `runtime.js` and `2026.js` — which HtmlWebpackPlugin injects into every page, plus on-demand feature modules and three **async** vendor chunks: `vendor-chartjs.js`, `vendor-fullcalendar.js`, `vendor-jsvectormap.js` (+ its small CSS). In production, JS and CSS filenames get an 8-char contenthash; dev keeps plain names for readable source maps and HMR.
 
 **Dead weight, knowingly retained:** `grep -rn "assets/static" src/` returns zero hits. The FontAwesome and Themify icon fonts (1.5 MB), `bg.jpg`, `500.png`, `404.png`, `logo.png` and even `logo.svg` are all leftovers from the pre-2026 template — the brand mark is inline SVG in `Shell.js` and every icon is an inline `<svg>`. These assets are retained in source but are no longer copied to `dist/`. Imported images/fonts are emitted by webpack asset rules when used. The unused copy plugin has been removed.
 
@@ -70,7 +71,7 @@ Every shell page is structured the same way:
 
 ```html
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -88,7 +89,7 @@ Every shell page is structured the same way:
         try {
           var saved = localStorage.getItem('dash26-theme');
           var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-          document.documentElement.setAttribute('data-theme', saved || (prefersDark ? 'dark' : 'light'));
+          document.documentElement.setAttribute('data-theme', saved === 'dark' || saved === 'light' ? saved : (prefersDark ? 'dark' : 'light'));
         } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
       })();
     </script>
@@ -135,7 +136,7 @@ Note: `initTabGroups()` in `init.js` wires `[data-tab-group]` + `data-tab-target
 The shared `.content` fills the space beside the sidebar and sets the page gutters. Use `@container page` when changing the number of panels or columns based on available space. Keep width limits on reading text and form fields inside a panel. The `page-layout.compact` Sass mixin provides a viewport fallback for browsers without container queries.
 
 1. Create `src/foo.html` with the body anatomy above — including the three font `<link>` tags, which are per-page.
-2. Add `'foo': 'Adminator · Foo'` to the `titles` map in `webpack/plugins/htmlPlugin.js` — that map is the source of truth for which templates get built.
+2. Add `'foo': 'Adminator · Foo'` to the `titles` map in `webpack/plugins/htmlPlugin.js` — that map is the source of truth for which templates get built. If the page imports its own SCSS in a lazy module, register the webpack chunk name in `pageStyles` there so production links it before paint.
 3. Add a sidebar entry to `NAV` in `src/assets/scripts/2026/Shell.js`. Set `key: 'foo'`, `href: 'foo.html'`, and an inline SVG path for the icon. The ⌘K palette picks it up automatically.
 4. Restart the dev server (the webpack config picks up new templates only on restart).
 

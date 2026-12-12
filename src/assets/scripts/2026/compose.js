@@ -3,9 +3,13 @@ import {
   MAIL_KEY, MAIL_USER, discardDraft, prepareDraft, readMail, saveDraft, sendDraft,
 } from './mail-store.js';
 
-function mailLink(folder, thread) {
+function mailLink(folder, thread, source) {
   const params = new URLSearchParams({ folder });
   if (thread) params.set('thread', thread);
+  if (source?.get('folder') === folder) {
+    if (source.get('q')) params.set('q', source.get('q'));
+    if (folder === 'inbox' && source.get('unread') === '1') params.set('unread', '1');
+  }
   return `email.html?${params}`;
 }
 
@@ -61,7 +65,7 @@ export function initCompose(navigate = href => window.location.assign(href)) {
       const source = params.get('folder');
       const folder = source === 'starred' && thread?.starred ? 'starred'
         : source === 'sent' ? 'sent' : thread?.archived ? 'archive' : threadFolder;
-      back.href = mailLink(folder, thread?.id);
+      back.href = mailLink(folder, thread?.id, params);
       back.textContent = thread ? 'Back to thread' : 'Back to inbox';
       find('title').textContent = thread ? 'Reply' : 'Compose';
       find('sender').textContent = MAIL_USER.name;
@@ -125,6 +129,10 @@ export function initCompose(navigate = href => window.location.assign(href)) {
     }
   }
 
+  function draftsLink() {
+    return mailLink('drafts', null, new URLSearchParams(location.search));
+  }
+
   function depart(href) {
     finished = true;
     setDirty(false);
@@ -146,7 +154,7 @@ export function initCompose(navigate = href => window.location.assign(href)) {
     const button = event.target.closest('button');
     if (!button || finished) return;
     if (button === find('close') && save()) {
-      depart(thread ? back.getAttribute('href') : mailLink(draft.revision ? 'drafts' : 'inbox'));
+      depart(thread ? back.getAttribute('href') : draft.revision ? draftsLink() : mailLink('inbox'));
     } else if (button === find('discard')) {
       confirm.hidden = false;
       find('keep').focus();
@@ -156,7 +164,7 @@ export function initCompose(navigate = href => window.location.assign(href)) {
     } else if (button === find('delete')) {
       try {
         discardDraft(draft);
-        depart(thread ? back.getAttribute('href') : mailLink('drafts'));
+        depart(thread ? back.getAttribute('href') : draftsLink());
       } catch (reason) {
         error.textContent = reason.message;
       }

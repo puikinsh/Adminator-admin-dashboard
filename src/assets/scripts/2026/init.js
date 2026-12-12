@@ -43,55 +43,75 @@ function initHeroDate() {
 }
 
 function initNavGroups() {
-  // Rail mode (sidebar collapsed to 72px) renders the submenu as a flyout,
-  // so only one should be open at a time and outside-clicks should dismiss it.
-  // The flyout is position:fixed (see _responsive.scss) — we position it here
-  // via getBoundingClientRect so it survives a scrolling sidebar and clamps to
-  // the viewport bottom on short screens (e.g. 750×590).
-  const railMQ = window.matchMedia('(min-width: 721px) and (max-width: 1100px)');
+  const groups = document.querySelectorAll('[data-nav-group]');
+  if (!groups.length) return;
+  const rail = window.matchMedia('(min-width: 720.01px) and (max-width: 1100px)');
 
-  const positionFlyout = (group) => {
-    const trigger = group.querySelector('[data-nav-toggle]');
+  function setOpen(group, open) {
+    group.classList.toggle('is-open', open);
+    group.querySelector('[data-nav-toggle]').setAttribute('aria-expanded', String(open));
     const submenu = group.querySelector('.nav-submenu');
-    if (!trigger || !submenu) return;
-    const r = trigger.getBoundingClientRect();
-    const h = submenu.offsetHeight;            // natural content height (max-height: 400 clamp)
-    let top = Math.round(r.top);
-    const maxTop = window.innerHeight - h - 8;
-    if (top > maxTop) top = Math.max(8, maxTop);
-    submenu.style.left = `${Math.round(r.right + 10)}px`;
-    submenu.style.top = `${top}px`;
-  };
+    if (submenu) submenu.inert = !open;
+  }
 
-  document.querySelectorAll('[data-nav-toggle]').forEach((a) => {
-    a.addEventListener('click', (e) => {
-      const group = a.closest('[data-nav-group]');
-      if (!group) return;
-      e.stopPropagation();
-      const willOpen = !group.classList.contains('is-open');
-      if (railMQ.matches) {
-        document.querySelectorAll('[data-nav-group].is-open').forEach((g) => {
-          if (g !== group) g.classList.remove('is-open');
-        });
+  // Position the flyout beside its trigger, even when the sidebar is scrolled.
+  function positionFlyout(group) {
+    const rect = group.querySelector('[data-nav-toggle]').getBoundingClientRect();
+    const menu = group.querySelector('.nav-submenu');
+    if (!menu) return;
+    const maxTop = window.innerHeight - menu.offsetHeight - 8;
+    menu.style.top = `${Math.max(8, Math.min(rect.top, maxTop))}px`;
+    menu.style.left = `${rect.right + 10}px`;
+  }
+
+  function syncMode() {
+    for (const group of groups) {
+      const menu = group.querySelector('.nav-submenu');
+      if (!menu) continue;
+      menu.style.removeProperty('top');
+      menu.style.removeProperty('left');
+      const open = !rail.matches && Boolean(menu.querySelector('[aria-current="page"]'));
+      if (!open && menu.contains(document.activeElement)) group.querySelector('[data-nav-toggle]').focus();
+      setOpen(group, open);
+    }
+  }
+  syncMode();
+  rail.addEventListener('change', syncMode);
+
+  for (const group of groups) {
+    const trigger = group.querySelector('[data-nav-toggle]');
+    trigger.addEventListener('click', () => {
+      const open = !group.classList.contains('is-open');
+      setOpen(group, open);
+      if (open && rail.matches) {
+        trigger.focus({ preventScroll: true });
+        positionFlyout(group);
       }
-      group.classList.toggle('is-open', willOpen);
-      if (willOpen && railMQ.matches) positionFlyout(group);
     });
-  });
+    group.addEventListener('keydown', event => {
+      if (event.key !== 'Escape' || !group.classList.contains('is-open')) return;
+      event.stopPropagation();
+      setOpen(group, false);
+      trigger.focus();
+    });
+  }
 
-  document.addEventListener('click', (e) => {
-    if (!railMQ.matches) return;
-    if (e.target.closest('[data-nav-group]')) return;
-    document.querySelectorAll('[data-nav-group].is-open').forEach((g) => g.classList.remove('is-open'));
-  });
+  function dismissOtherFlyouts(event) {
+    if (!rail.matches) return;
+    for (const group of groups) {
+      if (group.classList.contains('is-open') && !group.contains(event.target)) setOpen(group, false);
+    }
+  }
+  document.addEventListener('focusin', dismissOtherFlyouts);
+  document.addEventListener('click', dismissOtherFlyouts);
 
-  // Keep the open flyout pinned to its trigger when the sidebar scrolls or the viewport resizes.
-  const reposition = () => {
-    if (!railMQ.matches) return;
-    document.querySelectorAll('[data-nav-group].is-open').forEach(positionFlyout);
-  };
-  const sidebar = document.querySelector('.d-sidebar');
-  if (sidebar) sidebar.addEventListener('scroll', reposition, { passive: true });
+  function reposition() {
+    if (!rail.matches) return;
+    for (const group of groups) {
+      if (group.classList.contains('is-open')) positionFlyout(group);
+    }
+  }
+  document.querySelector('.d-sidebar')?.addEventListener('scroll', reposition, { passive: true });
   window.addEventListener('resize', reposition);
 }
 
@@ -108,8 +128,7 @@ function initDropdowns() {
     const wrap = trigger.closest('.dd-wrap');
     if (!wrap) return;
     trigger.setAttribute('aria-expanded', 'false');
-    trigger.addEventListener('click', (e) => {
-      e.stopPropagation();
+    trigger.addEventListener('click', () => {
       const willOpen = !wrap.classList.contains('is-open');
       closeAll(wrap);
       wrap.classList.toggle('is-open', willOpen);
@@ -117,6 +136,7 @@ function initDropdowns() {
     });
   });
 
+  document.addEventListener('focusin', event => closeAll(event.target.closest('.dd-wrap')));
   document.addEventListener('click', (e) => {
     if (!e.target.closest('.dd-wrap') || e.target.closest('.dd-menu a')) closeAll();
   });
@@ -155,39 +175,46 @@ function initTabGroups() {
 }
 
 function initMobileDrawer() {
-  // Mobile: hamburger button (rendered in topbar at ≤720px) opens an off-canvas
-  // sidebar drawer. Closes on backdrop click, Esc, or selecting a nav link.
-  const body = document.body;
-  if (!body) return;
+  const sidebar = document.querySelector('.d-sidebar');
+  const trigger = document.querySelector('[data-drawer-open]');
+  if (!sidebar || !trigger) return;
+  const main = trigger.closest('.main');
+  const mobile = window.matchMedia('(max-width: 720px)');
+  const closeButton = sidebar.querySelector('[data-drawer-close]');
+  const backdrop = document.createElement('div');
+  backdrop.className = 'drawer-backdrop';
+  backdrop.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(backdrop);
 
-  // Inject a backdrop element once (used by CSS via body.has-drawer-open).
-  if (!document.querySelector('.drawer-backdrop')) {
-    const backdrop = document.createElement('div');
-    backdrop.className = 'drawer-backdrop';
-    backdrop.setAttribute('aria-hidden', 'true');
-    body.appendChild(backdrop);
-    backdrop.addEventListener('click', closeDrawer);
+  function setOpen(open) {
+    document.body.classList.toggle('has-drawer-open', open);
+    trigger.setAttribute('aria-expanded', String(open));
+    sidebar.inert = mobile.matches && !open;
+    if (main) main.inert = open;
   }
 
-  function openDrawer() {
-    body.classList.add('has-drawer-open');
-  }
   function closeDrawer() {
-    body.classList.remove('has-drawer-open');
+    setOpen(false);
+    trigger.focus({ preventScroll: true });
   }
 
-  document.addEventListener('click', (e) => {
-    const trigger = e.target.closest('[data-drawer-open]');
-    if (trigger) { e.preventDefault(); openDrawer(); return; }
-    // Auto-close when a sidebar nav link is selected (so the next page opens cleanly).
-    const linkInDrawer = e.target.closest('.d-sidebar a[href]:not([href^="#"]):not([href="javascript:void(0)"])');
-    if (body.classList.contains('has-drawer-open') && linkInDrawer) {
-      closeDrawer();
-    }
+  setOpen(false);
+  mobile.addEventListener('change', () => {
+    const moveFocus = sidebar.contains(document.activeElement);
+    setOpen(false);
+    if (moveFocus && mobile.matches) trigger.focus({ preventScroll: true });
   });
-
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && body.classList.contains('has-drawer-open')) closeDrawer();
+  trigger.addEventListener('click', () => {
+    setOpen(true);
+    closeButton?.focus();
+  });
+  backdrop.addEventListener('click', closeDrawer);
+  sidebar.addEventListener('click', event => {
+    if (trigger.getAttribute('aria-expanded') !== 'true') return;
+    if (event.target.closest('[data-drawer-close], a[href]:not([data-nav-toggle])')) closeDrawer();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && trigger.getAttribute('aria-expanded') === 'true') closeDrawer();
   });
 }
 
