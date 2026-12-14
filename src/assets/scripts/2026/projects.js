@@ -198,7 +198,7 @@ export function initProjects() {
     const selected = assignee.value;
     const options = [...users].map(id => new Option(taskAssigneeName(id, members), id));
     options.sort((a, b) => a.text.localeCompare(b.text));
-    assignee.replaceChildren(new Option('All assignees', ''), new Option('Unassigned', 'unassigned'), ...options);
+    assignee.replaceChildren(new Option(t('All assignees'), ''), new Option(t('Unassigned'), 'unassigned'), ...options);
     if (users.has(selected) || selected === 'unassigned') assignee.value = selected;
     const done = tasks.filter(task => task.completed).length;
     find('count').textContent = t(tasks.length === 1 ? '{done} of {total} task done' : '{done} of {total} tasks done', {

@@ -83,6 +83,9 @@ export async function checkLanguages(browser, base, pages) {
             await page.locator(`[data-view="${expected}"][aria-pressed="true"]`).waitFor();
           }
           if (file === 'projects.html' && width === 320) {
+            const options = page.locator('[data-project-assignee] option');
+            assert.equal(await options.first().textContent(), lang === 'es' ? 'Todos' : 'الجميع');
+            assert.equal(await options.nth(1).textContent(), lang === 'es' ? 'Sin asignar' : 'غير معيّنة');
             // Wider fallback fonts can push the last translated view outside the toolbar.
             const style = await page.addStyleTag({ content: '.project-views > * { letter-spacing: 1px; }' });
             const fits = await page.locator('.project-views').evaluate(views =>
