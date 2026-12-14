@@ -258,3 +258,13 @@
   .project-footer { padding-top: 8px; }
   .project-due { min-height: 36px; }
 }
+
+@include page-layout.compact(350px, 390px) {
+  .project-views > * {
+    flex-direction: column;
+    flex-basis: auto;
+    min-width: 0;
+    gap: 4px;
+    overflow-wrap: anywhere;
+  }
+}

@@ -82,6 +82,15 @@ export async function checkLanguages(browser, base, pages) {
             const expected = width === 320 ? 'listWeek' : 'dayGridMonth';
             await page.locator(`[data-view="${expected}"][aria-pressed="true"]`).waitFor();
           }
+          if (file === 'projects.html' && width === 320) {
+            // Wider fallback fonts can push the last translated view outside the toolbar.
+            const style = await page.addStyleTag({ content: '.project-views > * { letter-spacing: 1px; }' });
+            const fits = await page.locator('.project-views').evaluate(views =>
+              views.scrollWidth <= views.clientWidth + 1
+              && Array.from(views.children).every(view => view.scrollWidth <= view.clientWidth + 1));
+            await style.evaluate(node => node.remove());
+            assert(fits, `${lang}: project views must fit at ${width}px with wider text`);
+          }
           try {
             await page.waitForFunction(layoutFits, { width }, { timeout: 3000 });
           } catch {
