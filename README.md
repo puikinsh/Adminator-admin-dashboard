@@ -13,7 +13,7 @@
 
 > **Heads up — v4.0.0 is a ground-up rewrite.** New design system, new shell architecture, Bootstrap removed. If you prefer the previous design, the v3 codebase lives on the [`legacy-v3`](https://github.com/puikinsh/Adminator-admin-dashboard/tree/legacy-v3) branch and will continue to receive security updates.
 
-**[adminator.colorlib.com →](https://adminator.colorlib.com/)** · **[Live Demo →](https://preview.colorlib.com/theme/adminator/index.html)** · **[Documentation →](https://adminator.colorlib.com/docs/)** · **[Looking for premium templates? Visit DashboardPack →](https://dashboardpack.com/)**
+**[adminator.colorlib.com →](https://adminator.colorlib.com/)** · **[Try the dashboard →](#try-the-dashboard)** · **[Live Demo →](https://preview.colorlib.com/theme/adminator/index.html)** · **[Documentation →](https://adminator.colorlib.com/docs/)** · **[Looking for premium templates? Visit DashboardPack →](https://dashboardpack.com/)**
 
 ## Preview
 
@@ -176,6 +176,17 @@ npm ci
 npm start
 ```
 
+### Try the dashboard
+
+Start with the sample data in a fresh browser profile after [starting the dev server](#install-and-run). Use the same browser and address throughout. The demo stores layouts and messages locally, simulates mail delivery and can explain sample sales without an API key.
+
+1. **Make a morning view.** Open [Customize](http://localhost:4000/index.html#customize), check **Save as new layout** and enter `Morning review`. Under **Add widgets**, select **AI spending** and **Unread mail**. Leave both at **Half** and choose **Save layout**.
+2. **Check the result.** Scroll to the bottom. The two widgets share a row on wide screens and stack on phones. Reload, then use **Dashboard layout** beside the date to switch between **Overview** and **Morning review**. Your original layout is intact.
+3. **Investigate an order.** Open Search in the top bar or press **⌘K** or **Ctrl+K**. Search for `ORD-10522` and choose the result under **Orders**. The report opens on **Prior week** with the **Felt desk mat** order expanded. Scroll up to **Daily revenue**, choose **Explain this chart** and follow **View contributing orders** to check the figures behind the explanation.
+4. **Resume a reply.** In the same top bar, search for `Dependency bump merged` and open the **Mail** result. Choose **Reply**, type a note and choose **Save & close**. Choose **Back to list**, open **Drafts** and select the same subject. Choose **Send**, then reload **Sent** to see your reply.
+
+For more options, see [dashboard layouts](#dashboard-layouts), [workspace search](#workspace-search-and-pinned-pages) and [Inbox and Compose](#inbox-and-compose).
+
 ### Build commands
 
 ```bash
@@ -213,6 +224,8 @@ The development server binds to `127.0.0.1` by default. For deliberate LAN testi
 PR checks test Node 22/24, enforce production bundle budgets, and exercise Chromium on Node 24. Routine PRs do not require a version bump. Bump `package.json` for a release; pushes to `master` validate every change and create archives only for an unreleased version. Dependabot checks npm and GitHub Actions weekly.
 
 ### Release and publication
+
+Use the [release checklist](.github/RELEASE_CHECKLIST.md) to coordinate the final build, documentation, walkthrough and listing updates.
 
 The canonical release history is [CHANGELOG.md](CHANGELOG.md), also published at [adminator.colorlib.com/docs/changelog/](https://adminator.colorlib.com/docs/changelog/). The release workflow extracts the current version's notes with `node scripts/release-notes.mjs` and includes them in the GitHub release alongside both ZIP variants.
 
@@ -316,9 +329,9 @@ On **Vector Maps**, filter the sample sessions by region or select a city from t
 
 ### Dashboard layouts
 
-Choose [**Customize**](screenshots/adminator-2026-dashboard-layout.png) on the dashboard to rearrange widgets with the drag handles or arrow buttons. Set a widget to **Full** to fill a row. Two adjacent **Half** widgets share a row on wide screens. On a phone, the same widgets stack in order. Remove widgets with the minus button or add them back from **Add widgets**. The optional **AI spending** and **Unread mail** widgets use the same local data as the usage report and Inbox.
+Choose [**Customize**](screenshots/adminator-2026-dashboard-layout.png) on the dashboard to rearrange widgets with the drag handles or arrow buttons. Set a widget to **Full** to fill a row. Two adjacent **Half** widgets share a row on wide screens. A **Half** widget without a partner fills the row. On a phone, the same widgets stack in order. Remove widgets with the minus button or add them back from **Add widgets**. The optional **AI spending** and **Unread mail** widgets use the same local data as the usage report and Inbox.
 
-**Save layout** updates the current arrangement. To keep the original, check **Save as new layout**, enter a unique name and save. Switch layouts beside the date. **Restore defaults** resets the widgets in the editor and takes effect when you save. You can delete a layout when you have more than one. Layouts and the current selection are stored in this browser.
+**Save layout** updates the current arrangement. To keep the original, check **Save as new layout**, enter a unique name of up to 40 characters and save. Keep at least one widget in each layout. Switch layouts beside the date. **Restore defaults** resets the widgets in the editor and takes effect when you save. You can delete a layout when you have more than one. Layouts and the current selection are stored in this browser.
 
 Under **Site visits**, select a region to open its cities in Vector Maps. Change the **Reporting month** in **Monthly stats** to compare revenue with the previous year and see the year-to-date total. The sample Rīga forecast has a **Temperature unit** selector that remembers your choice across reloads.
 
