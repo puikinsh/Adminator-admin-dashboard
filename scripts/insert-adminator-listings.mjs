@@ -19,6 +19,7 @@
  *   node scripts/insert-adminator-listings.mjs --post 322 --publish
  */
 
+import { wordpressAuth } from './wordpress-auth.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -28,8 +29,8 @@ const ROOT = path.resolve(__dirname, '..');
 const SCREENSHOTS_DIR = path.join(ROOT, 'screenshots', 'posts');
 
 // ── Auth ──────────────────────────────────────────────────────────────────────
-const adminlteAuth = 'Basic ' + Buffer.from('aigarssilkalns:5iBm 8D0X y3Ha Zner gfKU 7urZ').toString('base64');
 const BASE = 'https://adminlte.io';
+const adminlteAuth = wordpressAuth(BASE);
 
 // ── Reusable HTML fragments ──────────────────────────────────────────────────
 
