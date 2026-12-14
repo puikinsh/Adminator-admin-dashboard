@@ -1,4 +1,5 @@
 import '../../styles/2026/_calendar-editor.scss';
+import { t, localize } from './i18n.js';
 import { sourceHref } from './message-source.js';
 import { downloadCalendarEvent } from './calendar-export.js';
 import { CATEGORIES, localDate, shiftDay, writeEvent } from './calendar-store.js';
@@ -41,6 +42,7 @@ export function initEventEditor(dialog, onSaved, onReturn) {
         <button type="button" class="btn btn--primary" data-calendar-remove>Confirm delete</button>
       </div>
     </form>`;
+  localize(dialog);
   const form = dialog.querySelector('form');
   const field = name => form.elements.namedItem(name);
   const find = name => dialog.querySelector(`[data-calendar-${name}]`);
@@ -53,7 +55,7 @@ export function initEventEditor(dialog, onSaved, onReturn) {
   let id;
   let trigger;
 
-  Object.entries(CATEGORIES).forEach(([value, name]) => field('category').add(new Option(name, value)));
+  Object.entries(CATEGORIES).forEach(([value, name]) => field('category').add(new Option(t(name), value)));
 
   function times() {
     const allDay = field('allDay').checked;
@@ -82,7 +84,7 @@ export function initEventEditor(dialog, onSaved, onReturn) {
     backlink.hidden = !event || !messageSource;
     if (!backlink.hidden) {
       backlink.href = sourceHref(messageSource);
-      backlink.textContent = messageSource.kind === 'mail' ? 'View original email' : 'View original chat';
+      backlink.textContent = t(messageSource.kind === 'mail' ? 'View original email' : 'View original chat');
     } else {
       backlink.removeAttribute('href');
     }
@@ -93,7 +95,7 @@ export function initEventEditor(dialog, onSaved, onReturn) {
     field('endDate').value = data.allDay ? shiftDay(data.end, -1) : data.end.slice(0, 10);
     field('startTime').value = data.start.slice(11, 16) || '09:00';
     field('endTime').value = data.end.slice(11, 16) || '10:00';
-    heading.textContent = event ? 'Edit event' : 'New event';
+    heading.textContent = t(event ? 'Edit event' : 'New event');
     find('delete').hidden = !event;
     confirming(false);
     times();
@@ -105,7 +107,7 @@ export function initEventEditor(dialog, onSaved, onReturn) {
     try {
       writeEvent(original, replacement);
     } catch (reason) {
-      error.textContent = reason.message;
+      error.textContent = t(reason.message);
       return;
     }
     dialog.close();
@@ -117,9 +119,9 @@ export function initEventEditor(dialog, onSaved, onReturn) {
     original = null;
     messageSource = undefined;
     id = newEventId();
-    heading.textContent = 'New event';
+    heading.textContent = t('New event');
     const title = field('title');
-    const copyTitle = `Copy of ${title.value}`;
+    const copyTitle = t('Copy of {title}', { title: title.value });
     if (copyTitle.length <= title.maxLength) title.value = copyTitle;
     find('delete').hidden = true;
     confirming(false);
@@ -145,7 +147,7 @@ export function initEventEditor(dialog, onSaved, onReturn) {
   });
   find('delete').addEventListener('click', () => {
     confirming(true);
-    find('confirm-label').textContent = `Delete “${original.title}” from this calendar?`;
+    find('confirm-label').textContent = t('Delete “{title}” from this calendar?', { title: original.title });
     find('keep').focus();
   });
   find('keep').addEventListener('click', () => { confirming(false); find('delete').focus(); });

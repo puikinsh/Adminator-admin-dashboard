@@ -1,3 +1,5 @@
+import { t } from './i18n.js';
+import { formatNumber } from './locale-format.mjs';
 import '../../styles/2026/_auth-forms.scss';
 import { registerAccount, verifyAccount } from './auth-store.js';
 import { startSession } from './auth-session.js';
@@ -25,7 +27,7 @@ function validationError(field, signup) {
 
 function showError(field, message) {
   const error = document.getElementById(`${field.id}-error`);
-  error.textContent = message;
+  error.textContent = t(message);
   error.hidden = !message;
   field.classList.toggle('is-invalid', Boolean(message));
   if (message) field.setAttribute('aria-invalid', 'true');
@@ -63,21 +65,21 @@ export function initAuthForms() {
     busy = value;
     fieldset.disabled = value;
     form.setAttribute('aria-busy', String(value));
-    action.textContent = value ? (signup ? 'Creating account…' : 'Signing in…') : defaultAction;
+    action.textContent = value ? (signup ? t('Creating account…') : t('Signing in…')) : defaultAction;
   }
 
   function showPassword(visible) {
     password.type = visible ? 'text' : 'password';
-    reveal.textContent = visible ? 'Hide' : 'Show';
-    reveal.setAttribute('aria-label', visible ? 'Hide password' : 'Show password');
+    reveal.textContent = visible ? t('Hide') : t('Show');
+    reveal.setAttribute('aria-label', visible ? t('Hide password') : t('Show password'));
   }
 
   function updateLength() {
     if (!length) return;
     const count = password.value.length;
     length.value = Math.min(count, 12);
-    document.getElementById('password-help').textContent = count === 0 ? 'Use 12 to 128 characters.'
-      : count < 12 ? `${count} of 12 characters required` : 'Minimum length met.';
+    document.getElementById('password-help').textContent = count === 0 ? t('Use 12 to 128 characters.')
+      : count < 12 ? t('{count} of 12 characters required', { count: formatNumber(count) }) : t('Minimum length met.');
   }
 
   function edit(event) {
@@ -94,7 +96,7 @@ export function initAuthForms() {
     for (const field of fields) showError(field, validationError(field, signup));
     const firstInvalid = form.querySelector('[aria-invalid="true"]');
     if (firstInvalid) {
-      status.textContent = 'Check the highlighted fields.';
+      status.textContent = t('Check the highlighted fields.');
       firstInvalid.focus();
       return;
     }
@@ -123,10 +125,10 @@ export function initAuthForms() {
       const invalid = fields.find(field => field.id === error?.field);
       if (invalid) {
         showError(invalid, error.message);
-        status.textContent = 'Check the highlighted field.';
+        status.textContent = t('Check the highlighted field.');
         invalid.focus();
       } else {
-        status.textContent = error?.message || 'Something went wrong. Please try again.';
+        status.textContent = t(error?.message || 'Something went wrong. Please try again.');
         form.querySelector('[type="submit"]').focus();
       }
     }
@@ -145,7 +147,7 @@ export function initAuthForms() {
     url.searchParams.delete('created');
     history.replaceState(history.state, '', url);
     email.value = consumePrefill();
-    notice.textContent = 'Account created. Sign in to open the dashboard.';
+    notice.textContent = t('Account created. Sign in to open the dashboard.');
     notice.hidden = false;
   }
   window.addEventListener('pageshow', event => {

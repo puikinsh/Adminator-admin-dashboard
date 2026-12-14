@@ -1,9 +1,11 @@
+import { t } from './i18n.js';
+import { getLocale, formatNumber } from './locale-format.mjs';
 import { initCharts, monthlyRevenue, SEEDS } from './charts.js';
 import { initDashboardLayout } from './dashboard-layout.js';
 
 const weatherKey = 'adminator-weather-unit';
-const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
-const growth = new Intl.NumberFormat('en-US', { style: 'percent', maximumFractionDigits: 1, signDisplay: 'exceptZero' });
+const money = new Intl.NumberFormat(getLocale(), { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+const growth = new Intl.NumberFormat(getLocale(), { style: 'percent', maximumFractionDigits: 1, signDisplay: 'exceptZero' });
 
 function initWeather(root) {
   const selector = root.querySelector('[data-weather-unit]');
@@ -16,7 +18,7 @@ function initWeather(root) {
     selector.value = unit === 'C' ? 'C' : 'F';
     symbol.textContent = `°${selector.value}`;
     for (const { node, fahrenheit } of readings) {
-      node.textContent = selector.value === 'C' ? Math.round((fahrenheit - 32) * 5 / 9) : fahrenheit;
+      node.textContent = formatNumber(selector.value === 'C' ? Math.round((fahrenheit - 32) * 5 / 9) : fahrenheit);
     }
   }
 
@@ -43,6 +45,8 @@ export async function initDashboardInsights() {
   initWeather(root);
 
   const month = root.querySelector('[data-report-month]');
+  const names = new Intl.DateTimeFormat(getLocale(), { month: 'long', year: 'numeric', timeZone: 'UTC' });
+  for (const option of month.options) option.textContent = names.format(Date.UTC(2026, Number(option.value), 1));
   const canvas = root.querySelector('[data-chart-key="dashboard-monthly"]');
   let charts;
   function showMonth() {
@@ -53,7 +57,7 @@ export async function initDashboardInsights() {
     root.querySelector('[data-month-previous]').textContent = money.format(previous * 1000);
     root.querySelector('[data-month-change]').textContent = growth.format((current - previous) / previous);
     root.querySelector('[data-month-ytd]').textContent = money.format(ytd * 1000);
-    canvas.setAttribute('aria-label', `Monthly revenue through ${month.selectedOptions[0].textContent}, compared with 2025`);
+    canvas.setAttribute('aria-label', t('Monthly revenue through {month}, compared with 2025', { month: month.selectedOptions[0].textContent }));
     charts?.refresh(canvas);
   }
   showMonth();

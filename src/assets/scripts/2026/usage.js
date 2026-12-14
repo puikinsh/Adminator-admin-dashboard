@@ -1,14 +1,15 @@
+import { t } from './i18n.js';
+import { getLocale, formatUsd, formatPercent } from './locale-format.mjs';
 import '../../styles/2026/_usage.scss';
 import { getPlanSnapshot } from './billing-store.js';
 import {
   MODELS, PERIODS, LATEST_DAY, getUsageReport, formatCost, getBudgetSnapshot, saveBudget,
 } from './usage-model.js';
 
-const number = new Intl.NumberFormat('en-US');
-const percent = new Intl.NumberFormat('en-US', { maximumFractionDigits: 1 });
-const shortDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
-const longDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
-const monthName = new Intl.DateTimeFormat('en-US', { month: 'long', year: 'numeric', timeZone: 'UTC' });
+const number = new Intl.NumberFormat(getLocale());
+const shortDate = new Intl.DateTimeFormat(getLocale(), { month: 'short', day: 'numeric', timeZone: 'UTC' });
+const longDate = new Intl.DateTimeFormat(getLocale(), { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+const monthName = new Intl.DateTimeFormat(getLocale(), { month: 'long', year: 'numeric', timeZone: 'UTC' });
 
 function dateLabel(date, format = shortDate) {
   return format.format(new Date(`${date}T00:00:00Z`));
@@ -22,7 +23,7 @@ function element(tag, value) {
 
 function renderTrend(root, daily) {
   const peak = daily.reduce((largest, day) => day.costMicros > largest.costMicros ? day : largest);
-  root.querySelector('[data-usage-peak]').textContent = `Peak of ${formatCost(peak.costMicros)} on ${dateLabel(peak.date)}.`;
+  root.querySelector('[data-usage-peak]').textContent = t('Peak of {amount} on {date}.', { amount: formatCost(peak.costMicros), date: dateLabel(peak.date) });
   const step = 10 ** Math.floor(Math.log10(Math.max(1, peak.costMicros / 2)));
   const ceiling = Math.ceil(peak.costMicros / (2 * step)) * (2 * step) || 1;
   const points = daily.map((day, i) => {
@@ -34,7 +35,7 @@ function renderTrend(root, daily) {
   root.querySelector('[data-usage-line]').setAttribute('d', line);
   root.querySelector('[data-usage-area]').setAttribute('d', `${line} L400,120 L0,120 Z`);
   root.querySelector('[data-usage-axis]').replaceChildren(...[ceiling, ceiling / 2, 0].map(value =>
-    element('span', formatCost(value).replace(/\.00$/, ''))
+    element('span', formatUsd(value / 1_000_000, { minimumFractionDigits: 0 }))
   ));
   root.querySelector('[data-usage-dates]').replaceChildren(...[daily[0], daily[daily.length - 1]].map(day => element('span', dateLabel(day.date))));
   root.querySelector('[data-usage-days]').replaceChildren(...daily.map(day => {
@@ -70,7 +71,7 @@ function renderModels(body, report) {
     const fill = document.createElement('i');
     fill.style.width = `${share}%`;
     track.append(fill);
-    display.append(track, `${percent.format(share)}%`);
+    display.append(track, formatPercent(share / 100));
     shareCell.append(display);
     row.append(name, element('td', number.format(model.requests)), element('td', formatCost(model.costMicros)), shareCell);
     return row;
@@ -90,7 +91,7 @@ export function initUsage() {
   const feedback = find('budget-feedback');
   period.replaceChildren(...PERIODS.map(item => new Option(item.label, item.id)));
   model.replaceChildren(new Option('All models', 'all'), ...MODELS.map(item => new Option(item.name, item.id)));
-  find('as-of').textContent = `Sample usage through ${dateLabel(LATEST_DAY, longDate)} · USD`;
+  find('as-of').textContent = t('Sample usage through {date} · USD', { date: dateLabel(LATEST_DAY, longDate) });
 
   function renderReport() {
     const params = new URLSearchParams(location.search);
@@ -101,9 +102,13 @@ export function initUsage() {
     find('cost').textContent = formatCost(totals.costMicros);
     find('range').textContent = `${dateLabel(report.start)} – ${dateLabel(report.end)}`;
     find('requests').textContent = number.format(totals.requests);
-    find('average').textContent = totals.requests ? `${formatCost(1000 * totals.costMicros / totals.requests)} per 1,000 requests` : 'No requests';
+    find('average').textContent = totals.requests ? t('{amount} per {count} requests', {
+      amount: formatCost(1000 * totals.costMicros / totals.requests), count: number.format(1000),
+    }) : t('No requests');
     find('tokens').textContent = number.format(totals.tokens);
-    find('token-detail').textContent = `${number.format(totals.inputTokens)} input · ${number.format(totals.outputTokens)} output`;
+    find('token-detail').textContent = t('{input} input · {output} output', {
+      input: number.format(totals.inputTokens), output: number.format(totals.outputTokens),
+    });
     renderTrend(root, report.daily);
     renderModels(find('models'), report);
     const modelsInView = MODELS.filter(item => report.model === 'all' || report.model === item.id);
@@ -128,15 +133,17 @@ export function initUsage() {
 
   function renderBudget() {
     const { plan, requests } = getPlanSnapshot();
-    find('plan').textContent = `${plan.name} plan · ${number.format(requests)} of ${number.format(plan.requests)} requests`;
+    find('plan').textContent = t('{name} plan · {used} of {total} requests', {
+      name: plan.name, used: number.format(requests), total: number.format(plan.requests),
+    });
     const { asOf, spendMicros, budgetCents, percentUsed } = getBudgetSnapshot();
     const limit = budgetCents * 10000;
     const remaining = limit - spendMicros;
-    find('budget-month').textContent = `${dateLabel(asOf, monthName)} · All models`;
+    find('budget-month').textContent = `${dateLabel(asOf, monthName)} · ${t('All models')}`;
     find('spend').textContent = formatCost(spendMicros);
-    find('limit').textContent = `of ${formatCost(limit)}`;
-    find('remaining').textContent = `${formatCost(Math.abs(remaining))} ${remaining < 0 ? 'over budget' : 'remaining'}`;
-    find('percent').textContent = `${percent.format(percentUsed)}% used`;
+    find('limit').textContent = t('of {limit}', { limit: formatCost(limit) });
+    find('remaining').textContent = `${formatCost(Math.abs(remaining))} ${t(remaining < 0 ? 'over budget' : 'remaining')}`;
+    find('percent').textContent = t('{percent} used', { percent: formatPercent(percentUsed / 100) });
     find('progress').value = Math.min(100, percentUsed);
     find('progress').setAttribute('aria-valuetext', find('percent').textContent);
     form.closest('.usage-budget').classList.toggle('is-over', remaining < 0);
@@ -175,7 +182,7 @@ export function initUsage() {
     try {
       saveBudget(input.value);
       toggleEditor(false);
-      feedback.textContent = 'Monthly budget updated.';
+      feedback.textContent = t('Monthly budget updated.');
     } catch (reason) {
       error.textContent = reason.message;
       input.setAttribute('aria-invalid', 'true');

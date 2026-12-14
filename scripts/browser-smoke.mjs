@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readdir, mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
+import { checkLanguages } from './language-smoke.mjs';
 import { checkResponsiveLayouts } from './responsive-smoke.mjs';
 import { startPreview } from './preview.mjs';
 import { checkAnalystConversation, checkAnalystWorkspace, checkDashboardSalesLinks, checkSalesWorkflow } from './sales-smoke.mjs';
@@ -242,6 +243,7 @@ try {
   await checkAnalystWorkspace(browser, base);
   await checkTableViews(browser, base);
   await checkResponsiveLayouts(browser, base, pages);
+  await checkLanguages(browser, base, pages);
   console.log(`Browser checks passed: ${count} page/theme/viewport combinations.`);
 } finally {
   if (browser) await browser.close();

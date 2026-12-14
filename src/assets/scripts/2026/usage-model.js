@@ -1,3 +1,4 @@
+import { getLocale } from './locale-format.mjs';
 // Sample usage and USD per million tokens for fictional models. Money stays in
 // integer microdollars until presentation (1 USD/M tokens = 1 microdollar/token).
 export const MODELS = [
@@ -89,7 +90,7 @@ export function getUsageReport(filters = {}) {
   };
 }
 
-const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+const usd = new Intl.NumberFormat(getLocale(), { style: 'currency', currency: 'USD' });
 
 export function formatCost(costMicros) {
   return usd.format(costMicros / 1000000);

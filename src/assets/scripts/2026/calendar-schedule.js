@@ -1,3 +1,4 @@
+import { getLocale } from './locale-format.mjs';
 import { localDate, readEvents, shiftDay, writeEvent } from './calendar-store.js';
 import { readTasks, saveTask, taskAssigneeName } from './task-store.js';
 import { readWorkspace } from './workspace-store.js';
@@ -10,7 +11,7 @@ export function readSchedule() {
     start: task.dueDate, end: shiftDay(task.dueDate, 1),
     category: 'tasks', task, assignee: taskAssigneeName(task.assigneeId, members),
   }));
-  return [...readEvents(), ...deadlines].sort((a, b) => a.start.localeCompare(b.start) || a.title.localeCompare(b.title));
+  return [...readEvents(), ...deadlines].sort((a, b) => a.start.localeCompare(b.start) || a.title.localeCompare(b.title, getLocale()));
 }
 
 export function calendarEntry(entry) {

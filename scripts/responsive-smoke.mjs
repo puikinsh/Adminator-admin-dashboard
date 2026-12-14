@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 
 // Check the actual edges after a live resize, including the 1100px sidebar transition.
-function layoutFits({ width }) {
+export function layoutFits({ width }) {
   const viewport = document.documentElement.clientWidth;
   if (window.innerWidth !== width || document.documentElement.scrollWidth > viewport + 1) return false;
 
@@ -15,11 +15,13 @@ function layoutFits({ width }) {
   if (!sidebar || !topbar) return false;
 
   const drawer = getComputedStyle(sidebar).position === 'fixed';
-  const left = drawer ? 0 : sidebar.getBoundingClientRect().right;
+  const rtl = document.documentElement.dir === 'rtl';
+  const left = drawer || rtl ? 0 : sidebar.getBoundingClientRect().right;
+  const right = drawer || !rtl ? viewport : sidebar.getBoundingClientRect().left;
   const near = (a, b) => Math.abs(a - b) <= 1;
   for (const element of [content, topbar, document.querySelector('.d-footer')]) {
     const rect = element.getBoundingClientRect();
-    if (!near(rect.left, left) || !near(rect.right, viewport)) return false;
+    if (!near(rect.left, left) || !near(rect.right, right)) return false;
   }
 
   const gutter = parseFloat(getComputedStyle(content).paddingInlineStart);
@@ -27,7 +29,7 @@ function layoutFits({ width }) {
   if (!primary) return false;
   for (const element of [primary, ...content.querySelectorAll('.compose-editor, .analyst-layout, .mail-shell, .chat-shell, .cal-shell')]) {
     const rect = element.getBoundingClientRect();
-    if (!near(rect.left, left + gutter) || !near(rect.right, viewport - gutter)) return false;
+    if (!near(rect.left, left + gutter) || !near(rect.right, right - gutter)) return false;
   }
   for (const label of content.querySelectorAll('.kpi-label')) {
     if (label.scrollWidth > label.clientWidth + 1) return false;
@@ -50,7 +52,8 @@ function layoutFits({ width }) {
       if (!firstPanel) continue;
       const a = firstPanel.getBoundingClientRect();
       const b = content.querySelector(second).getBoundingClientRect();
-      if (width >= 1920 ? b.left < a.right - 1 : b.top < a.bottom - 1) return false;
+      const overlaps = rtl ? a.left < b.right - 1 : b.left < a.right - 1;
+      if (width >= 1920 ? overlaps : b.top < a.bottom - 1) return false;
     }
   }
   return true;

@@ -1,3 +1,4 @@
+import { localize, t } from './i18n.js';
 import '../../styles/2026/_task-editor.scss';
 import { localDate } from './calendar-store.js';
 import { sourceHref } from './message-source.js';
@@ -46,6 +47,7 @@ export function initTaskEditor(host, onSaved, onReturn = trigger => trigger?.foc
         <button type="button" class="btn btn--primary" name="confirm">Confirm delete</button>
       </div>
     </form>`;
+  localize(dialog);
   host.append(dialog);
   const form = dialog.querySelector('form');
   const field = name => form.elements.namedItem(name);
@@ -67,7 +69,7 @@ export function initTaskEditor(host, onSaved, onReturn = trigger => trigger?.foc
   let messageSource;
   let suggestedStart;
 
-  for (const [value, label] of Object.entries(STAGES)) stage.add(new Option(label, value));
+  for (const [value, label] of Object.entries(STAGES)) stage.add(new Option(t(label), value));
 
   function addLink(text, href) {
     const link = document.createElement('a');
@@ -90,7 +92,7 @@ export function initTaskEditor(host, onSaved, onReturn = trigger => trigger?.foc
     confirm.hidden = !active;
     form.querySelector('.task-editor-fields').hidden = active;
     form.querySelector('footer').hidden = active;
-    dialog.querySelector('h2').textContent = active ? 'Delete task?' : original ? 'Edit task' : 'Add task';
+    dialog.querySelector('h2').textContent = t(active ? 'Delete task?' : original ? 'Edit task' : 'Add task');
     error.textContent = '';
   }
 
@@ -106,7 +108,7 @@ export function initTaskEditor(host, onSaved, onReturn = trigger => trigger?.foc
     if (task?.projectId && !onProjects) addLink('View in projects', `projects.html?project=${task.projectId}&task=${task.id}`);
 
     const members = readWorkspace().members;
-    assignee.replaceChildren(new Option('Unassigned', ''));
+    assignee.replaceChildren(new Option(t('Unassigned'), ''));
     for (const member of members.filter(item => item.status === 'active')) {
       assignee.add(new Option(member.name, member.id));
     }
@@ -117,7 +119,7 @@ export function initTaskEditor(host, onSaved, onReturn = trigger => trigger?.foc
     assignee.value = selected;
     project.replaceChildren();
     project.required = onProjects && !task;
-    if (!project.required) project.add(new Option('No project', ''));
+    if (!project.required) project.add(new Option(t('No project'), ''));
     for (const item of readProjects()) project.add(new Option(item.name, item.id));
     if (data.projectId) project.value = data.projectId;
     title.value = data.title || '';

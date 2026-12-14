@@ -1,3 +1,4 @@
+import { localize, t } from './i18n.js';
 import '../../styles/2026/_dashboard-editor.scss';
 import { pairedWidgets } from './dashboard-layout.js';
 
@@ -21,12 +22,12 @@ function row({ id, half }, index, list) {
   return `<li data-layout-row="${id}">
     <span class="layout-grip" title="Drag to reorder" aria-hidden="true">${icon('M9 5v.1m6-.1v.1M9 12v.1m6-.1v.1M9 19v.1m6-.1v.1')}</span>
     <span class="layout-title">${icon(path)}${label}</span>
-    <select class="select" aria-label="Width of ${label}" data-action="width">
+    <select class="select" aria-label="${t('Width of {name}', { name: t(label) })}" data-action="width">
       <option value="full">Full</option><option value="half"${half ? ' selected' : ''}>Half</option>
     </select>
-    <button type="button" aria-label="Move ${label} up" data-action="up"${index ? '' : ' disabled'}>${icon('M5 15l7-7 7 7')}</button>
-    <button type="button" aria-label="Move ${label} down" data-action="down"${index === list.length - 1 ? ' disabled' : ''}>${icon('M5 9l7 7 7-7')}</button>
-    <button type="button" aria-label="Remove ${label}" data-action="remove" title="Remove widget">${icon('M5 12h14')}</button>
+    <button type="button" aria-label="${t('Move {name} up', { name: t(label) })}" data-action="up"${index ? '' : ' disabled'}>${icon('M5 15l7-7 7 7')}</button>
+    <button type="button" aria-label="${t('Move {name} down', { name: t(label) })}" data-action="down"${index === list.length - 1 ? ' disabled' : ''}>${icon('M5 9l7 7 7-7')}</button>
+    <button type="button" aria-label="${t('Remove {name}', { name: t(label) })}" data-action="remove" title="Remove widget">${icon('M5 12h14')}</button>
   </li>`;
 }
 
@@ -110,6 +111,7 @@ export function openLayoutEditor({ defaults, layout, canDelete, getState, save }
       </div>
     </form>`;
 
+  localize(dialog);
   const find = selector => dialog.querySelector(selector);
   const input = find('[data-name]');
   const copy = find('[data-copy]');
@@ -139,6 +141,9 @@ export function openLayoutEditor({ defaults, layout, canDelete, getState, save }
       `<button type="button" class="btn btn--ghost" data-add="${id}">${plus}${catalog[id][0]}</button>`
     ).join('');
     preview();
+    localize(list);
+    localize(find('[data-available]'));
+    localize(find('[data-preview]'));
     error.textContent = items.length ? '' : 'Add at least one widget to your dashboard.';
     find('[type="submit"]').disabled = !items.length;
   }

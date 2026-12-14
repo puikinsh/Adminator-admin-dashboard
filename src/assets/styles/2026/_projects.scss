@@ -58,7 +58,7 @@
   progress::-webkit-progress-bar { background: var(--border); }
   progress::-webkit-progress-value { background: var(--primary); border-radius: 12px; }
   progress::-moz-progress-bar { background: var(--primary); border-radius: 12px; }
-  button { font-weight: 500; text-align: left; min-width: 0; overflow-wrap: anywhere; }
+  button { font-weight: 500; text-align: start; min-width: 0; overflow-wrap: anywhere; }
   button:hover { color: var(--primary); }
   svg { color: var(--purple); }
 }
@@ -87,8 +87,8 @@
 
 .project-search {
   position: relative; width: clamp(180px, 16vw, 300px);
-  svg { position: absolute; top: 50%; left: 12px; color: var(--t-muted); transform: translateY(-50%); }
-  input { padding-left: 36px; }
+  svg { position: absolute; top: 50%; inset-inline-start: 12px; color: var(--t-muted); transform: translateY(-50%); }
+  input { padding-inline-start: 36px; }
 }
 
 .project-notice { margin: 0 0 12px; font-size: 13px; color: var(--t-muted); overflow-wrap: anywhere; }
@@ -110,7 +110,7 @@
     display: grid; place-items: center; padding: 0 6px; height: 21px; border-radius: 8px;
     background: var(--border); color: var(--t-muted); font-size: 12px; font-weight: 600;
   }
-  button { margin-left: auto; }
+  button { margin-inline-start: auto; }
   button:hover { background: var(--bg-card); }
 }
 
@@ -126,8 +126,8 @@
   &.is-dragging { opacity: 0.45; }
 }
 
-.project-meta { flex-wrap: wrap; gap: 4px; margin-right: -6px; }
-.project-move { margin-left: auto; }
+.project-meta { flex-wrap: wrap; gap: 4px; margin-inline-end: -6px; }
+.project-move { margin-inline-start: auto; }
 .project-priority, .project-marker {
   font-size: 11.5px; font-weight: 600; line-height: 1.6; gap: 4px; border-radius: 6px;
   padding: 2px 7px; color: var(--t-base); text-transform: capitalize;
@@ -139,7 +139,7 @@
 
 .project-marker { --tone: var(--purple); background: var(--purple-soft); }
 .project-edit {
-  display: block; width: 100%; padding: 8px 0 14px; text-align: left;
+  display: block; width: 100%; padding: 8px 0 14px; text-align: start;
   overflow-wrap: anywhere;
   strong { display: block; font-size: 15px; font-weight: 650; letter-spacing: -0.015em; line-height: 1.4; }
   &:hover strong { color: var(--primary); }
@@ -177,7 +177,7 @@
 .project-timeline { overflow: hidden; }
 .project-line {
   display: grid; grid-template-columns: minmax(0, 27%) minmax(0, 1fr) 100px;
-  width: 100%; padding: 12px 20px; align-items: center; gap: 28px; text-align: left;
+  width: 100%; padding: 12px 20px; align-items: center; gap: 28px; text-align: start;
   &:is(button) { border-top: 1px solid var(--border-soft); }
   &:is(button):hover { background: var(--bg-hover); }
   &:is(button):focus-visible { outline-offset: -3px; }
@@ -186,7 +186,7 @@
 .project-line-label {
   display: grid; gap: 2px; font-size: 12px; color: var(--t-muted); overflow-wrap: anywhere;
   strong { font-size: 14px; color: var(--t-base); font-weight: 600; }
-  .project-symbol { color: var(--purple); display: inline-block; vertical-align: middle; margin-right: 5px; }
+  .project-symbol { color: var(--purple); display: inline-block; vertical-align: middle; margin-inline-end: 5px; }
 }
 
 .project-axis {
@@ -200,7 +200,8 @@
   }
 }
 
-.project-track { height: 16px; border-radius: 4px; background: var(--bg-muted); position: relative; }
+// Timeline percentages count forward from the earliest date on the left.
+.project-track { direction: ltr; height: 16px; border-radius: 4px; background: var(--bg-muted); position: relative; }
 .project-bar, .project-diamond { position: absolute; background: var(--stage); }
 .project-bar { height: 100%; border-radius: inherit; min-width: 2px; }
 .project-diamond { width: 14px; height: 14px; top: 50%; transform: translate(-50%, -50%) rotate(45deg); border-radius: 3px; }
@@ -216,10 +217,10 @@
   h2, p { margin: 0; }
   form { display: grid; gap: 18px; }
   footer { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
-  [data-project-remove] { color: var(--danger); margin-right: auto; }
+  [data-project-remove] { color: var(--danger); margin-inline-end: auto; }
   [data-project-confirm] p { overflow-wrap: anywhere; margin-bottom: 20px; }
   p:empty { display: none; }
-  [role='alert'] { border-left: 3px solid var(--danger); padding-left: 8px; }
+  [role='alert'] { border-inline-start: 3px solid var(--danger); padding-inline-start: 8px; }
 }
 
 @include page-layout.compact(950px, 1260px) {

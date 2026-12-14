@@ -1,3 +1,4 @@
+import { t } from './i18n.js';
 import '../../styles/2026/_compose.scss';
 import {
   MAIL_KEY, MAIL_USER, discardDraft, prepareDraft, readMail, saveDraft, sendDraft,
@@ -66,8 +67,8 @@ export function initCompose(navigate = href => window.location.assign(href)) {
       const folder = source === 'starred' && thread?.starred ? 'starred'
         : source === 'sent' ? 'sent' : thread?.archived ? 'archive' : threadFolder;
       back.href = mailLink(folder, thread?.id, params);
-      back.textContent = thread ? 'Back to thread' : 'Back to inbox';
-      find('title').textContent = thread ? 'Reply' : 'Compose';
+      back.textContent = thread ? t('Back to thread') : t('Back to inbox');
+      find('title').textContent = thread ? t('Reply') : t('Compose');
       find('sender').textContent = MAIL_USER.name;
       find('address').textContent = MAIL_USER.email;
       to.value = draft.to;
@@ -89,7 +90,7 @@ export function initCompose(navigate = href => window.location.assign(href)) {
         find('quote').textContent = previous.body;
       }
       if (draft.revision) useDraftUrl();
-      status.textContent = draft.revision ? 'Draft saved in this browser' : '';
+      status.textContent = draft.revision ? t('Draft saved in this browser') : '';
       find('discard').hidden = !draft.revision;
       confirm.hidden = true;
       error.textContent = '';
@@ -99,8 +100,8 @@ export function initCompose(navigate = href => window.location.assign(href)) {
       finished = true;
       form.hidden = true;
       recover.href = mailLink('sent');
-      recover.textContent = 'Open Sent';
-      error.textContent = reason.message;
+      recover.textContent = t('Open Sent');
+      error.textContent = t(reason.message);
       recover.hidden = false;
     }
   }
@@ -116,14 +117,14 @@ export function initCompose(navigate = href => window.location.assign(href)) {
       find('discard').hidden = false;
       error.textContent = '';
       recover.hidden = true;
-      if (!status.textContent) status.textContent = 'Draft saved in this browser';
+      if (!status.textContent) status.textContent = t('Draft saved in this browser');
       return true;
     } catch (reason) {
       setDirty(true);
       status.textContent = '';
       recover.href = mailLink('drafts');
-      recover.textContent = 'Open drafts';
-      error.textContent = reason.message;
+      recover.textContent = t('Open drafts');
+      error.textContent = t(reason.message);
       recover.hidden = false;
       return false;
     }
@@ -146,7 +147,7 @@ export function initCompose(navigate = href => window.location.assign(href)) {
       const threadId = sendDraft(draft);
       depart(mailLink('sent', threadId));
     } catch (reason) {
-      error.textContent = reason.message;
+      error.textContent = t(reason.message);
     }
   }
 
@@ -166,7 +167,7 @@ export function initCompose(navigate = href => window.location.assign(href)) {
         discardDraft(draft);
         depart(thread ? back.getAttribute('href') : draftsLink());
       } catch (reason) {
-        error.textContent = reason.message;
+        error.textContent = t(reason.message);
       }
     }
   }

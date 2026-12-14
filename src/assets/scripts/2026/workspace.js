@@ -1,10 +1,12 @@
+import { t } from './i18n.js';
+import { getLocale, formatNumber } from './locale-format.mjs';
 import '../../styles/2026/_workspace.scss';
 import { BILLING_KEY, getPlanSnapshot } from './billing-store.js';
 import { mountMemberDirectory } from './member-directory.js';
 import { OWNER_ID, readWorkspace, saveWorkspaceSettings, subscribeWorkspace } from './workspace-store.js';
 
-const dayFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'full' });
-const timeFormat = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
+const dayFormat = new Intl.DateTimeFormat(getLocale(), { dateStyle: 'full' });
+const timeFormat = new Intl.DateTimeFormat(getLocale(), { hour: 'numeric', minute: '2-digit' });
 
 function renderActivity(timeline, empty, activity) {
   const fragment = document.createDocumentFragment();
@@ -59,7 +61,9 @@ export function initWorkspace() {
   function updatePlan(event) {
     if (event?.key && event.key !== BILLING_KEY) return;
     const { plan, seats } = getPlanSnapshot();
-    page.querySelector('[data-ws-plan]').textContent = `${plan.name} · ${seats} of ${plan.seats} seats · Billing →`;
+    page.querySelector('[data-ws-plan]').textContent = t('{plan} · {used} of {total} seats · Billing →', {
+      plan: plan.name, used: formatNumber(seats), total: formatNumber(plan.seats),
+    });
   }
 
   function refresh(next) {
@@ -69,7 +73,7 @@ export function initWorkspace() {
     if (!state || roleInput.value === state.settings.defaultRole) roleInput.value = next.settings.defaultRole;
     state = next;
     title.textContent = state.settings.name;
-    memberCount.textContent = state.members.length;
+    memberCount.textContent = formatNumber(state.members.length);
     if (section === 'activity') renderActivity(timeline, empty, state.activity);
   }
 
@@ -81,7 +85,7 @@ export function initWorkspace() {
     for (const panel of panels) panel.hidden = panel.dataset.wsPanel !== section;
     for (const link of nav.querySelectorAll('a')) link.removeAttribute('aria-current');
     currentLink.setAttribute('aria-current', 'page');
-    document.title = `${section[0].toUpperCase()}${section.slice(1)} · Workspace · Adminator`;
+    document.title = `${t(section[0].toUpperCase() + section.slice(1))} · ${t('Workspace')} · Adminator`;
     if (section === 'activity') renderActivity(timeline, empty, state.activity);
     // A shell menu hides its links after selection. Move focus into the destination.
     if (event) currentLink.focus({ preventScroll: true });
@@ -109,9 +113,9 @@ export function initWorkspace() {
       const updated = saveWorkspaceSettings({ name: nameInput.value, defaultRole: roleInput.value });
       nameInput.value = updated.settings.name;
       roleInput.value = updated.settings.defaultRole;
-      feedback.textContent = 'Changes saved.';
+      feedback.textContent = t('Changes saved.');
     } catch (error) {
-      feedback.textContent = error.message;
+      feedback.textContent = t(error.message);
       feedback.classList.add('is-error');
     }
   }

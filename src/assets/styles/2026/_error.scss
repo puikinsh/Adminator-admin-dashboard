@@ -67,8 +67,8 @@
   box-shadow: 0 0 0 18px var(--error-surface), 0 0 0 19px var(--error-line);
 }
 
-.error-plate::before { top: -38%; right: -15%; }
-.error-plate::after { bottom: -42%; left: -18%; }
+.error-plate::before { top: -38%; inset-inline-end: -15%; }
+.error-plate::after { bottom: -42%; inset-inline-start: -18%; }
 .error-plate--500::before,
 .error-plate--500::after {
   border-radius: 18%;
@@ -82,14 +82,14 @@
 }
 
 .error-caption {
-  left: 24px;
+  inset-inline-start: 24px;
   font: 500 11px/1.5 'JetBrains Mono', ui-monospace, monospace;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
 .error-symbol {
-  right: 24px;
+  inset-inline-end: 24px;
   width: 21px;
   height: 21px;
   fill: none;
@@ -103,7 +103,7 @@
   font: 700 clamp(100px, 13vw, 185px) var(--font-display);
   line-height: 1;
   letter-spacing: -0.07em;
-  padding-right: 0.07em;
+  padding-inline-end: 0.07em;
   text-shadow: 3px 3px var(--error-surface), 5px 5px var(--error-line);
 }
 
@@ -181,8 +181,8 @@
   .error-plate::before { top: -95%; }
   .error-plate::after { bottom: -110%; }
   .error-code { font-size: 86px; }
-  .error-caption { top: 12px; left: 16px; }
-  .error-symbol { top: 12px; right: 16px; width: 16px; height: 16px; }
+  .error-caption { top: 12px; inset-inline-start: 16px; }
+  .error-symbol { top: 12px; inset-inline-end: 16px; width: 16px; height: 16px; }
   .error-content p { margin: 10px 0 20px; }
   .error-shortcuts { margin-top: 22px; }
 }

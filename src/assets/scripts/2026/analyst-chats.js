@@ -1,7 +1,9 @@
+import { localize, t } from './i18n.js';
+import { getLocale, formatNumber } from './locale-format.mjs';
 import { CHANNELS, getReport } from './sales-data.mjs';
 import { newConversation } from './analyst-store.js';
 
-const dateFormatter = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+const dateFormatter = new Intl.DateTimeFormat(getLocale(), { month: 'short', day: 'numeric', timeZone: 'UTC' });
 
 export function labelDate(isoDate) {
   return dateFormatter.format(new Date(`${isoDate}T00:00:00Z`));
@@ -13,9 +15,9 @@ export function periodLabel(start, end) {
 
 export function reportTitle(filters) {
   const channel = CHANNELS.find(item => item.key === filters.channel);
-  const title = channel ? `${channel.label} sales` : 'Weekly sales';
-  if (filters.day) return `${channel?.label || 'Sales'} · ${labelDate(filters.day)}`;
-  return filters.period === 'prior' ? `${title} · Prior week` : title;
+  const title = channel ? t('{channel} sales', { channel: t(channel.label) }) : t('Weekly sales');
+  if (filters.day) return `${t(channel?.label || 'Sales')} · ${labelDate(filters.day)}`;
+  return filters.period === 'prior' ? `${title} · ${t('Prior week')}` : title;
 }
 
 export function renderChats(list, chats, active) {
@@ -33,7 +35,9 @@ export function renderChats(list, chats, active) {
     const date = chat.filters.day ? labelDate(chat.filters.day) : periodLabel(start, end);
     const count = chat.turns.length;
     row.querySelector('strong').textContent = chat.name;
-    row.querySelector('small').textContent = `${date} · ${count ? `${count} question${count === 1 ? '' : 's'}` : 'Briefing'}`;
+    const label = count ? t(count === 1 ? '{count} question' : '{count} questions', { count: formatNumber(count) }) : t('Briefing');
+    row.querySelector('small').textContent = `${date} · ${label}`;
+    row.querySelector('em').textContent = t('Draft');
     row.querySelector('em').hidden = !chat.draft;
     return row;
   });
@@ -67,6 +71,7 @@ export function chatDialog(active, create, { names, start, rename, remove }) {
       <footer><button type="button" class="btn btn--ghost" data-keep>Keep chat</button>
         <button type="button" class="btn btn--primary" data-confirm>Delete chat</button></footer>
     </div>`;
+  localize(dialog);
   const form = dialog.querySelector('form');
   const input = form.elements.namedItem('title');
   const filters = () => Object.fromEntries(new FormData(form));
@@ -74,14 +79,14 @@ export function chatDialog(active, create, { names, start, rename, remove }) {
     const { period, channel, day } = form.elements;
     for (const key of ['week', 'prior']) {
       const report = getReport({ period: key });
-      period.add(new Option(`${periodLabel(report.start, report.end)}, ${report.end.slice(0, 4)}`, key));
+      period.add(new Option(`${periodLabel(report.start, report.end)}, ${formatNumber(report.end.slice(0, 4), { useGrouping: false })}`, key));
     }
-    channel.add(new Option('All channels', 'all'));
-    for (const item of CHANNELS) channel.add(new Option(item.label, item.key));
+    channel.add(new Option(t('All channels'), 'all'));
+    for (const item of CHANNELS) channel.add(new Option(t(item.label), item.key));
     period.value = active.filters.period;
     channel.value = active.filters.channel;
     function populateDays() {
-      day.replaceChildren(new Option('All days', ''));
+      day.replaceChildren(new Option(t('All days'), ''));
       for (const { date } of getReport({ period: period.value }).days) day.add(new Option(labelDate(date), date));
     }
     populateDays();
@@ -102,7 +107,7 @@ export function chatDialog(active, create, { names, start, rename, remove }) {
     input.required = true;
     input.pattern = '.*\\S.*';
     const confirm = dialog.querySelector('div');
-    confirm.querySelector('p').textContent = `“${active.name}” and its draft will be removed from this browser.`;
+    confirm.querySelector('p').textContent = t('“{name}” and its draft will be removed from this browser.', { name: active.name });
     const deleteButton = form.querySelector('[data-remove]');
     const keep = confirm.querySelector('[data-keep]');
     deleteButton.addEventListener('click', () => {
@@ -127,7 +132,7 @@ export function chatDialog(active, create, { names, start, rename, remove }) {
     const name = input.value.trim() || input.placeholder;
     if (!name) return;
     if ((create || name.toLowerCase() !== active.name.toLowerCase()) && names().includes(name.toLowerCase())) {
-      input.setCustomValidity('A chat with that name already exists.');
+      input.setCustomValidity(t('A chat with that name already exists.'));
       input.reportValidity();
       return;
     }

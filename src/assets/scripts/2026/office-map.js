@@ -1,3 +1,4 @@
+import { t } from './i18n.js';
 import '../../styles/2026/_office-map.scss';
 
 const officePrefix = 'adminator-office-v1:';
@@ -53,7 +54,7 @@ function mapsUrl(base, params) {
 
 function renderFacts(container, office) {
   container.replaceChildren();
-  const team = office.people ? `${office.team} · ${office.people} people` : office.team;
+  const team = office.people ? t('{team} · {count} people', { team: office.team, count: office.people }) : office.team;
   const facts = [
     ['Company', office.company], ['Team', team], ['Hours', office.hours],
     ['Phone', office.phone, `tel:${office.phone?.replaceAll(' ', '')}`], ['Email', office.email, `mailto:${office.email}`],
@@ -61,13 +62,13 @@ function renderFacts(container, office) {
   for (const [label, value, href] of facts) {
     if (!value) continue;
     const item = document.createElement('div');
-    const detail = textElement('dd', value);
+    const detail = textElement('dd', label === 'Hours' ? t(value) : value);
     if (href) {
       const link = textElement('a', value);
       link.href = href;
       detail.replaceChildren(link);
     }
-    item.append(textElement('dt', label), detail);
+    item.append(textElement('dt', t(label)), detail);
     container.append(item);
   }
   container.hidden = !container.childElementCount;
@@ -102,7 +103,7 @@ export function initOfficeMap() {
       button.setAttribute('aria-pressed', String(office.id === selected.id));
       const info = document.createElement('span');
       info.append(textElement('strong', office.name), textElement('small', office.team || office.country || office.address));
-      const arrow = textElement('span', '→');
+      const arrow = textElement('span', t('→'));
       arrow.setAttribute('aria-hidden', 'true');
       button.append(info, arrow);
       const li = document.createElement('li');
@@ -110,14 +111,14 @@ export function initOfficeMap() {
       rows.push(li);
     }
     list.replaceChildren(...rows);
-    get('count').textContent = rows.length + (rows.length === 1 ? ' location' : ' locations');
+    get('count').textContent = t(rows.length === 1 ? '{count} location' : '{count} locations', { count: rows.length });
     get('empty').hidden = Boolean(rows.length);
   }
 
   function renderMap() {
     const overview = get('overview');
     overview.hidden = live;
-    get('load').textContent = live ? 'Show office overview' : 'Load Google map';
+    get('load').textContent = t(live ? 'Show office overview' : 'Load Google map');
     const embed = get('embed');
     for (const pin of get('land').querySelectorAll('button')) {
       pin.setAttribute('aria-pressed', String(pin.dataset.officeId === selected.id));
@@ -139,7 +140,7 @@ export function initOfficeMap() {
     get('country').textContent = selected.country || 'Saved location';
     get('address').textContent = selected.address;
     const badge = get('status');
-    badge.textContent = selected.status || '';
+    badge.textContent = t(selected.status || '');
     badge.hidden = !selected.status;
     badge.className = `badge dot ${statusColors[selected.status] || ''}`;
     get('open').href = mapsUrl('https://www.google.com/maps/search/', { api: '1', query: selected.address });

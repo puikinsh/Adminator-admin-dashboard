@@ -20,6 +20,7 @@
 
 import { toggleTheme } from './appearance.mjs';
 import { NAV } from './Shell.js';
+import { localize, t } from './i18n.js';
 
 const PANEL_HTML = `
   <div class="palette-modal" role="dialog" aria-modal="true" aria-label="Command palette">
@@ -72,7 +73,7 @@ function readPins() {
 
 function updatePinButton() {
   pinButton.hidden = !currentPage;
-  pinButton.textContent = pins.has(currentPage?.key) ? 'Unpin this page' : 'Pin this page';
+  pinButton.textContent = t(pins.has(currentPage?.key) ? 'Unpin this page' : 'Pin this page');
 }
 
 function toggleCurrentPin() {
@@ -83,13 +84,13 @@ function toggleCurrentPin() {
     if (localStorage.getItem(key) === '1') localStorage.removeItem(key);
     else localStorage.setItem(key, '1');
   } catch {
-    status.textContent = 'This browser could not save your page pins.';
+    status.textContent = t('This browser could not save your page pins.');
     return;
   }
   readPins();
   updatePinButton();
   update(input.value);
-  status.textContent = pins.has(currentPage.key) ? `${currentPage.label} pinned.` : `${currentPage.label} unpinned.`;
+  status.textContent = t(pins.has(currentPage.key) ? '{page} pinned.' : '{page} unpinned.', { page: currentPage.label });
 }
 
 function buildItems() {
@@ -154,7 +155,10 @@ function buildItems() {
     icon: '<path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/>',
   });
 
-  return items;
+  return items.map(item => ({
+    ...item, original: item.label, label: t(item.label),
+    section: item.section.split(' › ').map(label => t(label)).join(' › '),
+  }));
 }
 
 function score(item, query) {
@@ -164,6 +168,7 @@ function score(item, query) {
   if (label === q) return 100;
   if (label.startsWith(q)) return 50;
   if (label.includes(q)) return 20;
+  if (item.original?.toLowerCase().includes(q)) return 8;
   if (item.section.toLowerCase().includes(q)) return 5;
   return 0;
 }
@@ -189,7 +194,7 @@ function renderRow(item, index) {
     <span class="palette-result-copy"><span class="palette-result-label"></span></span>
     <span class="palette-result-section"></span>`;
   row.querySelector('.palette-result-label').textContent = item.label;
-  row.querySelector('.palette-result-section').textContent = pins.has(item.key) ? 'Pinned' : item.group || item.section;
+  row.querySelector('.palette-result-section').textContent = pins.has(item.key) ? t('Pinned') : (item.group ? t(item.group) : item.section);
   if (item.detail) {
     const detail = document.createElement('span');
     detail.className = 'palette-result-detail';
@@ -225,7 +230,7 @@ function renderResults(items, { busy = false, preserve = false, error = '' } = {
   selectRow(selected ? items.findIndex(item => item.href === selected.href) : 0);
   resultsEl.scrollTop = scroll;
   const empty = modal.querySelector('.palette-empty');
-  empty.textContent = items.length ? '' : error || (busy ? 'Searching workspace…' : 'No results');
+  empty.textContent = items.length ? '' : t(error || (busy ? 'Searching workspace…' : 'No results'));
   if (error && items.length) modal.querySelector('.palette-status').textContent = error;
 }
 
@@ -286,6 +291,7 @@ function ensureMounted() {
   backdrop = document.createElement('div');
   backdrop.className = 'palette-backdrop';
   backdrop.innerHTML = PANEL_HTML;
+  localize(backdrop);
   document.body.appendChild(backdrop);
   modal = backdrop.querySelector('.palette-modal');
   input = backdrop.querySelector('.palette-input');

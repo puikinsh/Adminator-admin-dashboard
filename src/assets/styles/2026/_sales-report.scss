@@ -183,8 +183,8 @@
 }
 
 .sales-table {
-  th:first-child, td:first-child { padding-left: 0; }
-  th:last-child, td:last-child { padding-right: 0; text-align: right; }
+  th:first-child, td:first-child { padding-inline-start: 0; }
+  th:last-child, td:last-child { padding-inline-end: 0; text-align: end; }
 }
 
 .sales-table .sales-detail td {
@@ -255,4 +255,5 @@
 
 @include page-layout.compact(24rem, 416px) {
   .sales-kpi:not(:first-child) small { min-height: 3.1em; }
+  .sales-kpi:not(:first-child) strong { font-size: clamp(20px, 7cqi, 24px); }
 }

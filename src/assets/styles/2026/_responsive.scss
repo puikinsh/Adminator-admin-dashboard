@@ -32,11 +32,11 @@
      and so it can be shifted up to fit when opened near the viewport bottom. */
   .nav-submenu {
     position: fixed;
-    left: 82px;          /* fallback; JS overwrites with trigger's getBoundingClientRect */
+    inset-inline-start: 82px;          /* fallback; JS overwrites with trigger's getBoundingClientRect */
     top: 0;
     width: 200px;
     max-height: 0;
-    margin-left: 0;
+    margin-inline-start: 0;
     padding: 0;
     background: var(--bg-card);
     border: 1px solid var(--border);
@@ -57,7 +57,13 @@
     visibility: visible;
   }
   .nav-submenu a { padding: 8px 14px; font-size: 13px; border-radius: 6px; margin: 0 6px; }
-  .nav-submenu a:hover { padding-left: 14px; }
+  .nav-submenu a:hover { padding-inline-start: 14px; }
+}
+
+@media (max-width: 880px) {
+  .crumbs > span:not(.current), .crumbs .sep { display: none; }
+  .crumbs { min-width: 0; overflow: hidden; }
+  .crumbs .current { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }
 
 @media (max-width: 720px) {
@@ -68,12 +74,12 @@
   .shell { display: block; }
   .d-sidebar {
     position: fixed;
-    top: 0; left: 0;
+    top: 0; inset-inline-start: 0;
     width: 280px;
     height: 100vh;
     height: 100dvh;
     z-index: 100;                 /* above backdrop (90) */
-    transform: translateX(-100%);
+    transform: translateX(var(--drawer-offset, -100%));
     transition: transform 240ms cubic-bezier(.2,.7,.2,1);
     box-shadow: 0 12px 40px -8px rgb(0 0 0 / 0.4);
     overscroll-behavior: contain;
@@ -87,11 +93,9 @@
   /* ---- Topbar: aggressive de-clutter ---- */
   .d-topbar { padding: 0 12px; }
   .topbar-actions { gap: 2px; }
+  @media (max-width: 350px) { .crumbs .current { display: none; } }
 
-  /* Crumbs eat horizontal space — hide everything except the active page */
-  .crumbs { gap: 6px; min-width: 0; flex: 1; overflow: hidden; }
-  .crumbs > span:not(.current), .crumbs .sep { display: none; }
-  .crumbs .current { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .crumbs { gap: 6px; flex: 1; }
 
   /* Search becomes its own icon-button (text + kbd hidden, padding tightened) */
   .cmd { min-width: 0; padding: 0; width: 36px; height: 36px; justify-content: center; }
@@ -99,7 +103,7 @@
   .cmd svg { width: 16px; height: 16px; }
 
   /* Trim avatar margin */
-  .avatar { margin-left: 2px; }
+  .avatar { margin-inline-start: 2px; }
 
   /* Anchor open menus to the topbar so every trigger fits the viewport. */
   .topbar-actions .dd-wrap { position: static; }
@@ -108,7 +112,7 @@
     width: calc(100vw - 16px);
     max-width: 360px;
     top: calc(100% + 4px);
-    right: 8px;
+    inset-inline-end: 8px;
   }
   .dd-menu.dd-profile {
     width: calc(100vw - 16px);
@@ -135,7 +139,7 @@
   .monthly-footer { gap: 16px; }
   .wx-forecast { grid-template-columns: repeat(4, 1fr); gap: 6px; }
   .wx-hero { flex-direction: column; align-items: flex-start; gap: 12px; }
-  .wx-date { text-align: left; }
+  .wx-date { text-align: start; }
   .sales-summary { flex-direction: column; align-items: flex-start; gap: 12px; }
 
   /* Card breathing room */
@@ -160,7 +164,7 @@
   .form-actions .spacer { display: none; }
 
   /* Static popover demos are centred on their trigger; keep the one that wraps
-     to the right edge inside the viewport. */
-  .popover-demo .pop { left: auto; right: 0; transform: none; }
-  .popover-demo .pop::after { left: auto; right: 16px; transform: none; }
+     to the trailing edge inside the viewport. */
+  .popover-demo .pop { inset-inline: auto 0; transform: none; }
+  .popover-demo .pop::after { inset-inline: auto 16px; transform: none; }
 }

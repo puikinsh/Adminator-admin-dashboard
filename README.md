@@ -9,7 +9,7 @@
 [![No jQuery](https://img.shields.io/badge/jQuery-free-success.svg)](#tech-stack)
 [![Dark mode](https://img.shields.io/badge/dark%20mode-ready-5a0fc8.svg)](#theming)
 
-**Adminator 4** is a vanilla-JS dashboard template with 28 pages. Generate pages from workspace or HTTP data, customize the theme, manage subscriptions and projects, turn messages into tasks and events, and explore sales with a built-in analyst. The demos run locally without an API key.
+**Adminator 4** is a vanilla-JS dashboard template with 28 pages in English, Spanish and Arabic. Arabic switches the dashboard to a right-to-left layout. Generate pages from workspace or HTTP data, customize the theme, manage subscriptions and projects, turn messages into tasks and events, and explore sales with a built-in analyst. The demos run locally without an API key.
 
 > **Heads up — v4.0.0 is a ground-up rewrite.** New design system, new shell architecture, Bootstrap removed. If you prefer the previous design, the v3 codebase lives on the [`legacy-v3`](https://github.com/puikinsh/Adminator-admin-dashboard/tree/legacy-v3) branch and will continue to receive security updates.
 
@@ -118,6 +118,7 @@ Need advanced features, dedicated support, and production-ready code? Explore ou
 - [Pages Included](#pages-included)
 - [Page templates and API adapters](#page-templates-and-api-adapters)
 - [Architecture](#architecture)
+- [Language and RTL support](#language-and-rtl-support)
 - [Theming](#theming)
 - [Tech Stack](#tech-stack)
 - [Migrating from v3](#migrating-from-v3)
@@ -188,6 +189,7 @@ Start with the sample data in a fresh browser profile after [starting the dev se
 5. **Try a new brand.** In [Theme customizer](http://localhost:4000/theme.html), choose **Violet** and the **Ink** sidebar. Export the theme, reset it and import the file. Open **Billing** to see how the colors carry over.
 6. **Check a subscription change.** In [Billing](http://localhost:4000/billing.html), choose **Change plan → Annual → Choose Business**. Review the unused time credit before confirming. Open the new invoice, then follow **View AI usage** to see the higher request limit. This changes only the local demo.
 7. **Preview an API response.** In [API adapters](http://localhost:4000/api-adapters.html), choose **Members**, **Viewer** and **Access denied**. Select **Load live data** and then **Open template**. Switch to **Manager** to export the filtered directory.
+8. **Switch languages.** Open the globe in the top bar and select **العربية**. Check the preview, then apply the language. Open the dashboard and the calendar from the right sidebar. The globe stays available in every language.
 
 For more options, see [dashboard layouts](#dashboard-layouts), [workspace search](#workspace-search-and-pinned-pages), [Inbox and Compose](#inbox-and-compose), [theming](#theming) and [plans and billing](#plans-and-billing).
 
@@ -536,6 +538,9 @@ src/
     │   ├── index.js             # entry: imports SCSS, mounts shell, runs init
     │   ├── Shell.js             # NAV manifest + sidebar/topbar/footer renderers
     │   ├── init.js              # theme toggle, dropdowns, accordions, tabs, etc.
+    │   ├── i18n.js             # dictionary loading and message lookup
+    │   ├── locales/             # Spanish and Arabic translations
+    │   ├── locale-format.mjs    # locale-aware dates, amounts and numbers
     │   ├── appearance.mjs       # first paint, theme settings and persistence
     │   ├── theme-customizer.js  # live controls and JSON import/export
     │   ├── developer-tools.js   # template gallery and adapter inspector
@@ -599,6 +604,43 @@ For orders, tasks or members, [generate a page](#generate-a-page) to register it
 3. Register the filename without `.html` in the `titles` map in `webpack/plugins/htmlPlugin.js`. For example, use `'page-weekly-review': 'Adminator · Weekly review'` for `page-weekly-review.html`.
 4. To show the new page in the sidebar, add an entry to `NAV` in `src/assets/scripts/2026/Shell.js` with the same `key` as the template’s `data-active` and its filename as the `href`.
 5. Restart the dev server or rebuild. Webpack adds the dashboard assets to the registered template.
+
+## Language and RTL support
+
+Choose the [globe in the top bar](screenshots/adminator-2026-language-picker.png) to preview dates, numbers, currency and reading direction. Save your edits first. **Apply language** reloads the current page and saves the choice for future visits in this browser. **Cancel** or Escape leaves the page unchanged. The picker also appears on sign-in, sign-up and error pages.
+
+| Language | Direction | Local preview after `npm start` |
+| --- | --- | --- |
+| English (US), default | Left to right | [Dashboard](http://localhost:4000/index.html?lang=en) |
+| Español (España) | Left to right | [Informe de ventas](http://localhost:4000/sales.html?lang=es) |
+| العربية (مصر) | Right to left | [لوحة التحكم](http://localhost:4000/index.html?lang=ar) |
+
+A link with `?lang=es`, `?lang=ar` or `?lang=en` previews that language in the current tab. The preview follows navigation via `sessionStorage` and leaves the saved browser preference alone. Applying a choice in the picker clears the tab override. English is the fallback for an unknown message or unavailable translation pack.
+
+[Arabic dashboard](screenshots/adminator-2026-dashboard-ar.png) · [Spanish sales report](screenshots/adminator-2026-sales-es.png)
+
+The document sets `lang` and `dir` before first paint. The sidebar, drawer, menu placement, table alignment and directional controls follow the reading direction. Code samples, identifiers and map coordinates keep their own orientation. Dates and amounts use browser `Intl` formatters. Currency stays in USD. Names, messages, drafts, saved records, external API data and some sample content retain their original wording. Some less common notices may use English fallback.
+
+### Translate a page
+
+The English interface text is the lookup key. Add matching entries to the [Spanish and Arabic catalogs](src/assets/scripts/2026/locales/) in the same group. Use `pages` for page content, `ui` for shared controls and `format` for specialized messages. Keep named placeholders identical across languages. Only the chosen translation pack loads.
+
+Static text, placeholders, tooltips and accessible labels are translated when the page starts. Use `translate="no"` around verbatim content. For a dynamic component, translate the empty template first, then insert data. This example assumes a new component with a `[data-sales-total]` field.
+
+```js
+import { localize, t } from './i18n.js';
+import { formatNumber } from './locale-format.mjs';
+
+export function renderSummary(panel, count) {
+  localize(panel);
+  const label = count === 1 ? '{count} order' : '{count} orders';
+  panel.querySelector('[data-sales-total]').textContent = t(label, {
+    count: formatNumber(count),
+  });
+}
+```
+
+Keep IDs, input values, ISO dates and amounts in storage independent of display text. Use CSS logical properties such as `margin-inline-start` and `text-align: end`. Check the result at both [desktop and mobile widths](scripts/language-smoke.mjs) with `npm run test:browser` after rebuilding.
 
 ## Theming
 

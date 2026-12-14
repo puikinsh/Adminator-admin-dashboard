@@ -1,3 +1,5 @@
+import { t } from './i18n.js';
+import { getLocale, formatNumber } from './locale-format.mjs';
 import '../../styles/2026/_calendar-page.scss';
 import { CALENDAR_KEY, CATEGORIES, SAMPLE_DATE, localDate, overlaps, validDay } from './calendar-store.js';
 import { initEventEditor, selectionDefaults } from './calendar-editor.js';
@@ -10,7 +12,7 @@ import { calendarEntry, moveCalendarEntry, readSchedule } from './calendar-sched
 const calendarFilters = { ...CATEGORIES, tasks: 'Tasks' };
 
 function entryLabel(entry) {
-  return entry.task ? `Edit task: ${entry.title}` : `Edit ${entry.title}`;
+  return t(entry.task ? 'Edit task: {title}' : 'Edit {title}', { title: entry.title });
 }
 
 function node(tag, className, text) {
@@ -20,19 +22,23 @@ function node(tag, className, text) {
   return element;
 }
 
-function renderMini(container, day, visible) {
+function renderMini(container, day, visible, firstDay) {
   const current = new Date(`${day}T12:00`);
   const date = new Date(current.getFullYear(), current.getMonth(), 1, 12);
-  const children = [...'SMTWTFS'].map(letter => node('span', 'mini-cal-wd', letter));
-  for (let i = 0; i < date.getDay(); i++) children.push(node('span', ''));
+  const weekday = new Intl.DateTimeFormat(getLocale(), { weekday: 'narrow', timeZone: 'UTC' });
+  // 4 January 2026 is a Sunday. Use the same week boundary as FullCalendar.
+  const children = Array.from({ length: 7 }, (_, index) =>
+    node('span', 'mini-cal-wd', weekday.format(Date.UTC(2026, 0, 4 + firstDay + index))));
+  const offset = (date.getDay() + 7 - firstDay) % 7;
+  for (let i = 0; i < offset; i++) children.push(node('span', ''));
   while (date.getMonth() === current.getMonth()) {
     const value = localDate(date);
-    const button = node('button', 'mini-cal-day', date.getDate());
+    const button = node('button', 'mini-cal-day', formatNumber(date.getDate()));
     button.type = 'button';
     button.dataset.day = value;
     button.classList.toggle('is-today', value === day);
     if (value === day) button.setAttribute('aria-current', 'date');
-    button.setAttribute('aria-label', date.toLocaleDateString(undefined, { dateStyle: 'full' }));
+    button.setAttribute('aria-label', date.toLocaleDateString(getLocale(), { dateStyle: 'full' }));
     date.setDate(date.getDate() + 1);
     button.classList.toggle('has-event', visible.some(event => overlaps(event, value, localDate(date))));
     children.push(button);
@@ -48,18 +54,18 @@ function agendaRow(event) {
   row.setAttribute('aria-label', entryLabel(event));
   if (event.task) row.dataset.taskId = event.task.id;
   const stamp = node('span', 'upc-date');
-  stamp.append(node('span', 'day', date.getDate()), node('span', 'mo', date.toLocaleString(undefined, { month: 'short' })));
+  stamp.append(node('span', 'day', formatNumber(date.getDate())), node('span', 'mo', date.toLocaleString(getLocale(), { month: 'short' })));
   const meta = node('span', 'upc-meta');
   const details = node('span', 'upc-time');
   const dot = node('span', `dot cal-color-${event.category}`);
-  const time = event.allDay ? 'All day' : date.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+  const time = event.allDay ? t('All day') : date.toLocaleTimeString(getLocale(), { hour: 'numeric', minute: '2-digit' });
   if (event.task) {
-    const status = event.task.completed ? 'Completed' : event.task.milestone ? 'Milestone' : 'Task due';
+    const status = t(event.task.completed ? 'Completed' : event.task.milestone ? 'Milestone' : 'Task due');
     row.classList.toggle('cal-task-done', event.task.completed);
     row.setAttribute('aria-description', [status, event.assignee].join(' · '));
     details.append(dot, node('span', '', status), node('span', '', event.assignee));
   } else {
-    details.append(dot, node('span', 'mono', time), node('span', '', CATEGORIES[event.category]));
+    details.append(dot, node('span', 'mono', time), node('span', '', t(CATEGORIES[event.category])));
   }
   meta.append(node('span', 'upc-title', event.title), details);
   row.append(stamp, meta);
@@ -73,9 +79,9 @@ function createFilters(container) {
     const checkbox = node('input', `cal-color-${category}`);
     checkbox.type = 'checkbox';
     checkbox.checked = true;
-    checkbox.setAttribute('aria-label', name);
+    checkbox.setAttribute('aria-label', t(name));
     const count = node('span', 'cal-list-count');
-    label.append(checkbox, node('span', 'cal-list-name', name), count);
+    label.append(checkbox, node('span', 'cal-list-name', t(name)), count);
     container.append(label);
     filters.set(category, { checkbox, count });
   }
@@ -85,7 +91,9 @@ function createFilters(container) {
 export async function initCalendarPage() {
   const root = document.querySelector('[data-calendar-page]');
   if (!root || root.dataset.ready) return;
-  const { Calendar, plugins } = await import(/* webpackChunkName: "vendor-fullcalendar" */ './vendor-fullcalendar.js');
+  const { Calendar, plugins, locales } = await import(/* webpackChunkName: "vendor-fullcalendar" */ './vendor-fullcalendar.js');
+  const locale = getLocale();
+  const firstDay = locales.find(entry => entry.code === locale.split('-')[0])?.week.dow ?? 0;
   const find = name => root.querySelector(`[data-calendar-${name}]`);
   const filters = createFilters(find('filters'));
   const buttons = [...root.querySelectorAll('[data-view]')];
@@ -100,7 +108,7 @@ export async function initCalendarPage() {
   const board = find('board');
 
   function projectOptions(id) {
-    project.replaceChildren(new Option('All events & tasks', ''));
+    project.replaceChildren(new Option(t('All events & tasks'), ''));
     for (const item of readProjects()) project.add(new Option(item.name, item.id));
     project.value = id || '';
     if (project.selectedIndex < 0) project.selectedIndex = 0;
@@ -114,7 +122,7 @@ export async function initCalendarPage() {
   function matchesSearch(event) {
     if (project.value && event.task?.projectId !== project.value) return false;
     const query = search.value.trim().toLowerCase();
-    return [event.title, calendarFilters[event.category], event.assignee]
+    return [event.title, t(calendarFilters[event.category]), event.assignee]
       .some(value => value && value.toLowerCase().includes(query));
   }
 
@@ -135,17 +143,17 @@ export async function initCalendarPage() {
       button.classList.toggle('is-active', active);
       button.setAttribute('aria-pressed', String(active));
     }
-    for (const [category, filter] of filters) filter.count.textContent = range.filter(event => event.category === category).length;
+    for (const [category, filter] of filters) filter.count.textContent = formatNumber(range.filter(event => event.category === category).length);
     const taskCount = visible.filter(entry => entry.task).length;
     const eventCount = visible.length - taskCount;
-    const count = [eventCount + (eventCount === 1 ? ' event' : ' events')];
-    if (taskCount) count.push(taskCount + (taskCount === 1 ? ' task' : ' tasks'));
-    find('summary').textContent = `${count.join(' · ')} in view · Saved in this browser`;
-    find('count').textContent = visible.length;
+    const count = [t(eventCount === 1 ? '{count} event' : '{count} events', { count: formatNumber(eventCount) })];
+    if (taskCount) count.push(t(taskCount === 1 ? '{count} task' : '{count} tasks', { count: formatNumber(taskCount) }));
+    find('summary').textContent = t('{items} in view · Saved in this browser', { items: count.join(' · ') });
+    find('count').textContent = formatNumber(visible.length);
     const rows = visible.map(agendaRow);
     const empty = search.value.trim() ? 'No matching events or tasks in this view.' : 'No events or tasks in this view.';
-    find('agenda').replaceChildren(...(rows.length ? rows : [node('p', 'cal-empty', empty)]));
-    renderMini(find('mini'), day, visibleEvents());
+    find('agenda').replaceChildren(...(rows.length ? rows : [node('p', 'cal-empty', t(empty))]));
+    renderMini(find('mini'), day, visibleEvents(), firstDay);
     const url = new URL(location.href);
     url.searchParams.set('date', day);
     url.searchParams.set('view', view.type);
@@ -182,7 +190,7 @@ export async function initCalendarPage() {
       calendar.gotoDate(saved.start.slice(0, 10));
     }
     refresh();
-    notice.textContent = saved ? 'Event saved.' : 'Event deleted.';
+    notice.textContent = t(saved ? 'Event saved.' : 'Event deleted.');
   }, trigger => returnToCalendar(trigger, 'event', newButton));
 
   const openTask = initTaskEditor(root, saved => {
@@ -192,7 +200,7 @@ export async function initCalendarPage() {
       calendar.gotoDate(saved.dueDate);
     }
     refresh();
-    notice.textContent = saved ? 'Task saved.' : 'Task deleted.';
+    notice.textContent = t(saved ? 'Task saved.' : 'Task deleted.');
   }, trigger => returnToCalendar(trigger, 'task', taskButton));
 
   function openNew(start, end, allDay, source) {
@@ -211,10 +219,10 @@ export async function initCalendarPage() {
     const api = info.event;
     const original = events.find(event => event.id === api.id);
     try {
-      notice.textContent = moveCalendarEntry(original, info);
+      notice.textContent = t(moveCalendarEntry(original, info));
     } catch (reason) {
       info.revert();
-      notice.textContent = reason.message;
+      notice.textContent = t(reason.message);
     }
     refresh();
   }
@@ -223,13 +231,16 @@ export async function initCalendarPage() {
   const firstDeadline = project.value && events.find(event => event.task?.projectId === project.value);
   const fallback = firstDeadline?.start || SAMPLE_DATE;
   const initialDate = linked?.start.slice(0, 10) || (validDay(requested) ? requested : fallback);
-  const defaultView = window.matchMedia('(max-width: 600px)').matches ? 'listWeek' : 'dayGridMonth';
+  const narrow = window.matchMedia('(max-width: 600px)');
+  const defaultView = () => narrow.matches ? 'listWeek' : 'dayGridMonth';
   const requestedView = params.get('view');
-  const initialView = buttons.some(button => button.dataset.view === requestedView) ? requestedView : defaultView;
+  let automatic = !buttons.some(button => button.dataset.view === requestedView);
+  const initialView = automatic ? defaultView() : requestedView;
   const calendar = new Calendar(root.querySelector('[data-fc]'), {
     plugins, initialDate, initialView,
     headerToolbar: false, height: 'auto', expandRows: true, dayMaxEvents: 3, fixedWeekCount: false,
-    firstDay: 0, nowIndicator: true, selectable: true, editable: true, forceEventDuration: true,
+    locales, locale, direction: document.documentElement.dir || 'ltr',
+    firstDay, nowIndicator: true, selectable: true, editable: true, forceEventDuration: true,
     eventInteractive: true, eventDisplay: 'block', dayHeaderFormat: { weekday: 'short' },
     listItemEventTimeClass: 'cal-agenda-time', listItemEventTitleClass: 'cal-agenda-title',
     dayHeaderContent: info => ({ domNodes: [node('span', 'fc-dow', info.text)] }),
@@ -244,7 +255,7 @@ export async function initCalendarPage() {
       const { task, assignee } = event.extendedProps;
       if (task) {
         el.dataset.taskId = task.id;
-        el.setAttribute('aria-description', [task.completed ? 'Completed' : task.milestone ? 'Milestone' : 'Task due', assignee].join(' · '));
+        el.setAttribute('aria-description', [t(task.completed ? 'Completed' : task.milestone ? 'Milestone' : 'Task due'), assignee].join(' · '));
       }
       el.setAttribute('aria-label', entryLabel(task ? { task, title: task.title } : event));
     },
@@ -267,7 +278,14 @@ export async function initCalendarPage() {
     start.setHours(9, 0, 0, 0);
     openNew(start, new Date(start.getTime() + 3600000), false, newButton);
   });
-  for (const button of buttons) button.addEventListener('click', () => calendar.changeView(button.dataset.view));
+  // Follow the same breakpoint as first load until a link or the user picks a view.
+  narrow.addEventListener('change', () => {
+    if (automatic) calendar.changeView(defaultView());
+  });
+  for (const button of buttons) button.addEventListener('click', () => {
+    automatic = false;
+    calendar.changeView(button.dataset.view);
+  });
   for (const button of root.querySelectorAll('[data-calendar-action]')) {
     button.addEventListener('click', () => calendar[button.dataset.calendarAction]());
   }
@@ -276,7 +294,10 @@ export async function initCalendarPage() {
   });
   find('mini').addEventListener('click', event => {
     const button = event.target.closest('[data-day]');
-    if (button) calendar.changeView('timeGridDay', button.dataset.day);
+    if (button) {
+      automatic = false;
+      calendar.changeView('timeGridDay', button.dataset.day);
+    }
   });
   search.addEventListener('input', () => { calendar.refetchEvents(); syncView(); });
   find('filters').addEventListener('change', refresh);
@@ -302,6 +323,6 @@ export async function initCalendarPage() {
   search.disabled = false;
   root.dataset.ready = 'true';
   if (linked) edit(linked.id, linked.task ? taskButton : newButton);
-  else if (linkedTask) notice.textContent = 'This task is no longer available.';
-  else if (linkedId) notice.textContent = 'This event is no longer available.';
+  else if (linkedTask) notice.textContent = t('This task is no longer available.');
+  else if (linkedId) notice.textContent = t('This event is no longer available.');
 }

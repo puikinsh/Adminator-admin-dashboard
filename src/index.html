@@ -294,9 +294,9 @@
             <div class="sales-summary">
               <div class="sales-summary-label">
                 <span class="eyebrow">Weekly revenue</span>
-                <h4><%- weekLabel %></h4>
+                <h4 data-period-start="<%- sales.start %>" data-period-end="<%- sales.end %>"><%- weekLabel %></h4>
               </div>
-              <div class="sales-summary-total"><%- formatMoney(sales.revenueCents) %></div>
+              <div class="sales-summary-total" data-cents="<%- sales.revenueCents %>"><%- formatMoney(sales.revenueCents) %></div>
             </div>
 
             <table class="table">
@@ -304,15 +304,15 @@
                 <tr>
                   <th scope="col">Channel</th>
                   <th scope="col">Previous week</th>
-                  <th scope="col" style="text-align:right">Revenue</th>
+                  <th scope="col" style="text-align:end">Revenue</th>
                 </tr>
               </thead>
               <tbody>
                 <% for (const channel of sales.channels) { %>
                   <tr>
                     <td class="cell-name"><a class="card-action" href="<%- salesUrl('sales.html', { channel: channel.key }) %>"><%- channel.label %></a></td>
-                    <td class="cell-date"><%- formatMoney(channel.previousRevenueCents) %></td>
-                    <td class="cell-price"><%- formatMoney(channel.revenueCents) %></td>
+                    <td class="cell-date" data-cents="<%- channel.previousRevenueCents %>"><%- formatMoney(channel.previousRevenueCents) %></td>
+                    <td class="cell-price" data-cents="<%- channel.revenueCents %>"><%- formatMoney(channel.revenueCents) %></td>
                   </tr>
                 <% } %>
               </tbody>

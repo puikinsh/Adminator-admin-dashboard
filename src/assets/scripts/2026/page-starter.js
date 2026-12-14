@@ -1,3 +1,4 @@
+import { t } from './i18n.js';
 import '../../styles/2026/_page-starter.scss';
 import { createSection, DRAFT_KEY, exportPage, loadDraft, saveDraft } from './page-starter-model.js';
 
@@ -149,7 +150,7 @@ export function initPageStarter() {
     editing = null;
     adding = false;
     draft = latestDraft();
-    status.textContent = localOnly ? 'Storage unavailable. Download HTML to keep this draft.' : 'Local draft';
+    status.textContent = localOnly ? 'Storage unavailable. Download HTML to keep this draft.' : t('Local draft');
     draw();
     if (wasNew) addButtons.find(add => add.dataset.starterAdd === type).focus();
     else focusCard(id);
@@ -250,7 +251,7 @@ export function initPageStarter() {
 
   title.disabled = false;
   title.placeholder = title.defaultValue;
-  status.textContent = draft.sections.length || draft.title !== title.defaultValue ? 'Draft restored.' : 'Local draft';
+  status.textContent = draft.sections.length || draft.title !== title.defaultValue ? t('Draft restored.') : t('Local draft');
   draw();
   root.dataset.ready = 'true';
   return () => {

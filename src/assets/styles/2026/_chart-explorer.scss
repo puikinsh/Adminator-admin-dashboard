@@ -48,7 +48,7 @@
   .chart-export-status { margin: 0; font-size: 13px; color: var(--t-muted); }
   .chart-export-status:empty { display: none; }
   .chart-data-table { font-variant-numeric: tabular-nums; }
-  .chart-data-table caption { color: var(--t-base); text-align: left; font-weight: 600; padding-block: 12px; }
+  .chart-data-table caption { color: var(--t-base); text-align: start; font-weight: 600; padding-block: 12px; }
   .chart-data-table thead th { color: var(--t-muted); }
   .chart-data-table tbody th { text-align: start; font-size: 13px; font-weight: 500; border-bottom: 1px solid var(--border-soft); }
   .chart-data-table :is(td, th):not(:first-child) { text-align: end; }

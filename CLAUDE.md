@@ -26,6 +26,9 @@ src/
 │   │   ├── Shell.js             # NAV manifest + sidebar/topbar/footer renderers
 │   │   ├── init.js              # theme toggle, dropdowns, nav-groups, todos, accordions, tabs, mobile drawer
 │   │   ├── palette.js           # ⌘K command palette — builds its list from NAV
+│   │   ├── i18n.js             # dictionary loading, t() and localize()
+│   │   ├── locales/             # matched Spanish and Arabic message catalogs
+│   │   ├── locale-format.mjs    # display-only Intl helpers
 │   │   ├── developer-tools.js   # template gallery and adapter inspector
 │   │   ├── page-templates.mjs   # generator shared by the browser and CLI
 │   │   ├── resource-adapters.js # workspace and HTTP validation
@@ -142,6 +145,12 @@ For a custom layout without the generator, follow these steps.
 2. Add `'foo': 'Adminator · Foo'` to the `titles` map in `webpack/plugins/htmlPlugin.js` — that map is the source of truth for which templates get built. If the page imports its own SCSS in a lazy module, register the webpack chunk name in `pageStyles` there so production links it before paint.
 3. Add a sidebar entry to `NAV` in `src/assets/scripts/2026/Shell.js`. Set `key: 'foo'`, `href: 'foo.html'`, and an inline SVG path for the icon. The ⌘K palette picks it up automatically.
 4. Restart the dev server (the webpack config picks up new templates only on restart).
+
+## Languages and direction
+
+The early appearance script sets `lang` and `dir` from the tab override (`adminator-preview-language`) or browser preference (`adminator-language`). The language picker reloads the current page after saving. For a new locale, register the code and direction in `appearance.mjs`, add a label in `language-picker.js`, map the regional tag in `locale-format.mjs`, and add a lazy catalog import in `i18n.js`. Include the corresponding FullCalendar locale in the calendar integration and extend the catalog and layout tests.
+
+Translate static templates at startup. For new UI assembled in JS, use `t()` when assigning display text or run `localize(fragment)` on a fresh template before user data is inserted. Keep storage, form field values and exports independent of translated labels. Preserve reading order with logical CSS and check RTL keyboard navigation. See the [language guide](README.md#language-and-rtl-support).
 
 ## Adding a new chart
 

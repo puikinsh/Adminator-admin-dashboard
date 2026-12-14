@@ -60,6 +60,7 @@
   svg { width: 100%; height: 100%; overflow: visible; }
 }
 
+:root[dir="rtl"] .usage-plot svg { scale: -1 1; }
 .usage-daily { font-size: 13px; border-top: 1px solid var(--border-soft); padding-top: 12px; }
 .usage-daily summary { width: fit-content; color: var(--primary); font-weight: 600; cursor: pointer; }
 .usage-day-scroll { max-height: 225px; overflow-y: auto; margin-block: 12px 0; }
@@ -98,10 +99,10 @@
 .usage-feedback { margin-top: 12px; }
 .usage-rules-link { display: flex; align-items: center; justify-content: space-between; border-top: 1px solid var(--border-soft); margin-top: 22px; padding-top: 14px; color: var(--primary); font-weight: 600; font-size: 13px; }
 .usage-table { width: 100%; border-collapse: collapse; color: var(--t-base); }
-.usage-table th, .usage-table td { padding: 9px 5px; text-align: right; border-bottom: 1px solid var(--border-soft); font-size: 13px; font-variant-numeric: tabular-nums; }
+.usage-table th, .usage-table td { padding: 9px 5px; text-align: end; border-bottom: 1px solid var(--border-soft); font-size: 13px; font-variant-numeric: tabular-nums; }
 .usage-table thead th { color: var(--t-muted); font-weight: 600; font-size: 12px; }
-.usage-table th:first-child, .usage-table td:first-child { text-align: start; padding-left: 0; }
-.usage-table th:last-child, .usage-table td:last-child { padding-right: 0; }
+.usage-table th:first-child, .usage-table td:first-child { text-align: start; padding-inline-start: 0; }
+.usage-table th:last-child, .usage-table td:last-child { padding-inline-end: 0; }
 .usage-table tbody tr:last-child > * { border-bottom: 0; }
 .usage-model-table { margin-top: 12px; }
 .usage-model-name { display: inline-flex; gap: 8px; align-items: center; }
@@ -137,7 +138,8 @@
   .usage-metric:first-child { grid-column: 1/-1; }
   .usage-metric strong { font-size: clamp(20px, 5vw, 26px); }
   .usage-trend, .usage-budget, .usage-breakdown { padding: 16px; }
-  .usage-model-table td, .usage-model-table th { font-size: 12px; }
+  .usage-model-table td, .usage-model-table th { padding-inline: 2px; font-size: 12px; }
+  .usage-breakdown { overflow-x: auto; }
   .usage-share-track { display: none; }
   .usage-model-name { gap: 4px; }
 }

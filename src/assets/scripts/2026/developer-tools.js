@@ -1,3 +1,5 @@
+import { getLocale } from './locale-format.mjs';
+import { t } from './i18n.js';
 import '../../styles/2026/_developer-tools.scss';
 import { NAV } from './Shell.js';
 import { createResourceController } from './resource-controller.js';
@@ -11,7 +13,7 @@ async function copyText(text, feedback, message) {
   feedback.replaceChildren();
   try {
     await navigator.clipboard.writeText(text);
-    feedback.textContent = message;
+    feedback.textContent = t(message);
   } catch {
     const field = document.createElement('textarea');
     field.className = 'textarea mono';
@@ -19,7 +21,7 @@ async function copyText(text, feedback, message) {
     field.readOnly = true;
     field.setAttribute('aria-label', 'Text to copy');
     field.value = text;
-    feedback.append('Copy the selected text.', field);
+    feedback.append(t('Copy the selected text.'), field);
     field.select();
   }
 }
@@ -47,7 +49,7 @@ function templateDialog(find, getSelection) {
       page = null;
       command.textContent = '';
       manifest.textContent = '';
-      find('error').textContent = error.message;
+      find('error').textContent = t(error.message);
     }
     for (const action of actions) action.disabled = !page;
   }
@@ -56,9 +58,9 @@ function templateDialog(find, getSelection) {
   find('open').addEventListener('click', () => {
     const { resource, source, role } = getSelection();
     const template = templates[resource];
-    title.value = template.title;
+    title.value = t(template.title);
     slug.value = template.slug;
-    find('summary').textContent = `${template.title} · ${source === 'http' ? 'HTTP JSON' : 'Workspace'} · ${role === 'manager' ? 'Manager' : 'Viewer'}`;
+    find('summary').textContent = `${t(template.title)} · ${t(source === 'http' ? 'HTTP JSON' : 'Workspace')} · ${t(role === 'manager' ? 'Manager' : 'Viewer')}`;
     update();
     dialog.showModal();
     title.select();
@@ -135,11 +137,11 @@ function inspector(find, root, selection) {
   function render() {
     feedback.replaceChildren();
     for (const button of tabs) button.setAttribute('aria-pressed', String(button.dataset.devTab === format));
-    copy.querySelector('span').textContent = format === 'json' ? 'Copy JSON' : 'Copy JS';
+    copy.querySelector('span').textContent = t(format === 'json' ? 'Copy JSON' : 'Copy JS');
     copy.disabled = format === 'json' && !response;
     if (format === 'js') code.textContent = exampleCode(selection());
     else if (response) showJSON(code, response);
-    else code.textContent = 'Waiting for records…';
+    else code.textContent = t('Waiting for records…');
     code.parentElement.scrollTop = 0;
     code.parentElement.scrollLeft = 0;
   }
@@ -156,14 +158,14 @@ function inspector(find, root, selection) {
     const http = source === 'http';
     find('method').textContent = http ? 'GET' : 'LOCAL';
     find('path').textContent = http ? `./api/${resource}.json` : `workspace.list('${resource}')`;
-    find('caption').textContent = role === 'manager' ? 'Manager · View and export CSV' : 'Viewer · Read only';
-    find('hint').textContent = simulated
+    find('caption').textContent = t(role === 'manager' ? 'Manager · View and export CSV' : 'Viewer · Read only');
+    find('hint').textContent = t(simulated
       ? 'This simulated response skips the request. Run again to load live data.'
-      : 'Roles change the preview controls. Enforce access on your server.';
+      : 'Roles change the preview controls. Enforce access on your server.');
     const label = { success: 'Success', empty: 'Empty', loading: 'Loading', error: 'Request failed', denied: 'Access denied' }[state];
-    const count = `${rows.length} ${rows.length === 1 ? 'record' : 'records'}`;
+    const count = t(rows.length === 1 ? '{count} record' : '{count} records', { count: rows.length.toLocaleString(getLocale()) });
     status.dataset.state = state;
-    status.textContent = [simulated ? 'Simulated' : '', httpStatus || '', label, ['success', 'empty'].includes(state) ? count : '']
+    status.textContent = [simulated ? t('Simulated') : '', httpStatus || '', t(label), ['success', 'empty'].includes(state) ? count : '']
       .filter(Boolean).join(' · ');
     if (state === 'loading') response = null;
     else if (state === 'error' || state === 'denied') response = { error: message, ...(httpStatus ? { status: httpStatus } : {}) };

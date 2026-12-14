@@ -7,7 +7,7 @@
   .vector-filter { min-width: 154px; }
   .vector-stage { container-type: inline-size; position: relative; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; background: var(--bg-hover); }
   [data-vmap] { height: 300px; height: clamp(190px, 52cqi, 60svh); }
-  .vector-zoom { display: flex; position: absolute; inset: auto auto 10px 10px; border: 1px solid var(--border); border-radius: 7px; background: var(--bg-card); }
+  .vector-zoom { display: flex; position: absolute; bottom: 10px; inset-inline-start: 10px; border: 1px solid var(--border); border-radius: 7px; background: var(--bg-card); }
   .vector-zoom button { min-width: 36px; min-height: 36px; border-radius: 6px; font-size: 18px; font-weight: 600; }
   .vector-zoom button + button { border-inline-start: 1px solid var(--border); }
   .vector-zoom button:hover { background: var(--bg-muted); }
@@ -21,7 +21,7 @@
   .vector-detail dd { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
   .vector-city { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; padding: 9px 10px; min-height: 40px; border-radius: 6px; text-align: start; font-size: 13px; }
   .vector-city:hover { background: var(--bg-hover); }
-  .vector-city[aria-pressed="true"] { background: var(--primary-soft); color: var(--primary); font-weight: 650; box-shadow: inset 3px 0 var(--primary); }
+  .vector-city[aria-pressed="true"] { background: var(--primary-soft); color: var(--primary); font-weight: 650; box-shadow: inset var(--active-edge, 3px) 0 var(--primary); }
   .vector-city-value, .vector-list-count { font-variant-numeric: tabular-nums; }
   .vector-city-value { font-family: 'JetBrains Mono', monospace; font-size: 12px; }
   .vector-list-count, .vector-status { color: var(--t-muted); font-size: 12px; }

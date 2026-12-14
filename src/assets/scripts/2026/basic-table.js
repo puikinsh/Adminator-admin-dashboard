@@ -1,18 +1,30 @@
+import { t } from './i18n.js';
+import { getLocale, formatNumber, formatUsd, formatDate } from './locale-format.mjs';
 import '../../styles/2026/_basic-table.scss';
 
 const previewSize = 8;
-const collator = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
+const collator = new Intl.Collator(getLocale(), { numeric: true, sensitivity: 'base' });
+
+function originalLabel(cell) {
+  return cell.querySelector('[data-value]')?.dataset.value ?? cell.textContent.trim();
+}
 
 function readOrder(row) {
   const [id, customer, plan, status, date, amount] = row.cells;
+  const time = date.querySelector('time');
+  const price = amount.querySelector('data');
+  if (getLocale() !== 'en-US') {
+    time.textContent = formatDate(time.dateTime, { month: 'short', day: 'numeric', timeZone: 'UTC' });
+    price.textContent = formatUsd(price.value, { minimumFractionDigits: 0 });
+  }
   return {
     row,
     order: id.textContent.trim(),
     customer: customer.textContent.trim(),
-    plan: plan.textContent.trim(),
-    status: status.textContent.trim(),
-    date: date.querySelector('time').dateTime,
-    amount: Number(amount.querySelector('data').value),
+    plan: originalLabel(plan),
+    status: originalLabel(status),
+    date: time.dateTime,
+    amount: Number(price.value),
   };
 }
 
@@ -72,12 +84,14 @@ function initOrders(root) {
 
     const noun = results.length === 1 ? 'order' : 'orders';
     const qualifier = query || status.value ? 'matching ' : '';
-    count.textContent = `Showing ${visible.length} of ${results.length} ${qualifier}${noun}`;
+    count.textContent = t(`Showing {visible} of {total} ${qualifier}${noun}`, {
+      visible: formatNumber(visible.length), total: formatNumber(results.length),
+    });
     empty.hidden = results.length > 0;
     download.disabled = results.length === 0;
     expand.hidden = results.length <= previewSize;
     expand.setAttribute('aria-expanded', String(expanded));
-    expand.textContent = expanded ? 'Show fewer orders' : 'Show all orders';
+    expand.textContent = t(expanded ? 'Show fewer orders' : 'Show all orders');
     reset.disabled = !search.value && !status.value && sort === 'order' && direction === 'descending' && !expanded;
   }
 
@@ -116,14 +130,14 @@ function initServices(root) {
   const rows = Array.from(root.querySelector('#services-table tbody').rows);
   const attention = root.querySelector('[data-services-attention]');
   const count = root.querySelector('[data-services-count]');
-  const healthyRows = rows.filter(row => row.cells[4].textContent.trim() === 'Up');
+  const healthyRows = rows.filter(row => originalLabel(row.cells[4]) === 'Up');
 
   function render(filtered) {
     for (const row of healthyRows) row.hidden = filtered;
     attention.setAttribute('aria-pressed', String(filtered));
     count.textContent = filtered
-      ? `Showing ${rows.length - healthyRows.length} of ${rows.length} services`
-      : `Showing all ${rows.length} services`;
+      ? t('Showing {visible} of {total} services', { visible: formatNumber(rows.length - healthyRows.length), total: formatNumber(rows.length) })
+      : t('Showing all {total} services', { total: formatNumber(rows.length) });
   }
 
   attention.addEventListener('click', () => render(attention.getAttribute('aria-pressed') === 'false'));

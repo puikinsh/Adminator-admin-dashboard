@@ -1,10 +1,12 @@
+import { t } from './i18n.js';
+import { getLocale } from './locale-format.mjs';
 import '../../styles/2026/_dashboard-tasks.scss';
 import { PROJECT_KEY, readProjects } from './project-records.js';
 import { TASK_KEY, readTasks, saveTask, taskAssigneeName } from './task-store.js';
 import { initTaskEditor } from './task-editor.js';
 import { readWorkspace, subscribeWorkspace } from './workspace-store.js';
 
-const dateFormat = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+const dateFormat = new Intl.DateTimeFormat(getLocale(), { month: 'short', day: 'numeric', year: 'numeric' });
 
 function taskRow(task, members) {
   const row = document.createElement('li');
@@ -18,7 +20,7 @@ function taskRow(task, members) {
   check.type = 'checkbox';
   check.className = 'todo-check';
   check.dataset.taskControl = 'complete';
-  check.setAttribute('aria-label', `Completed: ${task.title}`);
+  check.setAttribute('aria-label', t('Completed: {title}', { title: task.title }));
   check.checked = task.completed;
   hitArea.append(check);
 
@@ -30,18 +32,18 @@ function taskRow(task, members) {
   title.dataset.taskControl = 'edit';
   title.id = `title-${task.id}`;
   title.textContent = task.title;
-  title.setAttribute('aria-label', `Edit ${task.title}`);
+  title.setAttribute('aria-label', t('Edit {title}', { title: task.title }));
   const member = document.createElement('span');
   member.className = 'dashboard-task-member';
-  member.textContent = taskAssigneeName(task.assigneeId, members);
+  member.textContent = task.assigneeId ? taskAssigneeName(task.assigneeId, members) : t('Unassigned');
   body.append(title, member);
 
   const calendar = document.createElement('a');
   calendar.className = 'dashboard-task-date';
   calendar.dataset.taskControl = 'calendar';
   calendar.href = `calendar.html?${new URLSearchParams({ task: task.id })}`;
-  calendar.setAttribute('aria-label', 'View in calendar');
-  calendar.title = 'View in calendar';
+  calendar.setAttribute('aria-label', t('View in calendar'));
+  calendar.title = t('View in calendar');
   // This icon is static. Task titles, member names, and dates are set as text.
   calendar.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18"/></svg>';
   const date = document.createElement('time');
@@ -80,22 +82,24 @@ export function initDashboardTasks() {
 
   function render() {
     const focused = list.contains(document.activeElement) ? document.activeElement : null;
-    scope.replaceChildren(new Option('Personal tasks', ''));
+    scope.replaceChildren(new Option(t('Personal tasks'), ''));
     for (const item of readProjects()) scope.add(new Option(item.name, item.id));
     scope.value = projectId;
     if (scope.selectedIndex < 0) scope.selectedIndex = 0;
     projectId = scope.value;
-    board.textContent = projectId ? 'Open board' : 'Projects';
+    board.textContent = t(projectId ? 'Open board' : 'Projects');
     board.href = projectId ? `projects.html?project=${projectId}` : 'projects.html';
     if (projectId !== (history.state?.dashboardProject || '')) {
       history.replaceState({ ...history.state, dashboardProject: projectId }, '');
     }
     tasks = readTasks().filter(task => (task.projectId || '') === projectId).sort((a, b) => Number(a.completed) - Number(b.completed) ||
-      a.dueDate.localeCompare(b.dueDate) || a.title.localeCompare(b.title) || a.id.localeCompare(b.id));
+      a.dueDate.localeCompare(b.dueDate) || a.title.localeCompare(b.title, getLocale()) || a.id.localeCompare(b.id));
     const members = readWorkspace().members;
     list.replaceChildren(...tasks.map(task => taskRow(task, members)));
     const done = tasks.filter(task => task.completed).length;
-    summary.textContent = `${tasks.length - done} open · ${done} completed`;
+    summary.textContent = t('{open} open · {done} completed', {
+      open: (tasks.length - done).toLocaleString(getLocale()), done: done.toLocaleString(getLocale()),
+    });
     restoreFocus(focused);
   }
 
@@ -112,7 +116,7 @@ export function initDashboardTasks() {
   const open = initTaskEditor(card, task => {
     if (task) projectId = task.projectId || '';
     render();
-    status.textContent = task ? `Saved “${task.title}”.` : 'Task deleted.';
+    status.textContent = task ? t('Saved “{title}”.', { title: task.title }) : t('Task deleted.');
   }, restoreFocus);
   const controller = new AbortController();
   const options = { signal: controller.signal };
@@ -142,7 +146,7 @@ export function initDashboardTasks() {
     if (!task) return;
     try {
       saveTask(task, { ...task, completed: check.checked });
-      status.textContent = check.checked ? `Completed “${task.title}”.` : `Reopened “${task.title}”.`;
+      status.textContent = check.checked ? t('Completed “{title}”.', { title: task.title }) : t('Reopened “{title}”.', { title: task.title });
     } catch (error) {
       status.textContent = error.message;
     }

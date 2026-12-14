@@ -1,12 +1,14 @@
+import { t } from './i18n.js';
+import { getLocale, formatPercent } from './locale-format.mjs';
 import '../../styles/2026/_automations.scss';
 import {
   acknowledgeFlag, AUTOMATIONS_KEY, metrics, readAutomations, runRules, saveRule, setRuleEnabled,
 } from './automation-store.js';
 import { getBudgetSnapshot } from './usage-model.js';
 
-const number = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
-const day = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
-const timestamp = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+const number = new Intl.NumberFormat(getLocale(), { maximumFractionDigits: 2 });
+const day = new Intl.DateTimeFormat(getLocale(), { dateStyle: 'medium', timeZone: 'UTC' });
+const timestamp = new Intl.DateTimeFormat(getLocale(), { dateStyle: 'medium', timeStyle: 'short' });
 
 function element(tag, className, text) {
   const node = document.createElement(tag);
@@ -16,11 +18,11 @@ function element(tag, className, text) {
 }
 
 function amount(metric, value) {
-  return number.format(value) + (metric === 'budget' ? '%' : '');
+  return metric === 'budget' ? formatPercent(value / 100, { maximumFractionDigits: 2 }) : number.format(value);
 }
 
 function condition(rule) {
-  return `${metrics[rule.metric]} ≥ ${amount(rule.metric, rule.threshold)}`;
+  return `${t(metrics[rule.metric])} ≥ ${amount(rule.metric, rule.threshold)}`;
 }
 
 function measured(check) {
@@ -36,7 +38,7 @@ function dateTime(iso) {
 }
 
 function control(label, action, id) {
-  const button = element('button', 'au-control', label);
+  const button = element('button', 'au-control', t(label));
   button.type = 'button';
   button.dataset.action = action;
   button.dataset.id = id;
@@ -47,7 +49,7 @@ function ruleRow(rule) {
   const item = element('li', 'au-rule');
   item.dataset.ruleId = rule.id;
   const title = element('div', 'au-rule-title');
-  const status = element('span', `au-status${rule.enabled ? ' is-enabled' : ''}`, rule.enabled ? 'Enabled' : 'Paused');
+  const status = element('span', `au-status${rule.enabled ? ' is-enabled' : ''}`, t(rule.enabled ? 'Enabled' : 'Paused'));
   title.append(element('h3', '', rule.name), status);
   const controls = element('div', 'au-controls');
   controls.append(control('Edit', 'edit', rule.id), control(rule.enabled ? 'Pause' : 'Enable', 'toggle', rule.id));
@@ -108,7 +110,7 @@ export function initAutomations() {
 
   function render() {
     const usage = getBudgetSnapshot();
-    find('[data-snapshot-date]').textContent = `Sample through ${day.format(new Date(usage.asOf))}`;
+    find('[data-snapshot-date]').textContent = t('Sample through {date}', { date: day.format(new Date(usage.asOf)) });
     find('[data-budget-reading]').textContent = amount('budget', usage.percentUsed);
     find('[data-requests-reading]').textContent = amount('requests', usage.requests);
     const state = readAutomations();
@@ -119,26 +121,26 @@ export function initAutomations() {
     queue.replaceChildren(...pending.map(flagRow));
     if (!pending.length) {
       const empty = element('div', 'au-empty');
-      empty.append(element('strong', '', state.flags.length ? 'All flags acknowledged' : 'No open flags'),
-        element('p', '', state.flags.length ? 'Reviewed results remain in run history.' : 'Matching rules will appear here after a run.'));
+      empty.append(element('strong', '', t(state.flags.length ? 'All flags acknowledged' : 'No open flags')),
+        element('p', '', t(state.flags.length ? 'Reviewed results remain in run history.' : 'Matching rules will appear here after a run.')));
       queue.append(empty);
     }
     const expanded = new Set([...history.querySelectorAll('details[open]')].map(detail => detail.dataset.run));
     if (previousRunCount !== state.runs.length) expanded.add(String(state.runs.length));
     previousRunCount = state.runs.length;
-    find('[data-run-count]').textContent = state.runs.length === 1 ? '1 run' : `${state.runs.length} runs`;
+    find('[data-run-count]').textContent = t(state.runs.length === 1 ? '1 run' : '{count} runs', { count: number.format(state.runs.length) });
     const flags = new Map(state.flags.map(flag => [flag.id, flag]));
     history.replaceChildren(...state.runs.map((run, index) => runRow(run, state.runs.length - index, expanded, flags)));
     if (!state.runs.length) {
       const empty = element('div', 'au-empty');
-      empty.append(element('strong', '', 'No runs yet'), element('p', '', 'Run your enabled rules to see their measured values and results.'));
+      empty.append(element('strong', '', t('No runs yet')), element('p', '', t('Run your enabled rules to see their measured values and results.')));
       history.append(empty);
     }
   }
 
   function openEditor(rule) {
     editing = rule?.id;
-    find('[data-editor-title]').textContent = rule ? 'Edit rule' : 'New rule';
+    find('[data-editor-title]').textContent = t(rule ? 'Edit rule' : 'New rule');
     fields.ruleName.value = rule?.name ?? '';
     fields.metric.value = rule?.metric ?? 'budget';
     fields.threshold.value = rule?.threshold ?? 80;

@@ -1,10 +1,12 @@
+import { localize, t } from './i18n.js';
+import { getLocale, formatNumber, formatPercent } from './locale-format.mjs';
 import { STAGES } from './project-records.js';
 
 const pageSize = 5;
-const dollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
-const dates = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
+const dollars = new Intl.NumberFormat(getLocale(), { style: 'currency', currency: 'USD' });
+const dates = new Intl.DateTimeFormat(getLocale(), { dateStyle: 'medium', timeZone: 'UTC' });
 const money = cents => dollars.format(cents / 100);
-const date = value => value ? dates.format(new Date(value)) : 'No date';
+const date = value => value ? dates.format(new Date(value)) : t('No date');
 const title = text => text.charAt(0).toUpperCase() + text.slice(1);
 
 function element(tag, text, className) {
@@ -22,24 +24,29 @@ function identity(heading, detail) {
 
 function badge(value) {
   const tone = { active: 'green', pending: 'amber', suspended: 'rose', doing: 'blue', review: 'amber', done: 'green' };
-  return element('span', STAGES[value] || title(value), `rv-badge rv-${tone[value] || 'muted'}`);
+  return element('span', t(STAGES[value] || title(value)), `rv-badge rv-${tone[value] || 'muted'}`);
+}
+
+// Only translate the built-in channel labels. Keep custom API fields as supplied.
+function channelName(value) {
+  return ['Online store', 'Retail', 'Partners'].includes(value) ? t(value) : value;
 }
 
 const views = {
   orders: {
     name: 'Orders', filter: 'channel',
     headings: ['Customer', 'Product', 'Date', 'Channel', 'Amount'],
-    cells: row => [identity(row.customer, row.id), row.product, date(row.date), row.channel, money(row.amountCents)],
+    cells: row => [identity(row.customer, row.id), row.product, date(row.date), channelName(row.channel), money(row.amountCents)],
     csv: ['id', 'customer', 'product', 'date', 'channel', 'amountCents'],
-    formatted: row => [date(row.date), money(row.amountCents)],
+    formatted: row => [date(row.date), money(row.amountCents), channelName(row.channel)],
     metrics: salesMetrics,
   },
   tasks: {
     name: 'Tasks', filter: 'stage',
     headings: ['Task', 'Assignee', 'Due date', 'Stage'],
-    cells: row => [identity(row.title, row.project), row.assignee || 'Unassigned', date(row.dueDate), badge(row.stage)],
+    cells: row => [identity(row.title, row.project), row.assignee || t('Unassigned'), date(row.dueDate), badge(row.stage)],
     csv: ['id', 'title', 'project', 'assignee', 'dueDate', 'stage'],
-    formatted: row => [date(row.dueDate), STAGES[row.stage]],
+    formatted: row => [date(row.dueDate), t(STAGES[row.stage])],
     metrics: rows => [
       ['To do', rows.filter(row => row.stage === 'todo').length],
       ['In progress or review', rows.filter(row => ['doing', 'review'].includes(row.stage)).length],
@@ -49,7 +56,8 @@ const views = {
   members: {
     name: 'Members', filter: 'status',
     headings: ['Member', 'Department', 'Role', 'Status'],
-    cells: row => [identity(row.name, row.email), row.department || 'No department', title(row.role), badge(row.status)],
+    cells: row => [identity(row.name, row.email), row.department || t('No department'), t(title(row.role)), badge(row.status)],
+    formatted: row => [t(title(row.role)), t(title(row.status))],
     csv: ['id', 'name', 'email', 'department', 'role', 'status'],
     metrics: rows => ['active', 'pending', 'suspended'].map(status => [
       title(status), rows.filter(row => row.status === status).length,
@@ -76,7 +84,7 @@ function salesMetrics(rows) {
   });
   return [
     ['Revenue', money(total), series(day => day.amount, money)],
-    ['Orders', rows.length, series(day => day.count, String)],
+    ['Orders', rows.length, series(day => day.count, formatNumber)],
     ['Average order', rows.length ? money(total / rows.length) : '—', series(average, money)],
   ];
 }
@@ -84,7 +92,7 @@ function salesMetrics(rows) {
 function metric([label, value, series], count) {
   const card = element('div', undefined, 'card rv-metric');
   const text = element('div');
-  text.append(element('span', label), element('strong', value));
+  text.append(element('span', t(label)), element('strong', typeof value === 'number' ? formatNumber(value) : value));
   card.append(text);
   if (!count) return card;
   if (series) {
@@ -99,9 +107,9 @@ function metric([label, value, series], count) {
     }
     card.append(bars);
   } else {
-    const percentage = `${Math.round(value * 100 / count)}%`;
+    const percentage = formatPercent(value / count, { maximumFractionDigits: 0 });
     const ring = element('span', percentage, 'rv-ring');
-    ring.style.setProperty('--share', percentage);
+    ring.style.setProperty('--share', `${Math.round(value * 100 / count)}%`);
     card.append(ring);
   }
   return card;
@@ -171,11 +179,12 @@ export function renderResourceView(host, { resource, rows, canExport }) {
         <button type="button" aria-label="Next ${name}" data-resource-next><svg aria-hidden="true" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button>
       </div>
     </div>`;
+  localize(root);
   const find = key => root.querySelector(`[data-resource-${key}]`);
   const search = find('search');
   const filter = find('filter');
   const exportButton = find('export');
-  const label = value => view.filter === 'stage' ? STAGES[value] : title(value);
+  const label = value => view.filter === 'channel' ? channelName(value) : t(STAGES[value] || title(value));
   for (const value of new Set(rows.map(row => row[view.filter]))) {
     filter.append(new Option(label(value), value));
   }
@@ -187,8 +196,11 @@ export function renderResourceView(host, { resource, rows, canExport }) {
     const start = index * pageSize;
     const visible = matches.slice(start, start + pageSize);
     root.querySelector('tbody').replaceChildren(...visible.map(row => tableRow(view, row)));
-    const range = visible.length ? `${start + 1}–${start + visible.length} of ` : '';
-    find('count').textContent = `${range}${matches.length} ${matches.length === 1 ? name.slice(0, -1) : name}`;
+    const total = formatNumber(matches.length);
+    const count = visible.length ? t('{first}–{last} of {total}', {
+      first: formatNumber(start + 1), last: formatNumber(start + visible.length), total,
+    }) : total;
+    find('count').textContent = t(`{count} ${matches.length === 1 ? name.slice(0, -1) : name}`, { count });
     find('prev').disabled = page === 0;
     find('next').disabled = start + pageSize >= matches.length;
   }

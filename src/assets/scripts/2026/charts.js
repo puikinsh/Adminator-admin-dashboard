@@ -13,6 +13,9 @@
  * when the page has no [data-chart-key] canvas.
  */
 
+import { getLocale, formatNumber } from './locale-format.mjs';
+import { t as translate } from './i18n.js';
+
 let Chart = null;
 
 async function loadChartJs() {
@@ -44,6 +47,12 @@ function tokens() {
 }
 
 function applyDefaults(t) {
+  const rtl = document.documentElement.dir === 'rtl';
+  Chart.defaults.locale = getLocale();
+  Chart.defaults.plugins.legend.rtl = rtl;
+  Chart.defaults.plugins.legend.textDirection = rtl ? 'rtl' : 'ltr';
+  Chart.defaults.plugins.tooltip.rtl = rtl;
+  Chart.defaults.plugins.tooltip.textDirection = rtl ? 'rtl' : 'ltr';
   Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
   Chart.defaults.font.size = 12;
   Chart.defaults.color = t.muted;
@@ -62,11 +71,17 @@ function applyDefaults(t) {
 }
 
 // The sample series use thousands of US dollars.
+const month = new Intl.DateTimeFormat(getLocale(), { month: 'short', timeZone: 'UTC' });
+const year = new Intl.DateTimeFormat(getLocale(), { year: 'numeric', timeZone: 'UTC' });
+const compact = new Intl.NumberFormat(getLocale(), { notation: 'compact', style: 'currency', currency: 'USD' });
 export const monthlyRevenue = [
-  ['Jan', 42, 38], ['Feb', 56, 44], ['Mar', 50, 46], ['Apr', 78, 60],
-  ['May', 88, 70], ['Jun', 96, 74], ['Jul', 110, 82], ['Aug', 124, 90],
-  ['Sep', 118, 92], ['Oct', 142, 102], ['Nov', 158, 110], ['Dec', 184, 118],
-];
+  [42, 38], [56, 44], [50, 46], [78, 60], [88, 70], [96, 74],
+  [110, 82], [124, 90], [118, 92], [142, 102], [158, 110], [184, 118],
+].map((values, i) => [month.format(Date.UTC(2026, i, 1)), ...values]);
+
+export function quarterLabel(number) {
+  return translate('Q{number}', { number: formatNumber(number) });
+}
 
 export const dailySessions = [120, 132, 110, 145, 162, 158, 175, 188, 172, 195, 210, 224, 218, 240, 256, 248, 272, 290, 282, 308, 322, 318, 340, 358, 352, 376, 392, 388, 410, 432];
 
@@ -79,7 +94,7 @@ export const SEEDS = {
       labels: monthlyRevenue.map(row => row[0]),
       datasets: [
         {
-          label: '2026',
+          label: year.format(Date.UTC(2026, 0, 1)),
           data: monthlyRevenue.map(row => row[1]),
           borderColor: t.primary,
           backgroundColor: `${t.primary}20`,
@@ -90,7 +105,7 @@ export const SEEDS = {
           borderWidth: 2.5,
         },
         {
-          label: '2025',
+          label: year.format(Date.UTC(2025, 0, 1)),
           data: monthlyRevenue.map(row => row[2]),
           borderColor: t.muted,
           backgroundColor: 'transparent',
@@ -115,9 +130,9 @@ export const SEEDS = {
   'channels-bar': (t) => ({
     type: 'bar',
     data: {
-      labels: Object.keys(channelVisitors),
+      labels: Object.keys(channelVisitors).map(label => translate(label)),
       datasets: [{
-        label: 'Visitors',
+        label: translate('Visitors'),
         data: Object.values(channelVisitors),
         backgroundColor: [t.primary, t.success, t.purple, t.info, t.warning, t.pink, t.muted],
         borderRadius: 6, borderSkipped: false,
@@ -136,7 +151,7 @@ export const SEEDS = {
   'devices-doughnut': (t) => ({
     type: 'doughnut',
     data: {
-      labels: ['Desktop','Mobile','Tablet'],
+      labels: ['Desktop', 'Mobile', 'Tablet'].map(label => translate(label)),
       datasets: [{
         data: [62, 30, 8],
         backgroundColor: [t.primary, t.purple, t.info],
@@ -147,14 +162,14 @@ export const SEEDS = {
     options: {
       responsive: true, maintainAspectRatio: false,
       cutout: '68%',
-      plugins: { legend: { position: 'right' } },
+      plugins: { legend: { position: document.documentElement.dir === 'rtl' ? 'left' : 'right' } },
     },
   }),
 
   'sources-radar': (t) => ({
     type: 'radar',
     data: {
-      labels: ['Speed','UX','Reliability','Pricing','Support','Features'],
+      labels: ['Speed', 'UX', 'Reliability', 'Pricing', 'Support', 'Features'].map(label => translate(label)),
       datasets: [
         {
           label: 'Adminator',
@@ -164,7 +179,7 @@ export const SEEDS = {
           pointBackgroundColor: t.primary,
         },
         {
-          label: 'Competitor',
+          label: translate('Competitor'),
           data: [70, 65, 75, 82, 60, 70],
           borderColor: t.muted,
           backgroundColor: `${t.muted}20`,
@@ -183,7 +198,7 @@ export const SEEDS = {
   'mrr-stacked': (t) => ({
     type: 'bar',
     data: {
-      labels: ['Q1','Q2','Q3','Q4'],
+      labels: [1, 2, 3, 4].map(quarterLabel),
       datasets: [
         { label: 'Starter', data: [12, 18, 22, 28], backgroundColor: t.info,    borderRadius: 4, stack: 'a' },
         { label: 'Pro',     data: [38, 48, 56, 64], backgroundColor: t.primary, borderRadius: 4, stack: 'a' },
@@ -208,9 +223,9 @@ export const SEEDS = {
     }
     config.options.animation = false;
     config.options.scales.y.beginAtZero = true;
-    config.options.scales.y.ticks.callback = value => `$${value}K`;
+    config.options.scales.y.ticks.callback = value => compact.format(value * 1000);
     config.options.plugins = { tooltip: { callbacks: {
-      label: item => `${item.dataset.label}: $${item.parsed.y}K`,
+      label: item => `${item.dataset.label}: ${compact.format(item.parsed.y * 1000)}`,
     } } };
     return config;
   },
@@ -218,9 +233,9 @@ export const SEEDS = {
   'sessions-area': (t) => ({
     type: 'line',
     data: {
-      labels: Array.from({length: 30}, (_, i) => `${i + 1}`),
+      labels: Array.from({ length: 30 }, (_, i) => formatNumber(i + 1)),
       datasets: [{
-        label: 'Sessions',
+        label: translate('Sessions'),
         data: [...dailySessions],
         borderColor: t.success,
         backgroundColor: `${t.success}24`,
@@ -253,6 +268,11 @@ export async function initCharts(overrides = {}) {
     const seed = overrides[key] || SEEDS[key];
     if (!seed) return;
     const config = seed(palette);
+    const scales = config.options.scales;
+    if (document.documentElement.dir === 'rtl' && scales?.x && scales.y) {
+      scales.x.reverse = true;
+      scales.y.position = 'right';
+    }
     const existing = instances.get(canvas);
     if (existing) {
       existing.data.labels = config.data.labels;

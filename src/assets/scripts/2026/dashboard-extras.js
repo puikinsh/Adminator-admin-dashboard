@@ -1,3 +1,4 @@
+import { formatNumber, formatDate, formatPercent } from './locale-format.mjs';
 import { listMail, readMail } from './mail-store.js';
 import { getBudgetSnapshot, formatCost } from './usage-model.js';
 
@@ -15,11 +16,11 @@ function renderBudget(card) {
   bar.max = 100;
   bar.value = Math.min(100, snapshot.percentUsed);
   bar.setAttribute('aria-label', 'Monthly budget used');
-  const percent = snapshot.percentUsed.toLocaleString('en-US', { maximumFractionDigits: 1 });
-  const date = new Date(`${snapshot.asOf}T00:00Z`).toLocaleDateString('en-US', {
+  const percent = formatPercent(snapshot.percentUsed / 100);
+  const date = formatDate(snapshot.asOf, {
     month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC',
   });
-  const label = node('p', `${percent}% used · ${snapshot.requests.toLocaleString('en-US')} requests`);
+  const label = node('p', `${percent} used · ${formatNumber(snapshot.requests)} requests`);
   const asOf = node('small', `Sample usage through ${date}`);
   card.querySelector('[data-budget-summary]').replaceChildren(amount, limit, bar, label, asOf);
 }

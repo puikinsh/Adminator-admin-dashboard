@@ -44,7 +44,8 @@
   .auth-password .input { padding-inline-end: 60px; }
   .auth-reveal {
     position: absolute;
-    inset: 0 0 0 auto;
+    inset-block: 0;
+    inset-inline: auto 0;
     min-width: 54px;
     color: var(--primary);
     font-size: 12px;

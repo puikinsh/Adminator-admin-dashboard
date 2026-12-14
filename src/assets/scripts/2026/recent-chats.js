@@ -1,8 +1,10 @@
+import { t } from './i18n.js';
+import { getLocale } from './locale-format.mjs';
 import { CHAT_KEY, readChats } from './chat-store.js';
 import { chatHref } from './chat-members.js';
 import { subscribeWorkspace } from './workspace-store.js';
 
-const date = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' });
+const date = new Intl.DateTimeFormat(getLocale(), { month: 'short', day: 'numeric' });
 
 function element(tag, className, value) {
   const node = document.createElement(tag);
@@ -31,7 +33,7 @@ export function renderRecentChats(list) {
 }
 
 export function initQuickChat(host) {
-  const clock = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
+  const clock = new Intl.DateTimeFormat(getLocale(), { hour: 'numeric', minute: '2-digit' });
   function render() {
     const thread = readChats().find(item => item.messages.length);
     if (!thread) return;
@@ -39,7 +41,7 @@ export function initQuickChat(host) {
     host.querySelector('[data-quick-chat-open]').href = chatHref(thread.id);
     const rows = thread.messages.slice(-2).map(message => {
       const row = element('article', message.outgoing ? 'chat-row me' : 'chat-row');
-      row.setAttribute('aria-label', message.outgoing ? 'You' : thread.name);
+      row.setAttribute('aria-label', message.outgoing ? t('You') : thread.name);
       const avatar = element('span', message.outgoing ? 'chat-avatar me' : 'chat-avatar',
         message.outgoing ? 'JD' : thread.initials);
       avatar.setAttribute('aria-hidden', 'true');

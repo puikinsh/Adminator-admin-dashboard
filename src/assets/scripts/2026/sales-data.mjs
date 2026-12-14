@@ -1,3 +1,4 @@
+import { getLocale } from './locale-format.mjs';
 // Three complete demo weeks give each selectable week a full comparison period.
 // Keep dates in UTC and amounts in integer USD cents throughout the report.
 export const CHANNELS = [
@@ -27,7 +28,7 @@ const CUSTOMERS = [
   'Rory Brooks', 'Cleo Walsh', 'Amir Khan', 'Jules Reed', 'Avery Quinn',
 ];
 const PARTNERS = ['Fieldwork Studio', 'Forma Supply', 'Northside Goods', 'Common Room'];
-const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
+const usd = new Intl.NumberFormat(getLocale(), { style: 'currency', currency: 'USD' });
 
 export function formatMoney(cents) {
   return usd.format(cents / 100);

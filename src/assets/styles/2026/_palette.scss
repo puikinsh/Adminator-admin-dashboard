@@ -205,14 +205,14 @@ body.has-palette-open .palette-backdrop {
   background: var(--bg-muted);
   color: var(--t-muted);
   border: 1px solid var(--border);
-  margin-right: 4px;
+  margin-inline-end: 4px;
   letter-spacing: 0.04em;
 }
 
 .palette-pin {
   padding: 6px 12px;
   min-height: 36px;
-  margin-right: auto;
+  margin-inline-end: auto;
   border: 1px solid var(--border);
   border-radius: 6px;
   color: var(--primary);
@@ -227,7 +227,7 @@ body.has-palette-open .palette-backdrop {
 @media (max-width: 600px) {
   .palette-backdrop { padding: 5vh 10px 10px; }
   .palette-esc { min-width: 44px; min-height: 44px; }
-  .palette-input-row { padding: 8px 10px 8px 14px; gap: 8px; }
+  .palette-input-row { padding: 8px 10px; padding-inline-start: 14px; gap: 8px; }
   .palette-input { font-size: 16px; }
   .palette-result { grid-template-columns: 28px minmax(0, 1fr); gap: 0 10px; padding: 9px 10px; }
   .palette-result-icon { grid-row: span 2; }

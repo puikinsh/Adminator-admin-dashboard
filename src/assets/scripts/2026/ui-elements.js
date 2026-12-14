@@ -1,3 +1,4 @@
+import { t } from './i18n.js';
 import '../../styles/2026/_ui-elements.scss';
 
 function initTabs(page, options) {
@@ -18,9 +19,10 @@ function initTabs(page, options) {
       tab.addEventListener('click', () => select(tab), options);
       tab.addEventListener('keydown', event => {
         let next;
+        const forward = document.documentElement.dir === 'rtl' ? -1 : 1;
         switch (event.key) {
-        case 'ArrowLeft': next = tabs[(index - 1 + tabs.length) % tabs.length]; break;
-        case 'ArrowRight': next = tabs[(index + 1) % tabs.length]; break;
+        case 'ArrowLeft': next = tabs[(index - forward + tabs.length) % tabs.length]; break;
+        case 'ArrowRight': next = tabs[(index + forward + tabs.length) % tabs.length]; break;
         case 'Home': next = tabs[0]; break;
         case 'End': next = tabs[tabs.length - 1]; break;
         default: return;
@@ -50,7 +52,7 @@ function initProjectDialog(page, options) {
       project.hidden = true;
       open.hidden = true;
       undo.hidden = false;
-      status.textContent = 'Northwind dashboard deleted.';
+      status.textContent = t('Northwind dashboard deleted.');
       undo.focus();
     } else {
       open.focus();
@@ -60,7 +62,7 @@ function initProjectDialog(page, options) {
     project.hidden = false;
     open.hidden = false;
     undo.hidden = true;
-    status.textContent = 'Northwind dashboard restored.';
+    status.textContent = t('Northwind dashboard restored.');
     open.focus();
   }, options);
 }

@@ -48,9 +48,9 @@
   border-radius: 0;
   border: 0;
   box-shadow: none;
-  border-right: 1px solid var(--border);
+  border-inline-end: 1px solid var(--border);
 }
-.btn-group .btn:last-child { border-right: 0; }
+.btn-group .btn:last-child { border-inline-end: 0; }
 .btn-group .btn.is-active, .btn-group :checked + .btn {
   background: var(--primary-soft);
   color: var(--primary);
@@ -76,7 +76,7 @@
   line-height: 1.5;
   background: var(--bg-muted);
   color: var(--t-base);
-  border-left: 3px solid var(--t-muted);
+  border-inline-start: 3px solid var(--t-muted);
 }
 .alert + .alert { margin-top: 10px; }
 .alert .ico {
@@ -99,15 +99,15 @@
 .alert .close:hover { background: var(--bg-hover); color: var(--t-base); }
 .alert .close svg { width: 12px; height: 12px; stroke: currentColor; stroke-width: 2; fill: none; }
 
-.alert.success { background: var(--success-soft); border-left-color: var(--success); }
+.alert.success { background: var(--success-soft); border-inline-start-color: var(--success); }
 .alert.success .ico { background: color-mix(in oklab, var(--success) 14%, transparent); color: var(--success); }
-.alert.danger  { background: var(--danger-soft);  border-left-color: var(--danger); }
+.alert.danger  { background: var(--danger-soft);  border-inline-start-color: var(--danger); }
 .alert.danger  .ico { background: color-mix(in oklab, var(--danger) 14%, transparent); color: var(--danger); }
-.alert.warning { background: var(--warning-soft); border-left-color: var(--warning); }
+.alert.warning { background: var(--warning-soft); border-inline-start-color: var(--warning); }
 .alert.warning .ico { background: color-mix(in oklab, var(--warning) 14%, transparent); color: var(--warning); }
-.alert.info    { background: var(--info-soft);    border-left-color: var(--info); }
+.alert.info    { background: var(--info-soft);    border-inline-start-color: var(--info); }
 .alert.info    .ico { background: color-mix(in oklab, var(--info) 14%, transparent); color: var(--info); }
-.alert.primary { background: var(--primary-soft); border-left-color: var(--primary); }
+.alert.primary { background: var(--primary-soft); border-inline-start-color: var(--primary); }
 .alert.primary .ico { background: color-mix(in oklab, var(--primary) 14%, transparent); color: var(--primary); }
 
 /* ---- Badge ---- */
@@ -152,7 +152,7 @@
   height: 100%;
   background: var(--primary);
   border-radius: 999px;
-  transform-origin: left;
+  transform-origin: var(--inline-start, left);
   animation: bar-in 900ms cubic-bezier(.2,.7,.2,1) both;
 }
 .progress-fill.success { background: var(--success); }
@@ -205,7 +205,7 @@
   border-bottom-color: var(--primary);
   font-weight: 600;
 }
-.tab .badge { margin-left: 6px; }
+.tab .badge { margin-inline-start: 6px; }
 
 .tabs.pills {
   border-bottom: 0;
@@ -245,7 +245,7 @@
   font-size: 13.5px;
   font-weight: 600;
   color: var(--t-base);
-  text-align: left;
+  text-align: start;
   transition: background 160ms;
 }
 .accordion-trigger:hover { background: var(--bg-hover); }
@@ -342,10 +342,10 @@
   font-size: 11.5px;
   font-weight: 600;
   border: 2px solid var(--bg-card);
-  margin-left: -8px;
+  margin-inline-start: -8px;
   flex-shrink: 0;
 }
-.avatar-group .av:first-child { margin-left: 0; }
+.avatar-group .av:first-child { margin-inline-start: 0; }
 .avatar-group .av.more {
   background: var(--bg-muted);
   color: var(--t-muted);

@@ -1,7 +1,9 @@
+import { t } from './i18n.js';
+import { getLocale, formatPercent } from './locale-format.mjs';
 import '../../styles/2026/_vector-explorer.scss';
 
-const number = new Intl.NumberFormat('en-US');
-const percent = new Intl.NumberFormat('en-US', { style: 'percent', maximumFractionDigits: 1 });
+const number = new Intl.NumberFormat(getLocale());
+const percent = new Intl.NumberFormat(getLocale(), { style: 'percent', maximumFractionDigits: 1 });
 const regionFocus = {
   europe: { coords: [53, 10], scale: 3 },
   americas: { coords: [15, -83], scale: 1.4 },
@@ -11,10 +13,13 @@ const regionFocus = {
 
 function readCity(button) {
   const { vectorCity: id, region, country, change, coords } = button.dataset;
+  const count = button.querySelector('.vector-city-value');
+  const sessions = Number(count.textContent);
+  count.textContent = number.format(sessions);
   return {
     id, region, country, button, change: Number(change), coords: coords.split(',').map(Number),
     name: button.querySelector('.vector-city-label').textContent,
-    sessions: Number(button.querySelector('.vector-city-value').textContent),
+    sessions,
   };
 }
 
@@ -32,7 +37,7 @@ function renderMix(host, regions, cities) {
     const value = document.createElement('span');
     const bar = document.createElement('progress');
     name.textContent = option.label;
-    value.textContent = `${number.format(total)} sessions · ${percent.format(total / globalTotal)}`;
+    value.textContent = `${t('{count} sessions', { count: number.format(total) })} · ${percent.format(total / globalTotal)}`;
     bar.max = globalTotal;
     bar.value = total;
     bar.setAttribute('aria-hidden', 'true');
@@ -141,7 +146,7 @@ export async function initVectorMaps() {
     root.querySelector('[data-city-country]').textContent = selected.country;
     root.querySelector('[data-city-sessions]').textContent = number.format(selected.sessions);
     root.querySelector('[data-city-share]').textContent = percent.format(selected.sessions / visibleTotal);
-    root.querySelector('[data-city-change]').textContent = `${selected.change > 0 ? '+' : ''}${selected.change}%`;
+    root.querySelector('[data-city-change]').textContent = formatPercent(selected.change / 100, { signDisplay: 'exceptZero' });
     const office = root.querySelector('[data-office-link]');
     office.hidden = !selected.button.hasAttribute('data-office');
     if (office.hidden) office.removeAttribute('href');
@@ -161,8 +166,8 @@ export async function initVectorMaps() {
     visibleTotal = sessionCount(visible);
     if (!visible.includes(selected)) selected = visible[0];
     for (const city of cities) city.button.parentElement.hidden = !visible.includes(city);
-    total.textContent = `${number.format(visibleTotal)} sessions`;
-    root.querySelector('[data-city-count]').textContent = `${visible.length} cities`;
+    total.textContent = t('{count} sessions', { count: number.format(visibleTotal) });
+    root.querySelector('[data-city-count]').textContent = t('{count} cities', { count: number.format(visible.length) });
     map.reset();
     map.addMarkers(visible.map(({ name, coords }) => ({ name, coords })));
     if (regions.value !== 'all') map.setFocus(regionFocus[regions.value]);
@@ -191,9 +196,9 @@ export async function initVectorMaps() {
   download.addEventListener('click', () => {
     try {
       downloadMap(host, regions.value, regions.selectedOptions[0].label, total.textContent, selected);
-      status.textContent = 'SVG download started.';
+      status.textContent = t('SVG download started.');
     } catch {
-      status.textContent = 'Could not export the map. Try again.';
+      status.textContent = t('Could not export the map. Try again.');
     }
   });
   const observer = new ResizeObserver(() => map.updateSize());

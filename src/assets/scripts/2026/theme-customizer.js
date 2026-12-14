@@ -1,3 +1,5 @@
+import { localize, t } from './i18n.js';
+import { getLocale } from './locale-format.mjs';
 import '../../styles/2026/_theme-customizer.scss';
 import { preferences, setAppearance } from './appearance.mjs';
 import { formatMoney, getReport, salesUrl } from './sales-data.mjs';
@@ -38,7 +40,7 @@ function renderPreview(find) {
   const report = getReport({ period: find('period').value });
   const { days, channels, rows, revenueCents, filters } = report;
   find('total').textContent = formatMoney(revenueCents);
-  find('order-count').textContent = `${rows.length} orders`;
+  find('order-count').textContent = t('{count} orders', { count: rows.length.toLocaleString(getLocale()) });
   find('report').href = `sales.html?period=${filters.period}`;
   find('channels').innerHTML = channels.map(({ key, label, revenueCents }) => `<tr>
     <td><a href="${salesUrl('sales.html', { ...filters, channel: key })}">${label}</a></td>
@@ -46,6 +48,7 @@ function renderPreview(find) {
     <td>${formatMoney(revenueCents)}</td>
   </tr>`).join('');
 
+  localize(find('channels'));
   const peak = Math.max(...days.map(day => day.revenueCents));
   const points = days.map(day => 134 - 126 * day.revenueCents / peak);
   let line = `M0 ${points[0]}`;
@@ -55,7 +58,7 @@ function renderPreview(find) {
   }
   find('line').setAttribute('d', line);
   find('area').setAttribute('d', `${line} L600 140 H0 Z`);
-  const weekday = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'UTC' });
+  const weekday = new Intl.DateTimeFormat(getLocale(), { weekday: getLocale() === 'ar-EG' ? 'narrow' : 'short', timeZone: 'UTC' });
   find('days').innerHTML = days.map(day => {
     const label = weekday.format(new Date(day.date));
     const description = `${label} · ${formatMoney(day.revenueCents)}`;
@@ -83,6 +86,9 @@ export function initThemeCustomizer() {
   find('tokens').innerHTML = Object.entries(tokens).map(([name, label]) =>
     `<span title="--${name}"><i style="background:var(--${name})"></i>${label}</span>`
   ).join('');
+
+  localize(find('tokens'));
+  localize(find('swatches'));
 
   function show(settings, saved) {
     current = settings;

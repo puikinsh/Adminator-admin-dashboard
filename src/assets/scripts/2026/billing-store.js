@@ -1,3 +1,4 @@
+import { getLocale } from './locale-format.mjs';
 import { getUsageReport, LATEST_DAY } from './usage-model.js';
 import { readWorkspace } from './workspace-store.js';
 
@@ -9,8 +10,8 @@ export const PLANS = [
   { id: 'business', name: 'Business', seats: 50, requests: 200000, monthlyCents: 9900, annualCents: 99000 },
 ];
 
-const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' });
-const dates = new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeZone: 'UTC' });
+const currency = new Intl.NumberFormat(getLocale(), { style: 'currency', currency: 'USD' });
+const dates = new Intl.DateTimeFormat(getLocale(), { dateStyle: 'medium', timeZone: 'UTC' });
 const requests = getUsageReport({ period: 'month' }).totals.requests;
 
 export function money(cents) {

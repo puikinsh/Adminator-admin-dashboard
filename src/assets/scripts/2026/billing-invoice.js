@@ -1,3 +1,5 @@
+import { getLocale } from './locale-format.mjs';
+import { t } from './i18n.js';
 import { dateLabel, money, planFor } from './billing-store.js';
 
 function escapeText(value) {
@@ -8,9 +10,9 @@ function escapeText(value) {
 export function invoiceHtml(invoice) {
   const { id, date, renewal, planId, cycle, workspace, priceCents, creditCents, amountCents, balanceCents } = invoice;
   const applied = Math.min(priceCents, creditCents);
-  const title = `Invoice ${escapeText(id)}`;
+  const title = escapeText(t('Invoice {id}', { id }));
   return `<!doctype html>
-<html lang="en">
+<html lang="${getLocale()}" dir="${document.documentElement.dir === 'rtl' ? 'rtl' : 'ltr'}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -33,20 +35,20 @@ export function invoiceHtml(invoice) {
   </style>
 </head>
 <body>
-  <header>Adminator <span>Paid · Demo</span></header>
+  <header>Adminator <span>${t('Paid · Demo')}</span></header>
   <h1>${title}</h1>
   <dl>
-    <div><dt>Workspace</dt><dd>${escapeText(workspace)}</dd></div>
-    <div><dt>Issued and effective</dt><dd>${dateLabel(date)}</dd></div>
-    <div><dt>Period ends</dt><dd>${dateLabel(renewal)}</dd></div>
+    <div><dt>${t('Workspace')}</dt><dd>${escapeText(workspace)}</dd></div>
+    <div><dt>${t('Issued and effective')}</dt><dd>${dateLabel(date)}</dd></div>
+    <div><dt>${t('Period ends')}</dt><dd>${dateLabel(renewal)}</dd></div>
   </dl>
   <dl>
-    <div><dt>${planFor(planId).name} · ${cycle === 'annual' ? 'Annual' : 'Monthly'}</dt><dd>${money(priceCents)}</dd></div>
-    ${applied ? `<div><dt>Credit applied</dt><dd>−${money(applied)}</dd></div>` : ''}
-    <div class="total"><dt>Total paid (USD)</dt><dd>${money(amountCents)}</dd></div>
-    ${balanceCents ? `<div><dt>Credit carried forward</dt><dd>${money(balanceCents)}</dd></div>` : ''}
+    <div><dt>${planFor(planId).name} · ${t(cycle === 'annual' ? 'Annual' : 'Monthly')}</dt><dd>${money(priceCents)}</dd></div>
+    ${applied ? `<div><dt>${t('Credit applied')}</dt><dd>−${money(applied)}</dd></div>` : ''}
+    <div class="total"><dt>${t('Total paid (USD)')}</dt><dd>${money(amountCents)}</dd></div>
+    ${balanceCents ? `<div><dt>${t('Credit carried forward')}</dt><dd>${money(balanceCents)}</dd></div>` : ''}
   </dl>
-  <footer>This sample invoice was generated locally. No payment was collected.</footer>
+  <footer>${t('This sample invoice was generated locally. No payment was collected.')}</footer>
 </body>
 </html>`;
 }

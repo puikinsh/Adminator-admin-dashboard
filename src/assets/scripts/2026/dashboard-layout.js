@@ -1,3 +1,4 @@
+import { t } from './i18n.js';
 const key = 'adminator-dashboard-layouts-v1';
 const initialName = 'Overview';
 
@@ -72,7 +73,7 @@ export function initDashboardLayout(root) {
     const { items } = current();
     const paired = pairedWidgets(items);
     const visible = new Set(items.map(item => item.id));
-    selector.replaceChildren(...state.layouts.map(layout => new Option(layout.name, layout.name)));
+    selector.replaceChildren(...state.layouts.map(layout => new Option(layout.name === initialName ? t(initialName) : layout.name, layout.name)));
     selector.value = state.active;
     selector.hidden = state.layouts.length === 1 && state.active === initialName;
     for (const [id, card] of widgets) card.hidden = !visible.has(id);

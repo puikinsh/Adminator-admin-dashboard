@@ -27,7 +27,7 @@
   gap: 24px;
   padding: 18px var(--au-padding);
   border: 1px solid var(--border);
-  border-left: 4px solid var(--primary);
+  border-inline-start: 4px solid var(--primary);
   border-radius: 12px;
   background: var(--bg-card);
 }
@@ -46,7 +46,7 @@
   background: var(--primary-soft);
 }
 .au-symbol svg { width: 22px; fill: none; stroke: currentcolor; stroke-width: 1.65; stroke-linejoin: round; }
-.au-readings { display: flex; flex: 1; align-items: center; gap: clamp(20px, 4vw, 65px); padding-left: 20px; border-left: 1px solid var(--border); }
+.au-readings { display: flex; flex: 1; align-items: center; gap: clamp(20px, 4vw, 65px); padding-inline-start: 20px; border-inline-start: 1px solid var(--border); }
 .au-readings dt { color: var(--t-muted); font-size: 12px; }
 .au-readings dd { color: var(--t-base); font: 650 22px/1.3 var(--font-display); font-variant-numeric: tabular-nums; }
 .au-link, .au-control { font-size: 12px; font-weight: 600; color: var(--primary); }
@@ -86,8 +86,9 @@
 .au-run-summary { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; padding: 13px var(--au-padding); cursor: pointer; list-style: none; }
 .au-run-summary::-webkit-details-marker { display: none; }
 .au-run-summary::before { content: ''; width: 7px; height: 7px; border-top: 1.5px solid var(--t-muted); border-right: 1.5px solid var(--t-muted); transform: rotate(45deg); }
+:root[dir="rtl"] .au-run-summary::before { scale: -1 1; }
 .au-run[open] .au-run-summary::before { transform: rotate(135deg); }
-.au-outcome { margin-left: auto; }
+.au-outcome { margin-inline-start: auto; }
 .au-outcome.has-flags { background: var(--warning-soft); color: var(--t-base); }
 .au-run .au-asof { padding: 0 var(--au-padding) 8px; }
 .au-checks { margin: 0 var(--au-padding) 14px; padding: 0 12px; border-radius: 8px; background: var(--bg-muted); }
@@ -122,7 +123,7 @@
   .au-snapshot { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px 8px; }
   .au-source { gap: 8px; }
   .au-source .au-symbol { display: none; }
-  .au-readings { grid-column: 1 / -1; grid-row: 2; border-left: 0; padding: 12px 0 0; border-top: 1px solid var(--border-soft); gap: 26px; }
+  .au-readings { grid-column: 1 / -1; grid-row: 2; border-inline-start: 0; padding: 12px 0 0; border-top: 1px solid var(--border-soft); gap: 26px; }
   .au-link { grid-row: 1; grid-column: 2; }
   .au-columns { margin-top: 16px; gap: 16px; }
   .au-section-head { min-height: 55px; }

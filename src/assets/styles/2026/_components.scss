@@ -64,7 +64,7 @@
   border-bottom: 1px solid var(--border-soft);
   gap: 16px;
 }
-.card-head > :last-child { flex-shrink: 0; padding-bottom: 2px; }
+.card-head > :last-child { max-width: 100%; flex-shrink: 0; padding-bottom: 2px; }
 .card-title-wrap { min-width: 0; }
 .card-title-wrap .eyebrow { display: block; margin-bottom: 4px; }
 .card-title {
@@ -104,7 +104,7 @@
 /* Generic table */
 .table { width: 100%; border-collapse: collapse; }
 .table thead th {
-  text-align: left;
+  text-align: start;
   padding: 10px 0 12px;
   font-family: 'JetBrains Mono', monospace;
   font-size: 10px;
@@ -124,7 +124,7 @@
 .table tbody tr:hover td { background: var(--bg-hover); }
 .table .cell-name { color: var(--t-base); font-weight: 600; }
 .table .cell-date { color: var(--t-muted); font-size: 12px; }
-.table .cell-price { font-weight: 600; color: var(--t-base); text-align: right; }
+.table .cell-price { font-weight: 600; color: var(--t-base); text-align: end; }
 .table .cell-price.pos { color: var(--success); }
 .table .cell-price.neg { color: var(--danger); }
 

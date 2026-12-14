@@ -1,3 +1,5 @@
+import { localize, t } from './i18n.js';
+import { getLocale, formatNumber } from './locale-format.mjs';
 import '../../styles/2026/_member-directory.scss';
 import { getPlanSnapshot } from './billing-store.js';
 import {
@@ -25,8 +27,8 @@ const symbols = {
   previous: '<path d="m14 6-6 6 6 6"/>',
   next: '<path d="m10 6 6 6-6 6"/>',
 };
-const dateFormat = new Intl.DateTimeFormat(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
-const activityDate = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+const dateFormat = new Intl.DateTimeFormat(getLocale(), { year: 'numeric', month: 'short', day: 'numeric' });
+const activityDate = new Intl.DateTimeFormat(getLocale(), { dateStyle: 'medium', timeStyle: 'short' });
 const characterEntities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 let directoryId = 0;
 
@@ -53,7 +55,7 @@ function avatar(member) {
 }
 
 function statusBadge(member) {
-  return `<span class="md-status md-status--${escape(member.status)}">${escape(label(member.status))}</span>`;
+  return `<span class="md-status md-status--${escape(member.status)}">${escape(t(label(member.status)))}</span>`;
 }
 
 function memberRow(member, selected, keys) {
@@ -62,11 +64,11 @@ function memberRow(member, selected, keys) {
   }
   const id = escape(member.id);
   return `<tr class="${selected ? 'is-selected' : ''}">
-    <td class="md-select-cell"><input type="checkbox" data-select="${id}" aria-label="Select ${escape(member.name)}"${selected ? ' checked' : ''}></td>
-    <td class="md-person-cell"><button type="button" class="md-person" data-member="${id}" aria-label="View profile for ${escape(member.name)}">
+    <td class="md-select-cell"><input type="checkbox" data-select="${id}" aria-label="${escape(t('Select {name}', { name: member.name }))}"${selected ? ' checked' : ''}></td>
+    <td class="md-person-cell"><button type="button" class="md-person" data-member="${id}" aria-label="${escape(t('View profile for {name}', { name: member.name }))}">
       ${avatar(member)}<span class="md-identity"><strong>${escape(member.name)}</strong><small>${escape(member.email)}</small></span>
     </button></td>
-    ${cell('role', escape(label(member.role)))}
+    ${cell('role', escape(t(label(member.role))))}
     ${cell('department', escape(member.department || '—'))}
     ${cell('status', statusBadge(member))}
     ${cell('lastActive', member.lastActive ? escape(dateFormat.format(new Date(member.lastActive))) : '—')}
@@ -148,6 +150,7 @@ export function mountMemberDirectory(host) {
     ${advanced ? '' : '<div class="md-message" role="status" data-notice></div>'}
     <dialog class="md-dialog" aria-labelledby="${titleId}"></dialog>
   </section>`;
+  localize(host);
   const find = selector => host.querySelector(selector);
   const search = find('[type=search]');
   const roleFilter = find('[data-role]');
@@ -190,10 +193,10 @@ export function mountMemberDirectory(host) {
     find('[data-clear]').hidden = selectedCount === 0;
     if (advanced) {
       find('.md-bulk').hidden = !selectedCount;
-      find('[data-selected-count]').textContent = `${selectedCount} selected`;
+      find('[data-selected-count]').textContent = t('{count} selected', { count: formatNumber(selectedCount) });
       find('[data-bulk-role]').disabled = !workspace.members.some(member => selected.has(member.id) && member.role !== 'owner');
     }
-    exportButton.querySelector('span').textContent = selectedCount ? `Export selected (${selectedCount})` : 'Export CSV';
+    exportButton.querySelector('span').textContent = selectedCount ? t('Export selected ({count})', { count: formatNumber(selectedCount) }) : t('Export CSV');
     exportButton.disabled = !selectedCount && !matches.length;
   }
 
@@ -207,7 +210,7 @@ export function mountMemberDirectory(host) {
       (!roleFilter.value || roleFilter.value === member.role) &&
       (!statusFilter.value || statusFilter.value === member.status) &&
       (!query || [member.name, member.email, member.id].some(value => value.toLowerCase().includes(query)))
-    ).sort((a, b) => direction * (String(a[sortKey] ?? '').localeCompare(String(b[sortKey] ?? '')) || a.id.localeCompare(b.id)));
+    ).sort((a, b) => direction * (String(a[sortKey] ?? '').localeCompare(String(b[sortKey] ?? ''), getLocale()) || a.id.localeCompare(b.id)));
     const size = Number(limit.value);
     const pages = Math.ceil(matches.length / size);
     page = Math.max(1, Math.min(page, pages));
@@ -221,8 +224,13 @@ export function mountMemberDirectory(host) {
       button.querySelector('[aria-hidden]').textContent = current ? (direction === 1 ? '↑' : '↓') : '';
     }
     const count = workspace.members.filter(member => member.status === 'pending').length;
-    find('[data-count]').textContent = `${workspace.members.length} members · ${count} pending ${count === 1 ? 'invitation' : 'invitations'}`;
-    find('[data-range]').textContent = matches.length ? `${offset + 1}–${offset + visible.length} of ${matches.length}` : '0 members';
+    find('[data-count]').textContent = t(
+      count === 1 ? '{total} members · {count} pending invitation' : '{total} members · {count} pending invitations',
+      { total: formatNumber(workspace.members.length), count: formatNumber(count) }
+    );
+    find('[data-range]').textContent = matches.length ? t('{start}–{end} of {total}', {
+      start: formatNumber(offset + 1), end: formatNumber(offset + visible.length), total: formatNumber(matches.length),
+    }) : t('0 members');
     find('[data-empty]').hidden = matches.length !== 0;
     find('[data-prev]').disabled = page === 1;
     find('[data-next]').disabled = page >= pages;
@@ -247,6 +255,7 @@ export function mountMemberDirectory(host) {
     dialog.innerHTML = `<div class="md-sheet"><header class="md-sheet-head"><h2 class="md-title" id="${titleId}" tabindex="-1">${escape(title)}</h2>
       <button type="button" class="btn btn--ghost md-close" data-close aria-label="Close dialog">${icon('close')}</button></header>
       ${content}<p class="md-error" role="alert"></p><p class="md-feedback" role="status"></p></div>`;
+    localize(dialog);
   }
 
   function show(trigger) {
@@ -294,11 +303,11 @@ export function mountMemberDirectory(host) {
     bulkMembers = workspace.members.filter(member => selected.has(member.id) && member.role !== 'owner');
     if (!bulkMembers.length) return;
     const owners = selected.size - bulkMembers.length;
-    const protectedText = owners ? ` ${owners} ${owners === 1 ? 'owner is' : 'owners are'} excluded.` : '';
-    sheet('Change role', `<p class="md-intro">Review the selected members across all pages and filters.${protectedText}</p>
+    const protectedText = owners ? ` ${escape(t(owners === 1 ? '{count} owner is excluded.' : '{count} owners are excluded.', { count: formatNumber(owners) }))}` : '';
+    sheet('Change role', `<p class="md-intro">${escape(t('Review the selected members across all pages and filters.'))}${protectedText}</p>
       <form class="md-form" data-bulk-form>
         <ul class="md-review" aria-label="Members to update" tabindex="0">
-          ${bulkMembers.map(member => `<li><strong>${escape(member.name)}</strong><span>${label(member.role)}</span></li>`).join('')}
+          ${bulkMembers.map(member => `<li><strong translate="no">${escape(member.name)}</strong><span>${label(member.role)}</span></li>`).join('')}
         </ul>
         <label class="field"><span class="field-label">New role</span>
           <select class="select" name="bulkRole" required><option value="">Choose a role</option>${options(INVITE_ROLES)}</select>
@@ -322,7 +331,9 @@ export function mountMemberDirectory(host) {
       selected.clear();
       updateSelection();
       returnTarget = search;
-    }, `Changed ${changed.length} ${changed.length === 1 ? 'member' : 'members'} to ${label(role)}.`, true);
+    }, t(changed.length === 1 ? 'Changed {count} member to {role}.' : 'Changed {count} members to {role}.', {
+      count: formatNumber(changed.length), role: t(label(role)),
+    }), true);
   }
 
   function drawProfile(member) {
@@ -330,11 +341,11 @@ export function mountMemberDirectory(host) {
     const actions = { active: 'Suspend member', suspended: 'Reactivate member', pending: 'Cancel invitation' };
     const recent = member.lastActive ? dateFormat.format(new Date(member.lastActive)) : 'No activity yet';
     sheet('Member profile', `<div class="md-profile">
-      ${avatar(member)}<div class="md-identity"><strong>${escape(member.name)}</strong><small>${escape(member.email)}</small></div>
+      ${avatar(member)}<div class="md-identity" translate="no"><strong>${escape(member.name)}</strong><small>${escape(member.email)}</small></div>
       ${statusBadge(member)}</div>
-      ${canMessageMember(member) ? `<div class="md-actions"><a class="btn btn--ghost" href="${chatHref(memberThreadId(member.id))}" aria-label="Message ${escape(member.name)}">Message</a></div>` : ''}
-      <dl class="md-details"><div><dt>Member ID</dt><dd>${escape(member.id)}</dd></div><div><dt>Department</dt><dd>${escape(member.department || 'Unassigned')}</dd></div>
-        <div><dt>Current role</dt><dd>${escape(label(member.role))}</dd></div><div><dt>Last active</dt><dd>${escape(recent)}</dd></div></dl>
+      ${canMessageMember(member) ? `<div class="md-actions"><a class="btn btn--ghost" href="${chatHref(memberThreadId(member.id))}" aria-label="${escape(t('Message {name}', { name: member.name }))}">Message</a></div>` : ''}
+      <dl class="md-details"><div><dt>Member ID</dt><dd>${escape(member.id)}</dd></div><div><dt>Department</dt><dd translate="no">${escape(member.department || t('Unassigned'))}</dd></div>
+        <div><dt>Current role</dt><dd>${escape(t(label(member.role)))}</dd></div><div><dt>Last active</dt><dd>${escape(recent)}</dd></div></dl>
       ${member.role === 'owner' ? '<p class="md-intro">Workspace owners have permanent access.</p>' : `<form class="md-role-form" data-role-form>${roleField(member.role)}
         <button type="submit" class="btn btn--ghost" disabled>Save role</button></form>
         <div class="md-access"><button type="button" class="btn btn--ghost" data-status-action>${actions[member.status]}</button>
@@ -342,7 +353,7 @@ export function mountMemberDirectory(host) {
           <div class="md-actions"><button type="button" class="btn btn--ghost" data-keep>Keep ${member.status === 'pending' ? 'invitation' : 'active'}</button>
           <button type="button" class="btn btn--ghost" data-confirm>${actions[member.status]}</button></div></div></div>`}
       <section class="md-history" aria-label="Member activity"><h3>Member activity</h3>
-        ${history.length ? `<ol>${history.map(event => `<li><span>${escape(event.message)}</span><time datetime="${escape(event.at)}">${escape(activityDate.format(new Date(event.at)))}</time></li>`).join('')}</ol>` : '<p>No recorded changes.</p>'}</section>`);
+        ${history.length ? `<ol>${history.map(event => `<li><span translate="no">${escape(event.message)}</span><time datetime="${escape(event.at)}">${escape(activityDate.format(new Date(event.at)))}</time></li>`).join('')}</ol>` : '<p>No recorded changes.</p>'}</section>`);
   }
 
   function openMember(id, trigger) {
@@ -364,7 +375,7 @@ export function mountMemberDirectory(host) {
         dialog.querySelector('h2').focus();
       }
     } catch (error) {
-      dialog.querySelector('.md-error').textContent = error.message;
+      dialog.querySelector('.md-error').textContent = t(error.message);
     }
   }
 
@@ -375,15 +386,15 @@ export function mountMemberDirectory(host) {
         const error = dialog.querySelector('.md-error');
         dialog.querySelector('.md-feedback').textContent = '';
         dialog.querySelector('.md-access').append(error);
-        error.innerHTML = `All ${plan.seats} ${escape(plan.name)} seats are in use. Free a seat or change your plan in <a class="card-action" href="billing.html">Billing</a>.`;
+        error.innerHTML = `${escape(t('All {seats} {plan} seats are in use. Free a seat or change your plan in', { seats: formatNumber(plan.seats), plan: plan.name }))} <a class="card-action" href="billing.html">${escape(t('Billing'))}</a>.`;
         return;
       }
     }
     if (member.status === 'pending') {
-      perform(() => cancelInvitation(member.id), `Invitation for ${member.name} canceled.`, true);
+      perform(() => cancelInvitation(member.id), t('Invitation for {name} canceled.', { name: member.name }), true);
     } else {
       const status = member.status === 'active' ? 'suspended' : 'active';
-      perform(() => setMemberStatus(member.id, status), `${member.name} is now ${status}.`);
+      perform(() => setMemberStatus(member.id, status), t('{name} is now {status}.', { name: member.name, status: t(status) }));
     }
   }
 
@@ -414,7 +425,7 @@ export function mountMemberDirectory(host) {
     } else if ('export' in data) {
       const members = selected.size ? workspace.members.filter(member => selected.has(member.id)) : matches;
       exportMembers(members, keys);
-      notice(`Exported ${members.length} ${members.length === 1 ? 'member' : 'members'}.`);
+      notice(t(members.length === 1 ? 'Exported {count} member.' : 'Exported {count} members.', { count: formatNumber(members.length) }));
     } else if ('keep' in data) {
       find('[data-confirm-box]').hidden = true;
       find('[data-status-action]').hidden = false;
@@ -449,7 +460,7 @@ export function mountMemberDirectory(host) {
     } else if (target.matches('[name=bulkRole]')) {
       find('[data-bulk-form] [type=submit]').disabled = !target.value || !bulkMembers.some(member => member.role !== target.value);
     } else if (target.matches('[name=role]')) {
-      find('[data-role-hint]').textContent = roleHints[target.value];
+      find('[data-role-hint]').textContent = t(roleHints[target.value]);
       const submit = find('[data-role-form] [type=submit]');
       if (submit) submit.disabled = target.value === workspace.members.find(item => item.id === activeId)?.role;
     }
@@ -466,11 +477,11 @@ export function mountMemberDirectory(host) {
     if (form.matches('[data-view-form]')) return;
     const data = Object.fromEntries(new FormData(form));
     if (form.matches('[data-invite-form]')) {
-      perform(() => inviteMember(data), `Invitation created for ${data.email}.`, true);
+      perform(() => inviteMember(data), t('Invitation created for {email}.', { email: data.email }), true);
     } else if (form.matches('[data-bulk-form]')) {
       applyBulkRole(data.bulkRole);
     } else if (form.matches('[data-role-form]')) {
-      perform(() => changeMemberRole(activeId, data.role), `Role changed to ${label(data.role)}.`);
+      perform(() => changeMemberRole(activeId, data.role), t('Role changed to {role}.', { role: t(label(data.role)) }));
     }
   }
 

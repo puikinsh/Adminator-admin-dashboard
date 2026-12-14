@@ -1,6 +1,8 @@
+import { formatNumber } from './locale-format.mjs';
+import { localize, t } from './i18n.js';
 import '../../styles/2026/_analyst.scss';
 import { CHANNELS, formatMoney, getReport, salesUrl } from './sales-data.mjs';
-import { localAnswer, questions, revenueAnswer, serverAnswer } from './analyst-answers.js';
+import { followUps, localAnswer, questions, revenueAnswer, serverAnswer } from './analyst-answers.js';
 import { conversationUrl, newConversation, openLibrary } from './analyst-store.js';
 import { chatDialog, labelDate, periodLabel, renderChats, reportTitle } from './analyst-chats.js';
 
@@ -18,14 +20,16 @@ function comparison(report) {
   const legend = element('figcaption', 'analyst-legend');
   const days = element('div', 'analyst-days');
   const max = Math.max(...report.days.flatMap(day => [day.revenueCents, day.previousRevenueCents]), 1);
-  legend.append(element('span', '', `Selected ${formatMoney(report.revenueCents)}`),
-    element('span', '', `Previous ${formatMoney(report.previousRevenueCents)}`));
+  legend.append(element('span', '', t('Selected {total}', { total: formatMoney(report.revenueCents) })),
+    element('span', '', t('Previous {total}', { total: formatMoney(report.previousRevenueCents) })));
   for (const day of report.days) {
     const label = labelDate(day.date);
     const link = element('a', 'analyst-day');
     link.href = `${salesUrl('sales.html', { ...report.filters, day: day.date })}#orders`;
-    link.title = `${label}: ${formatMoney(day.revenueCents)} vs. ${formatMoney(day.previousRevenueCents)} on ${labelDate(day.previousDate)}`;
-    link.setAttribute('aria-label', `View orders for ${link.title}`);
+    link.title = t('{date}: {current} vs. {previous} on {priorDate}', {
+      date: label, current: formatMoney(day.revenueCents), previous: formatMoney(day.previousRevenueCents), priorDate: labelDate(day.previousDate),
+    });
+    link.setAttribute('aria-label', t('View orders for {details}', { details: link.title }));
     const bars = element('span', 'analyst-bars');
     for (const value of [day.revenueCents, day.previousRevenueCents]) {
       const bar = document.createElement('i');
@@ -41,13 +45,13 @@ function comparison(report) {
 
 function renderAnswer(card, answer, report) {
   if (answer.filters) report = getReport(answer.filters);
-  card.replaceChildren(element('h3', 'analyst-answer-title', answer.title), element('p', '', answer.text));
+  card.replaceChildren(element('h3', 'analyst-answer-title', t(answer.title)), element('p', '', answer.text));
   if (answer.showChart) card.append(comparison(report));
   if (answer.hasEvidence) {
     const evidence = answer.channel ? getReport({ ...report.filters, channel: answer.channel }) : report;
     const order = evidence.rows.find(row => row.id === answer.orderId);
     const url = salesUrl('sales.html', evidence.filters);
-    const link = element('a', 'analyst-source', order ? `View order ${order.id} →` : `View contributing orders (${evidence.rows.length}) →`);
+    const link = element('a', 'analyst-source', order ? t('View order {id} →', { id: order.id }) : t('View contributing orders ({count}) →', { count: formatNumber(evidence.rows.length) }));
     link.href = order ? `${url}${url.includes('?') ? '&' : '?'}order=${order.id}` : `${url}#orders`;
     link.dataset.analystOrders = '';
     card.append(link);
@@ -63,17 +67,21 @@ function addContext(aside, report) {
   const previous = day ? labelDate(day.previousDate) : periodLabel(report.previousStart, report.previousEnd);
   const channel = CHANNELS.find(item => item.key === filters.channel);
   const details = element('dl', 'analyst-details');
-  for (const [label, value] of [['Selected period', range], ['Compared with', previous], ['Channel', channel?.label || 'All channels'], ['Orders', report.rows.length], ['Revenue', formatMoney(report.revenueCents)]]) {
-    details.append(element('dt', '', label), element('dd', '', value));
+  for (const [label, value] of [['Selected period', range], ['Compared with', previous], ['Channel', channel?.label || 'All channels'], ['Orders', formatNumber(report.rows.length)], ['Revenue', formatMoney(report.revenueCents)]]) {
+    details.append(element('dt', '', t(label)), element('dd', '', label === 'Channel' ? t(value) : value));
   }
-  const link = element('a', 'card-action', 'Open sales report →');
+  const link = element('a', 'card-action', t('Open sales report →'));
   link.href = salesUrl('sales.html', filters);
-  aside.append(element('h2', 'card-title', 'Report context'), details, link);
-  return `${range} · ${channel?.label || 'All channels'}`;
+  aside.append(element('h2', 'card-title', t('Report context')), details, link);
+  return `${range} · ${t(channel?.label || 'All channels')}`;
 }
 
 function mount(host, params, inPanel = false) {
   const library = openLibrary(params, inPanel);
+  // Only untouched demo conversations use seed ranks instead of timestamps.
+  for (const item of library.chats) {
+    if (item.updated >= 1 && item.updated <= 3) item.name = t(item.name);
+  }
   const endpoint = document.querySelector('meta[name="adminator-analyst-endpoint"]')?.content.trim();
   const fallback = () => {
     const { filters } = getReport(params);
@@ -140,6 +148,7 @@ function mount(host, params, inPanel = false) {
   const input = host.querySelector('textarea');
   const send = host.querySelector('[data-analyst-send]');
   const stop = host.querySelector('[data-analyst-stop]');
+  localize(host);
   const prompts = host.querySelector('.analyst-prompts');
   const status = host.querySelector('[role="status"]');
   const context = host.querySelector('.analyst-context');
@@ -149,10 +158,10 @@ function mount(host, params, inPanel = false) {
   const expand = host.closest('dialog')?.querySelector('[data-analyst-expand]');
   const toolbar = inPanel ? null : document.querySelector('[data-analyst-actions]');
   const toggle = toolbar?.querySelector('[data-toggle-chats]');
-  host.querySelector('.analyst-mode').textContent = endpoint ? 'Connected service' : 'Local demo';
+  host.querySelector('.analyst-mode').textContent = t(endpoint ? 'Connected service' : 'Local demo');
 
   function updateDraftState() {
-    draft.textContent = library.notice || (chat.draft ? 'Draft saved in this browser' : '');
+    draft.textContent = t(library.notice) || (chat.draft ? t('Draft saved in this browser') : '');
     const badge = list.querySelector('[aria-current] em');
     if (badge) badge.hidden = !chat.draft;
   }
@@ -160,7 +169,7 @@ function mount(host, params, inPanel = false) {
   function showLibrary() {
     host.querySelector('[data-chat-title]').textContent = chat.name;
     if (!inPanel) {
-      host.querySelector('[data-chat-count]').textContent = library.chats.length;
+      host.querySelector('[data-chat-count]').textContent = formatNumber(library.chats.length);
       renderChats(list, library.chats, chat);
     }
     updateDraftState();
@@ -172,7 +181,7 @@ function mount(host, params, inPanel = false) {
     if (expand) expand.href = conversationUrl(chat);
     else if (!inPanel) {
       try { window.history.replaceState(window.history.state, '', conversationUrl(chat)); }
-      catch { draft.textContent = 'Could not update the address. Reopen this chat from Conversations.'; }
+      catch { draft.textContent = t('Could not update the address. Reopen this chat from Conversations.'); }
     }
   }
 
@@ -191,12 +200,12 @@ function mount(host, params, inPanel = false) {
   }
 
   function showRetry(card, turn, message) {
-    const retry = element('button', 'analyst-retry', 'Retry');
+    const retry = element('button', 'analyst-retry', t('Retry'));
     retry.type = 'button';
     retry.dataset.analystRetry = '';
     retry.addEventListener('click', () => { if (!pending) respond(turn, card); });
-    card.replaceChildren(element('p', '', message), retry);
-    status.textContent = message;
+    card.replaceChildren(element('p', '', t(message)), retry);
+    status.textContent = t(message);
     if (pending) followLatest();
   }
 
@@ -227,7 +236,7 @@ function mount(host, params, inPanel = false) {
     if (current) list.scrollTop = current.offsetTop - list.offsetTop;
     if (chat.turns.length) followLatest();
     else history.scrollTop = 0;
-    status.textContent = `${chat.name} opened.`;
+    status.textContent = t('{name} opened.', { name: chat.name });
   }
 
   function switchChat(next) {
@@ -285,8 +294,8 @@ function mount(host, params, inPanel = false) {
     const controller = new AbortController();
     pending = controller;
     setBusy(true);
-    card.textContent = 'Preparing answer…';
-    status.textContent = 'Preparing answer.';
+    card.textContent = t('Preparing answer…');
+    status.textContent = t('Preparing answer.');
     followLatest();
     let timer;
     try {
@@ -307,7 +316,7 @@ function mount(host, params, inPanel = false) {
       renderAnswer(card, answer, report);
       persist();
       updatePrompts();
-      status.textContent = `${answer.title}. Answer ready.`;
+      status.textContent = t('{title}. Answer ready.', { title: t(answer.title) });
       followLatest();
     } catch {
       if (!controller.signal.aborted && !disposed) showRetry(card, turn, 'Could not reach the analyst service or read its answer.');
@@ -333,18 +342,13 @@ function mount(host, params, inPanel = false) {
     const last = chat.turns.findLast(turn => turn.answer?.hasEvidence)?.answer;
     let suggestions = questions;
     if (!endpoint && last?.metric) {
-      const { period, channel, day } = last.filters || report.filters;
-      suggestions = [
-        channel === 'all' ? 'What about Retail?' : 'And all channels?',
-        period === 'week' ? 'And last week?' : 'And this week?',
-        day ? 'For the whole week?' : 'Which day had the highest sales?',
-      ];
+      suggestions = followUps(last.filters || report.filters);
     }
     prompts.replaceChildren(...suggestions.map(question => {
-      const chip = element('button', 'analyst-prompt', question);
+      const chip = element('button', 'analyst-prompt', t(question));
       chip.type = 'button';
       chip.dataset.analystSuggestion = '';
-      chip.addEventListener('click', () => ask(question));
+      chip.addEventListener('click', () => ask(chip.textContent));
       return chip;
     }));
   }
@@ -401,12 +405,13 @@ export function openAnalystPanel(link) {
   }
   const filters = new URL(link.href).searchParams;
   dialog.dataset.analystDialog = '';
-  dialog.setAttribute('aria-label', 'Sales analyst');
+  dialog.setAttribute('aria-label', t('Sales analyst'));
   dialog.innerHTML = `<header class="analyst-dialog-head"><h2>Sales analyst</h2>
     <a class="card-action" data-analyst-expand>Full page ↗</a>
     <button type="button" class="analyst-close" data-analyst-close aria-label="Close sales analyst">×</button></header>
     <div class="analyst-dialog-body"></div>`;
   dialog.querySelector('[data-analyst-expand]').href = salesUrl('analyst.html', getReport(filters).filters);
+  localize(dialog);
   document.body.append(dialog);
   const dispose = mount(dialog.querySelector('.analyst-dialog-body'), filters, true);
   let focusAfterClose = link;

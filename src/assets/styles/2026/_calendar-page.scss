@@ -52,7 +52,7 @@
   .cal-color-birthday { --cal-color: var(--pink); }
   .upc-time .dot { background: var(--cal-color); }
   .upc-list { max-height: 340px; overflow-y: auto; }
-  .upc-item { text-align: left; min-width: 0; width: 100%; }
+  .upc-item { text-align: start; min-width: 0; width: 100%; }
   .upc-item:hover { background: var(--bg-hover); }
   .upc-title, .upc-date .day { display: block; }
   .cal-empty { color: var(--t-muted); font-size: 13px; margin: 0; }

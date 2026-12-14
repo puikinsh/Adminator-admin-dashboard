@@ -16,6 +16,7 @@ import { mountShell } from './Shell.js';
 import { initAccountMenu } from './account-menu.js';
 import { initShellBehaviors } from './init.js';
 import { initPalette } from './palette.js';
+import { initLanguage } from './i18n.js';
 
 function loadAnalyst() {
   return import(/* webpackChunkName: "sales-analyst" */ './analyst.js');
@@ -145,8 +146,9 @@ function initWorkspaceFeatures() {
   notifications?.addEventListener('click', loadNotifications, { once: true });
 }
 
-function start() {
+async function start() {
   mountShell();
+  await initLanguage();
   initShellBehaviors();
   initAccountMenu();
   initPalette();

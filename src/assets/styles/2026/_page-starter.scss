@@ -23,7 +23,7 @@
 .starter-install p {
   position: absolute;
   z-index: 2;
-  right: 0;
+  inset-inline-end: 0;
   top: 100%;
   width: min(292px, 85vw);
   padding: 14px;
@@ -60,7 +60,7 @@
   border: 1px solid var(--border);
   border-radius: 12px;
   background: var(--bg-card);
-  text-align: left;
+  text-align: start;
   box-shadow: var(--shadow-sm);
 }
 
@@ -68,7 +68,7 @@
 .starter-option-text { display: grid; min-width: 0; gap: 2px; }
 .starter-option-text strong { font: 700 17px/1.25 var(--starter-display); }
 .starter-option-text small { font-size: 12px; color: var(--t-muted); }
-.starter-plus { align-self: flex-start; margin-left: auto; font-size: 20px; line-height: 1; color: var(--primary); }
+.starter-plus { align-self: flex-start; margin-inline-start: auto; font-size: 20px; line-height: 1; color: var(--primary); }
 
 .starter-sample {
   --sample-color: var(--primary);
@@ -112,12 +112,12 @@
 .starter-mini-metric span { width: 62%; opacity: 0.66; }
 .starter-mini-note i:first-child { width: 57%; height: 4px; margin-bottom: 1px; }
 .starter-mini-note i:last-child { width: 78%; }
-.starter-mini-checklist i { position: relative; margin-left: 9px; }
+.starter-mini-checklist i { position: relative; margin-inline-start: 9px; }
 .starter-mini-checklist i::before {
   content: '';
   position: absolute;
   top: -1px;
-  left: -9px;
+  inset-inline-start: -9px;
   width: 5px;
   height: 5px;
   border: 1px solid currentColor;
@@ -206,7 +206,7 @@
 @media (max-width: 800px) {
   .starter-options { gap: 9px; }
   .starter-option { flex-wrap: wrap; }
-  .starter-plus { position: absolute; top: 11px; right: 11px; }
+  .starter-plus { position: absolute; top: 11px; inset-inline-end: 11px; }
   .starter-option-text { width: 100%; }
 }
 
@@ -216,7 +216,7 @@
   .starter-install summary { padding-block: 9px; }
   .starter-install p { position: static; width: auto; box-shadow: none; }
   .starter-options { grid-template-columns: minmax(0, 1fr); gap: 7px; margin: 9px 0 19px; }
-  .starter-option { gap: 12px; flex-wrap: nowrap; padding: 8px 12px 8px 8px; }
+  .starter-option { gap: 12px; flex-wrap: nowrap; padding: 8px; padding-inline-end: 12px; }
   .starter-sample { height: 43px; flex-basis: 54px; }
   .starter-mini-metric, .starter-mini-note, .starter-mini-checklist { transform: scale(0.82); }
   .starter-option-text { width: auto; }

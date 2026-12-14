@@ -133,7 +133,7 @@
 .auth-main-top .switch-link a {
   color: var(--primary);
   font-weight: 600;
-  margin-left: 4px;
+  margin-inline-start: 4px;
 }
 
 .auth-card {
@@ -223,3 +223,5 @@
 @media (max-width: 480px) {
   .social-row { grid-template-columns: 1fr; }
 }
+
+:root[dir="rtl"] .auth-preview-link svg { scale: -1 1; }

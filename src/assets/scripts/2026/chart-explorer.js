@@ -1,8 +1,10 @@
+import { t } from './i18n.js';
+import { getLocale, formatNumber } from './locale-format.mjs';
 import '../../styles/2026/_chart-explorer.scss';
-import { channelVisitors, dailySessions, initCharts, monthlyRevenue, SEEDS } from './charts.js';
+import { channelVisitors, dailySessions, initCharts, monthlyRevenue, quarterLabel, SEEDS } from './charts.js';
 
-const currency = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
-const compact = new Intl.NumberFormat('en-US', { notation: 'compact', style: 'currency', currency: 'USD' });
+const currency = new Intl.NumberFormat(getLocale(), { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
+const compact = new Intl.NumberFormat(getLocale(), { notation: 'compact', style: 'currency', currency: 'USD' });
 
 function groupFromUrl() {
   const group = new URL(location.href).searchParams.get('group');
@@ -14,7 +16,7 @@ export function revenueRows(group) {
   const rows = [];
   for (let start = 0; start < monthlyRevenue.length; start += size) {
     const months = monthlyRevenue.slice(start, start + size);
-    const label = group === 'year' ? 'Full year' : group === 'quarter' ? `Q${1 + start / 3}` : months[0][0];
+    const label = group === 'year' ? t('Full year') : group === 'quarter' ? quarterLabel(1 + start / 3) : months[0][0];
     const current = months.reduce((total, month) => total + month[1] * 1000, 0);
     const previous = months.reduce((total, month) => total + month[2] * 1000, 0);
     rows.push({ label, current, previous });
@@ -70,7 +72,9 @@ function downloadRevenue(canvas, group) {
   ctx.fillRect(0, 0, output.width, output.height);
   ctx.fillStyle = style.getPropertyValue('--t-base').trim();
   ctx.font = `600 ${16 * scale}px system-ui, sans-serif`;
-  ctx.fillText(`Revenue by ${group} · USD`, 12 * scale, 27 * scale);
+  const rtl = document.documentElement.dir === 'rtl';
+  ctx.direction = rtl ? 'rtl' : 'ltr';
+  ctx.fillText(`${t(`Revenue by ${group}`)} · USD`, rtl ? output.width - 12 * scale : 12 * scale, 27 * scale);
   ctx.drawImage(canvas, 0, headingHeight);
   const link = document.createElement('a');
   link.href = output.toDataURL('image/png');
@@ -92,8 +96,8 @@ export async function initChartExplorer() {
   const charts = await initCharts({ 'revenue-line': tokens => revenueConfig(tokens, rows) });
 
   function renderData() {
-    const name = `Revenue by ${group}`;
-    canvas.setAttribute('aria-label', `${name} for 2026 and 2025`);
+    const name = t(`Revenue by ${group}`);
+    canvas.setAttribute('aria-label', t('{name} for 2026 and 2025', { name }));
     for (const button of periods) button.setAttribute('aria-pressed', String(button.dataset.revenueGroup === group));
     container.querySelector('caption').textContent = name;
     container.querySelector('tbody').replaceChildren(...rows.map(row =>
@@ -102,7 +106,7 @@ export async function initChartExplorer() {
     const previous = rows.reduce((total, row) => total + row.previous, 0);
     root.querySelector('[data-revenue-current]').textContent = currency.format(current);
     root.querySelector('[data-revenue-previous]').textContent = currency.format(previous);
-    root.querySelector('[data-revenue-change]').textContent = new Intl.NumberFormat('en-US', {
+    root.querySelector('[data-revenue-change]').textContent = new Intl.NumberFormat(getLocale(), {
       style: 'percent', signDisplay: 'exceptZero', maximumFractionDigits: 1,
     }).format((current - previous) / previous);
     status.textContent = '';
@@ -145,10 +149,10 @@ export async function initChartExplorer() {
     }
   }, options);
   root.querySelector('.chart-channel-data tbody').replaceChildren(...Object.entries(channelVisitors)
-    .map(([channel, visitors]) => tableRow(channel, [visitors])));
+    .map(([channel, visitors]) => tableRow(t(channel), [formatNumber(visitors)])));
   const week = dailySessions.slice(-7);
-  root.querySelector('[data-latest-sessions]').textContent = dailySessions.at(-1);
-  root.querySelector('[data-weekly-sessions]').textContent = Math.round(week.reduce((sum, day) => sum + day, 0) / week.length);
+  root.querySelector('[data-latest-sessions]').textContent = formatNumber(dailySessions.at(-1));
+  root.querySelector('[data-weekly-sessions]').textContent = formatNumber(Math.round(week.reduce((sum, day) => sum + day, 0) / week.length));
   root.dataset.ready = 'true';
   return () => {
     controller.abort();

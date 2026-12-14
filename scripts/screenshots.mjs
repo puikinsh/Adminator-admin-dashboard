@@ -25,6 +25,9 @@ mkdirSync(OUT, { recursive: true });
 // Each entry → one screenshot. `dark: true` flips data-theme before capture.
 const SHOTS = [
   { slug: 'dashboard-light', path: '/index.html',     viewport: { width: 1440, height: 900 } },
+  { slug: 'dashboard-ar', path: '/index.html?lang=ar', viewport: { width: 1440, height: 980 } },
+  { slug: 'language-picker', path: '/index.html?lang=es', viewport: { width: 390, height: 844 }, dark: true },
+  { slug: 'sales-es', path: '/sales.html?lang=es', viewport: { width: 1440, height: 980 }, dark: true },
   { slug: 'dashboard-layout', path: '/index.html', viewport: { width: 1280, height: 860 } },
   { slug: 'workspace-search', path: '/index.html', viewport: { width: 390, height: 844 }, dark: true },
   { slug: 'dashboard-insights', path: '/index.html#site-visits', viewport: { width: 1440, height: 1000 } },
@@ -81,6 +84,13 @@ async function capture(browser, shot) {
   process.stdout.write(`  → ${url}${shot.dark ? ' (dark)' : ''} ... `);
 
   await page.goto(url, { waitUntil: 'networkidle', timeout: 30000 });
+  if (shot.path.includes('?lang=')) {
+    await page.locator('html[data-language-ready]').waitFor();
+    if (shot.slug === 'language-picker') {
+      await page.locator('[data-language]').click();
+      await page.locator('.locale-picker [value="ar"]').check();
+    }
+  }
   if (shot.slug === 'templates' || shot.slug === 'api-adapters') {
     await page.locator('[data-dev-view][data-load-state="success"]').waitFor();
   }

@@ -1,10 +1,12 @@
+import { localize, t } from './i18n.js';
+import { getLocale } from './locale-format.mjs';
 import '../../styles/2026/_sales-report.scss';
 import { CHANNELS, formatMoney, getReport, normalizeFilters, salesUrl } from './sales-data.mjs';
 
 const storageKey = 'dash26-sales-view';
-const shortDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
-const weekDay = new Intl.DateTimeFormat('en-US', { weekday: 'short', timeZone: 'UTC' });
-const compactMoney = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', notation: 'compact' });
+const shortDate = new Intl.DateTimeFormat(getLocale(), { month: 'short', day: 'numeric', timeZone: 'UTC' });
+const weekDay = new Intl.DateTimeFormat(getLocale(), { weekday: getLocale() === 'ar-EG' ? 'narrow' : 'short', timeZone: 'UTC' });
+const compactMoney = new Intl.NumberFormat(getLocale(), { style: 'currency', currency: 'USD', notation: 'compact' });
 
 function dateLabel(date, formatter = shortDate) {
   return formatter.format(new Date(`${date}T00:00:00Z`));
@@ -30,8 +32,8 @@ function loadSavedView() {
 function comparison(current, previous, money = false) {
   const change = current - previous;
   const amount = money ? formatMoney(Math.abs(change)) : Math.abs(change);
-  if (!change) return 'No change from previous period';
-  return `${change > 0 ? '+' : '−'}${amount} vs. previous period`;
+  if (!change) return t('No change from previous period');
+  return t('{amount} vs. previous period', { amount: `${change > 0 ? '+' : '−'}${amount.toLocaleString(getLocale())}` });
 }
 
 function chartCeiling(days) {
@@ -74,6 +76,7 @@ function renderOrders(tbody, rows) {
     <div><dt>Quantity</dt><dd>${row.quantity}</dd></div><div><dt>Unit price</dt><dd>${formatMoney(row.unitPriceCents)}</dd></div>
     <div><dt>Order total</dt><dd>${formatMoney(row.amountCents)}</dd></div>
   </dl></td></tr>`).join('') || '<tr><td colspan="5">No orders match this view.</td></tr>';
+  localize(tbody);
 }
 
 function exportOrders(report) {
@@ -119,21 +122,23 @@ export function initSalesReport() {
     periodSelect.value = filters.period;
     channelSelect.value = filters.channel;
     clearDay.hidden = !filters.day;
-    if (filters.day) clearDay.textContent = `Clear ${dateLabel(filters.day)} filter ×`;
+    if (filters.day) clearDay.textContent = t('Clear {date} filter ×', { date: dateLabel(filters.day) });
     restore.hidden = !saved;
     find('save').title = saved ? 'Replace the saved report view on this device' : 'Save these filters on this device';
     root.querySelector('[data-analyst-open]').href = salesUrl('analyst.html', filters);
     find('revenue').textContent = formatMoney(report.revenueCents);
     find('revenue-change').textContent = comparison(report.revenueCents, report.previousRevenueCents, true);
-    find('count').textContent = report.rows.length;
+    find('count').textContent = report.rows.length.toLocaleString(getLocale());
     find('count-change').textContent = comparison(report.rows.length, report.previousRows.length);
     find('average').textContent = report.rows.length ? formatMoney(avg) : '—';
     find('average-change').textContent = report.rows.length && report.previousRows.length
-      ? comparison(avg, prevAvg, true) : 'Insufficient orders for comparison';
+      ? comparison(avg, prevAvg, true) : t('Insufficient orders for comparison');
     find('current-label').textContent = rangeLabel(week.start, week.end);
     find('previous-label').textContent = rangeLabel(week.previousStart, week.previousEnd);
     const dates = filters.day ? dateLabel(filters.day) : rangeLabel(report.start, report.end);
-    find('description').textContent = `${report.rows.length} ${report.rows.length === 1 ? 'order' : 'orders'} · ${channelLabel(filters.channel)} · ${dates}`;
+    find('description').textContent = `${t(report.rows.length === 1 ? '{count} order' : '{count} orders', {
+      count: report.rows.length.toLocaleString(getLocale()),
+    })} · ${t(channelLabel(filters.channel))} · ${dates}`;
     renderChart(root, week, filters.day);
     renderOrders(find('rows'), report.rows);
     find('export').disabled = !report.rows.length;
@@ -187,7 +192,7 @@ export function initSalesReport() {
       localStorage.setItem(storageKey, JSON.stringify(filters));
       saved = filters;
       restore.hidden = false;
-      status.textContent = 'View saved on this device.';
+      status.textContent = t('View saved on this device.');
     } catch {
       status.textContent = 'Device storage is unavailable. Bookmark this page to save your filters.';
     }

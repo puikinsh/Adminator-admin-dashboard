@@ -1,3 +1,4 @@
+import { t } from './i18n.js';
 import { endSession, getSession, SESSION_KEY } from './auth-session.js';
 
 export function initAccountMenu() {
@@ -13,23 +14,23 @@ export function initAccountMenu() {
 
   function refresh() {
     const account = getSession();
-    menu.querySelector('[data-account-name]').textContent = account?.name || 'Guest preview';
+    menu.querySelector('[data-account-name]').textContent = account?.name || t('Guest preview');
     email.textContent = account?.email || '';
     email.hidden = !account;
     workspaceName.textContent = account?.workspace || '';
     workspaceName.hidden = !account;
     menu.querySelector('[data-auth-signin]').hidden = Boolean(account);
     signOut.hidden = !account;
-    menu.querySelector('[data-account-profile-label]').textContent = account ? 'Sample owner profile' : 'Profile';
+    menu.querySelector('[data-account-profile-label]').textContent = t(account ? 'Sample owner profile' : 'Profile');
     const names = account?.name.trim().split(/\s+/u);
     trigger.textContent = names ? names.slice(0, 2).map(part => [...part][0]).join('').toUpperCase() : 'G';
     if (greeting) greeting.textContent = names ? names[0] : 'John';
     if (workspace) {
       workspace.querySelector('.workspace-name').textContent = account?.workspace || 'John Doe';
-      workspace.querySelector('.workspace-role').textContent = account ? 'Demo workspace' : 'Owner';
+      workspace.querySelector('.workspace-role').textContent = t(account ? 'Demo workspace' : 'Owner');
       workspace.querySelector('.workspace-avatar').textContent = account ? account.workspace[0].toUpperCase() : 'JD';
       workspace.href = account ? 'workspace.html#members' : 'workspace.html#profile';
-      workspace.setAttribute('aria-label', account ? 'View sample workspace members' : 'View John Doe’s profile');
+      workspace.setAttribute('aria-label', t(account ? 'View sample workspace members' : 'View John Doe’s profile'));
     }
     error.hidden = true;
   }

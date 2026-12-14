@@ -43,6 +43,22 @@ export function appearance() {
 
   function apply(settings = read()) {
     const root = document.documentElement;
+    // This same bootstrap runs in the head of every template, including CLI pages.
+    // Preview links apply to this tab. The picker saves a browser-wide default.
+    if (!root.dir) {
+      const language = new URLSearchParams(window.location.search).get('lang');
+      const supported = lang => ['en', 'es', 'ar'].includes(lang);
+      let lang = language;
+      try {
+        if (supported(lang)) sessionStorage.setItem('adminator-preview-language', lang);
+        else lang = sessionStorage.getItem('adminator-preview-language');
+      } catch { /* A URL preview works without storage. */ }
+      if (!supported(lang)) {
+        try { lang = localStorage.getItem('adminator-language'); } catch { /* Use English. */ }
+      }
+      root.lang = supported(lang) ? lang : 'en';
+      root.dir = root.lang === 'ar' ? 'rtl' : 'ltr';
+    }
     const { mode, accent, font, sidebar, density } = settings;
     const dark = window.matchMedia?.('(prefers-color-scheme: dark)').matches;
     root.dataset.theme = mode === 'system' ? (dark ? 'dark' : 'light') : mode;

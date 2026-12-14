@@ -1,3 +1,5 @@
+import { t } from './i18n.js';
+import { getLocale, formatNumber, formatPercent } from './locale-format.mjs';
 import { formatMoney, getReport, normalizeFilters } from './sales-data.mjs';
 
 export const questions = [
@@ -6,12 +8,38 @@ export const questions = [
   'What was the average order value?',
 ];
 
-function changeText(cents) {
-  if (!cents) return 'was unchanged';
-  return `${cents > 0 ? 'rose' : 'fell'} by ${formatMoney(Math.abs(cents))}`;
+export function followUps({ channel, period, day }) {
+  return [
+    channel === 'all' ? 'What about Retail?' : 'And all channels?',
+    period === 'week' ? 'And last week?' : 'And this week?',
+    day ? 'For the whole week?' : 'Which day had the highest sales?',
+  ];
 }
 
-const shortDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+// Match the complete localized prompt before entering the English query parser.
+// Never rewrite what the visitor typed or the question saved in history.
+function normalized(value) {
+  return value.trim().toLowerCase().normalize('NFD').replace(/\p{M}/gu, '')
+    .replace(/^¿|[?.!؟]+$/g, '').replace(/\s+/g, ' ');
+}
+
+const supported = [
+  ...questions, ...followUps({ channel: 'all', period: 'week' }), ...followUps({ day: true }),
+  'Revenue', 'Order count', 'Average order value', 'Best sales day', 'Compare sales',
+];
+
+function subjectFor(question) {
+  const subject = normalized(question);
+  const match = supported.find(key => normalized(t(key)) === subject);
+  return match ? normalized(match) : subject;
+}
+
+function changeText(cents) {
+  if (!cents) return t('was unchanged');
+  return t(cents > 0 ? 'rose by {amount}' : 'fell by {amount}', { amount: formatMoney(Math.abs(cents)) });
+}
+
+const shortDate = new Intl.DateTimeFormat(getLocale(), { month: 'short', day: 'numeric', timeZone: 'UTC' });
 
 function labelDate(date) {
   return shortDate.format(new Date(date));
@@ -19,30 +47,35 @@ function labelDate(date) {
 
 function scope(report) {
   const { filters, start, end, channels } = report;
-  const dates = filters.day ? `on ${labelDate(filters.day)}` : `from ${labelDate(start)} to ${labelDate(end)}`;
-  return `${filters.channel === 'all' ? 'all channels' : channels[0].label} ${dates}`;
+  const dates = filters.day ? t('on {date}', { date: labelDate(filters.day) })
+    : t('from {start} to {end}', { start: labelDate(start), end: labelDate(end) });
+  return `${t(filters.channel === 'all' ? 'all channels' : channels[0].label)} ${dates}`;
 }
 
 function orderCount(count) {
-  return `${count} ${count === 1 ? 'order' : 'orders'}`;
+  return t(count === 1 ? '{number} order' : '{number} orders', { number: formatNumber(count) });
 }
 
 export function revenueAnswer(report, scoped = false) {
   if (!report.rows.length) {
     return {
       title: 'No orders in this selection',
-      text: `There are no matching orders for ${scope(report)}. Broaden the filters in the sales report to explore another comparison.`,
+      text: t('There are no matching orders for {scope}. Broaden the filters in the sales report to explore another comparison.', { scope: scope(report) }),
       hasEvidence: true,
     };
   }
 
   const { revenueCents, deltaCents, channels, filters } = report;
-  const selection = scoped ? ` for ${scope(report)}` : '';
-  let text = `Revenue${selection} ${changeText(deltaCents)} against the previous period, reaching ${formatMoney(revenueCents)} from ${orderCount(report.rows.length)}.`;
+  const selection = scoped ? ` ${t('for {scope}', { scope: scope(report) })}` : '';
+  let text = t('Revenue{selection} {change} against the previous period, reaching {amount} from {count}.', {
+    selection, change: changeText(deltaCents), amount: formatMoney(revenueCents), count: orderCount(report.rows.length),
+  });
   if (filters.channel === 'all' && deltaCents !== 0) {
     const ranked = [...channels].sort((a, b) => deltaCents > 0 ? b.deltaCents - a.deltaCents : a.deltaCents - b.deltaCents);
     const driver = ranked[0];
-    text += ` ${driver.label} made the largest contribution to the change. Its revenue ${changeText(driver.deltaCents)}.`;
+    text += ` ${t('{channel} made the largest contribution to the change. Its revenue {change}.', {
+      channel: t(driver.label), change: changeText(driver.deltaCents),
+    })}`;
   }
   return { title: 'Revenue comparison', text, hasEvidence: true, showChart: true };
 }
@@ -61,24 +94,32 @@ function metricAnswer(metric, report) {
   if (metric === 'count') {
     return {
       title: 'Order count',
-      text: `We recorded ${orderCount(report.rows.length)} for ${scope(report)} and ${orderCount(report.previousRows.length)} in the previous period.`,
+      text: t('We recorded {count} for {scope} and {previous} in the previous period.', {
+        count: orderCount(report.rows.length), scope: scope(report), previous: orderCount(report.previousRows.length),
+      }),
       hasEvidence: true,
     };
   }
   if (!report.rows.length || metric === 'revenue') return revenueAnswer(report, true);
   if (metric === 'channels') {
     const top = [...report.channels].sort((a, b) => b.revenueCents - a.revenueCents)[0];
-    const share = (100 * top.revenueCents / report.revenueCents).toFixed(1);
+    const share = formatPercent(top.revenueCents / report.revenueCents, { minimumFractionDigits: 1 });
     const text = report.channels.length === 1
-      ? `Sales for ${scope(report)} totaled ${formatMoney(top.revenueCents)}. Select all channels to compare channel rankings.`
-      : `${top.label} generated ${formatMoney(top.revenueCents)}, or ${share}% of revenue for ${scope(report)}. Its revenue ${changeText(top.deltaCents)} against the previous period.`;
+      ? t('Sales for {scope} totaled {amount}. Select all channels to compare channel rankings.', {
+        scope: scope(report), amount: formatMoney(top.revenueCents),
+      })
+      : t('{channel} generated {amount}, or {share} of revenue for {scope}. Its revenue {change} against the previous period.', {
+        channel: t(top.label), amount: formatMoney(top.revenueCents), share, scope: scope(report), change: changeText(top.deltaCents),
+      });
     return { title: 'Sales by channel', text, hasEvidence: true, channel: top.key };
   }
   if (metric === 'average') {
     const average = Math.round(report.revenueCents / report.rows.length);
     return {
       title: 'Average order value',
-      text: `The average order was ${formatMoney(average)} for ${scope(report)}, calculated from ${formatMoney(report.revenueCents)} in revenue across ${orderCount(report.rows.length)}.`,
+      text: t('The average order was {average} for {scope}, calculated from {amount} in revenue across {count}.', {
+        average: formatMoney(average), scope: scope(report), amount: formatMoney(report.revenueCents), count: orderCount(report.rows.length),
+      }),
       hasEvidence: true,
     };
   }
@@ -86,11 +127,11 @@ function metricAnswer(metric, report) {
     const best = report.days.reduce((a, b) => a.revenueCents >= b.revenueCents ? a : b);
     const count = report.rows.filter(row => row.date === best.date).length;
     const lead = report.days.length === 1
-      ? `Only one day is selected for ${scope(report)}.`
-      : `For ${scope(report)}, revenue peaked on ${labelDate(best.date)}.`;
+      ? t('Only one day is selected for {scope}.', { scope: scope(report) })
+      : t('For {scope}, revenue peaked on {date}.', { scope: scope(report), date: labelDate(best.date) });
     return {
       title: report.days.length === 1 ? 'Daily sales' : 'Best sales day',
-      text: `${lead} Sales totaled ${formatMoney(best.revenueCents)} across ${orderCount(count)}.`,
+      text: t('{lead} Sales totaled {amount} across {count}.', { lead, amount: formatMoney(best.revenueCents), count: orderCount(count) }),
       hasEvidence: true,
       filters: { ...report.filters, day: best.date },
     };
@@ -101,12 +142,15 @@ function metricAnswer(metric, report) {
 function orderAnswer(id, report) {
   const row = report.rows.find(order => order.id === id);
   if (!row) {
-    return { title: 'Order not found', text: `${id} is outside the results for ${scope(report)}. Try another report or search the workspace for this order.` };
+    return { title: 'Order not found', text: t('{id} is outside the results for {scope}. Try another report or search the workspace for this order.', { id, scope: scope(report) }) };
   }
   const channel = report.channels.find(item => item.key === row.channel);
   return {
-    title: `Order ${row.id}`,
-    text: `${row.customer} ordered ${row.quantity} × ${row.product} on ${labelDate(row.date)} through ${channel.label}. The total was ${formatMoney(row.amountCents)}.`,
+    title: t('Order {id}', { id: row.id }),
+    text: t('{customer} ordered {quantity} × {product} on {date} through {channel}. The total was {amount}.', {
+      customer: row.customer, quantity: formatNumber(row.quantity), product: row.product,
+      date: labelDate(row.date), channel: t(channel.label), amount: formatMoney(row.amountCents),
+    }),
     hasEvidence: true,
     orderId: row.id,
   };
@@ -117,7 +161,7 @@ const channelKeys = { online: 'online', 'online store': 'online', retail: 'retai
 
 export function localAnswer(question, report, previous) {
   const last = previous?.answer;
-  const subject = question.trim().toLowerCase().replace(/[?.!]+$/g, '').replace(/\s+/g, ' ');
+  const subject = subjectFor(question);
   const filters = normalizeFilters(last?.filters || report.filters);
   const order = subject.match(/^(?:(?:show(?: me)?|find|look up|tell me about) )?(?:order )?(ord-\d+)$/);
   if (order) return { filters, ...orderAnswer(order[1].toUpperCase(), getReport(filters)) };
@@ -163,7 +207,7 @@ export function localAnswer(question, report, previous) {
   }
   return {
     title: 'Insufficient data',
-    text: 'Ask about revenue, the leading channel, average order value, order count, the best sales day or an order ID. Follow up with “What about Retail?” or “And last week?”',
+    text: t('Ask about revenue, the leading channel, average order value, order count, the best sales day or an order ID. Follow up with “What about Retail?” or “And last week?”'),
   };
 }
 

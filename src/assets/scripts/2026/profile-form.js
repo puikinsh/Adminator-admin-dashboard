@@ -1,3 +1,5 @@
+import { t } from './i18n.js';
+import { formatNumber } from './locale-format.mjs';
 import '../../styles/2026/_profile-form.scss';
 
 const storageKey = 'adminator-profile-form-v1';
@@ -22,7 +24,7 @@ function restoreValues(record, defaults, fields) {
 function validationMessage(field) {
   const value = field.value.trim();
   if (field.required && !value) return `Enter your ${field.name} name.`;
-  if (field.maxLength >= 0 && field.value.length > field.maxLength) return `Use ${field.maxLength} characters or fewer.`;
+  if (field.maxLength >= 0 && field.value.length > field.maxLength) return t('Use {count} characters or fewer.', { count: formatNumber(field.maxLength) });
   if (field.type === 'email' && field.validity.typeMismatch) return 'Enter a valid email address.';
   if (field.type === 'url' && value) {
     try {
@@ -49,12 +51,13 @@ export function initProfileForm() {
   let hasSaved = false;
 
   function setStatus(message) {
-    if (status.textContent !== message) status.textContent = message;
+    const label = t(message);
+    if (status.textContent !== label) status.textContent = label;
   }
 
   function refreshControls() {
     const dirty = JSON.stringify(profileValues(fields)) !== JSON.stringify(saved);
-    count.textContent = `${form.elements.bio.value.length} of 280 characters`;
+    count.textContent = t('{count} of 280 characters', { count: formatNumber(form.elements.bio.value.length) });
     discard.disabled = !dirty || !reload.hidden;
     save.disabled = !dirty || !reload.hidden;
     return dirty;
@@ -67,7 +70,7 @@ export function initProfileForm() {
     field.classList.toggle('is-invalid', Boolean(message));
     if (message) field.setAttribute('aria-invalid', 'true');
     else field.removeAttribute('aria-invalid');
-    error.textContent = message;
+    error.textContent = t(message);
     error.hidden = !message;
   }
 

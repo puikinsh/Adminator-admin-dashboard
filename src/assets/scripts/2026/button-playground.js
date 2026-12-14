@@ -1,3 +1,4 @@
+import { t } from './i18n.js';
 import '../../styles/2026/_button-playground.scss';
 
 function makeIcon(trailing) {
@@ -22,6 +23,7 @@ export function initButtonPlayground() {
   const status = root.querySelector('[data-button-status]');
   const copyStatus = root.querySelector('[data-button-copy-status]');
   const hint = status.textContent;
+  caption.defaultValue = t(caption.defaultValue);
   let timer;
 
   function render() {
@@ -47,7 +49,7 @@ export function initButtonPlayground() {
   function update() {
     clearTimeout(timer);
     render();
-    status.textContent = inactive.checked ? 'The preview button is disabled.' : hint;
+    status.textContent = inactive.checked ? t('The preview button is disabled.') : hint;
   }
 
   form.addEventListener('submit', event => event.preventDefault());
@@ -55,7 +57,7 @@ export function initButtonPlayground() {
   root.querySelector('[data-button-reset]').addEventListener('click', () => {
     form.reset();
     update();
-    status.textContent = 'Default button restored.';
+    status.textContent = t('Default button restored.');
   });
   preview.addEventListener('click', () => {
     if (preview.disabled) return;
@@ -69,11 +71,11 @@ export function initButtonPlayground() {
     preview.setAttribute('aria-busy', 'true');
     preview.disabled = true;
     source.value = preview.outerHTML;
-    status.textContent = 'Loading preview…';
+    status.textContent = t('Loading preview…');
     copyStatus.textContent = '';
     timer = setTimeout(() => {
       render();
-      status.textContent = 'Complete. Press the button to try again.';
+      status.textContent = t('Complete. Press the button to try again.');
       if (hadFocus && document.activeElement === document.body) preview.focus();
     }, 1200);
   });
@@ -81,12 +83,12 @@ export function initButtonPlayground() {
     const markup = source.value;
     try {
       await navigator.clipboard.writeText(markup);
-      if (source.value === markup) copyStatus.textContent = 'HTML copied.';
+      if (source.value === markup) copyStatus.textContent = t('HTML copied.');
     } catch {
       if (source.value !== markup) return;
       source.focus();
       source.select();
-      copyStatus.textContent = 'HTML selected. Use your device’s Copy command.';
+      copyStatus.textContent = t('HTML selected. Use your device’s Copy command.');
     }
   });
 

@@ -94,7 +94,7 @@
   color: var(--t-muted);
   vertical-align: top;
   font-weight: 500;
-  margin-left: 3px;
+  margin-inline-start: 3px;
   line-height: 2.1;
 }
 
@@ -127,6 +127,8 @@
 .kpi-compare .info { color: var(--info); }
 
 .kpi-pill {
+  direction: ltr;
+  unicode-bidi: isolate;
   font-family: 'JetBrains Mono', monospace;
   font-size: 10.5px;
   font-weight: 500;
@@ -156,6 +158,8 @@
   .kpi-pill { grid-column: 2; grid-row: 2; }
   .kpi-card .kpi-value { grid-column: 1; grid-row: 2; font-size: 36px; }
 }
+
+:root[dir="rtl"] [data-dashboard-insights] a.card-action svg { scale: -1 1; }
 
 /* Site Visits regional + radials */
 .sv-regions {
@@ -197,7 +201,7 @@
 .sv-region-bar-fill {
   height: 100%;
   border-radius: 99px;
-  transform-origin: left;
+  transform-origin: var(--inline-start, left);
   animation: bar-in 900ms cubic-bezier(.2,.7,.2,1) 300ms both;
 }
 
@@ -362,7 +366,7 @@
   color: var(--t-base);
   line-height: 1;
 }
-.sales-summary-total sup { font-size: 15px; color: var(--t-muted); vertical-align: top; font-weight: 500; margin-right: 1px; line-height: 2; }
+.sales-summary-total sup { font-size: 15px; color: var(--t-muted); vertical-align: top; font-weight: 500; margin-inline-end: 1px; line-height: 2; }
 
 .sales-all {
   padding: 18px 0 0;
@@ -406,7 +410,7 @@
 .wx-temp sup { font-size: 18px; color: var(--t-muted); vertical-align: top; font-weight: 500; line-height: 1.6; }
 .wx-condition { margin-top: 4px; color: var(--t-muted); font-size: 13px; }
 .wx-condition strong { color: var(--t-base); font-weight: 600; }
-.wx-date { text-align: right; }
+.wx-date { text-align: end; }
 .wx-date h5 {
   font-family: var(--font-display);
   font-weight: 700;
@@ -440,7 +444,7 @@
   color: var(--t-base);
   letter-spacing: -0.018em;
 }
-.wx-stat-value .unit { font-size: 11px; color: var(--t-light); margin-left: 3px; font-weight: 500; letter-spacing: 0; }
+.wx-stat-value .unit { font-size: 11px; color: var(--t-light); margin-inline-start: 3px; font-weight: 500; letter-spacing: 0; }
 
 .wx-forecast { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
 .wx-day {
@@ -473,7 +477,7 @@
   min-height: 200px;
 }
 .chat-row { display: flex; gap: 10px; max-width: min(85%, 560px); }
-.chat-row.me { margin-left: auto; flex-direction: row-reverse; }
+.chat-row.me { margin-inline-start: auto; flex-direction: row-reverse; }
 .chat-avatar {
   width: 30px; height: 30px;
   border-radius: 50%;
@@ -499,7 +503,7 @@
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: 14px;
-  border-top-left-radius: 4px;
+  border-start-start-radius: 4px;
   font-size: 13px;
   color: var(--t-base);
   line-height: 1.45;
@@ -507,8 +511,8 @@
 }
 .chat-row.me .chat-bubble {
   background: var(--primary); color: #fff; border-color: var(--primary);
-  border-top-left-radius: 14px;
-  border-top-right-radius: 4px;
+  border-start-start-radius: 14px;
+  border-start-end-radius: 4px;
 }
 .chat-ts {
   font-family: 'JetBrains Mono', monospace;

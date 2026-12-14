@@ -33,10 +33,10 @@
 .compose-reply-headers dd { margin: 0; color: var(--t-base); overflow-wrap: anywhere; }
 .compose-body { display: grid; gap: 8px; }
 .compose-body textarea { display: block; min-height: 160px; }
-.compose-original { margin-bottom: 10px; padding: 8px 12px; border-left: 2px solid var(--primary); color: var(--t-muted); overflow-wrap: anywhere; }
+.compose-original { margin-bottom: 10px; padding: 8px 12px; border-inline-start: 2px solid var(--primary); color: var(--t-muted); overflow-wrap: anywhere; }
 .compose-original summary { width: fit-content; color: var(--primary); font-weight: 600; cursor: pointer; }
 .compose-original strong { display: block; margin-top: 8px; font-size: 13px; }
-.compose-original p { margin: 3px 0; white-space: pre-wrap; }
+.compose-original p { margin: 3px 0; white-space: pre-wrap; unicode-bidi: plaintext; }
 
 .compose-footer {
   border-top: 1px solid var(--border-soft);
@@ -52,8 +52,8 @@
 .compose-status { color: var(--t-muted); font-size: 13px; }
 .compose-confirm { border-top: 1px solid var(--border-soft); }
 .compose-confirm p { margin: 0 0 8px; font-weight: 600; }
-.compose-confirm button + button { margin-left: 6px; }
-.compose-error:not(:empty) { background: var(--danger-soft); color: var(--t-base); padding: 12px; border-left: 3px solid var(--danger); }
+.compose-confirm button + button { margin-inline-start: 6px; }
+.compose-error:not(:empty) { background: var(--danger-soft); color: var(--t-base); padding: 12px; border-inline-start: 3px solid var(--danger); }
 .compose-error:empty { margin: 0; }
 [data-compose-recover] { display: inline-block; margin-bottom: 12px; }
 

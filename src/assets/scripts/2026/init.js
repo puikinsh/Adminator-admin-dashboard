@@ -45,9 +45,14 @@ function initThemeToggle() {
 function initHeroDate() {
   const el = document.getElementById('heroDate');
   if (!el) return;
-  const fmt = new Intl.DateTimeFormat('en-US', {
+  const lang = document.documentElement.lang || 'en';
+  const fmt = new Intl.DateTimeFormat(lang === 'ar' ? 'ar-EG' : lang, {
     weekday: 'long', month: 'long', day: 'numeric', year: 'numeric',
   }).format(new Date());
+  if (lang !== 'en') {
+    el.textContent = fmt;
+    return;
+  }
   const parts = fmt.replace(/,/g, '').split(' ');
   el.textContent = `${parts[0]} · ${parts[1]} ${parts[2]} · ${parts[3]}`;
 }
@@ -71,7 +76,8 @@ function initNavGroups() {
     if (!menu) return;
     const maxTop = window.innerHeight - menu.offsetHeight - 8;
     menu.style.top = `${Math.max(8, Math.min(rect.top, maxTop))}px`;
-    menu.style.left = `${rect.right + 10}px`;
+    const edge = document.documentElement.dir === 'rtl' ? document.documentElement.clientWidth - rect.left : rect.right;
+    menu.style.insetInlineStart = `${edge + 10}px`;
   }
 
   function syncMode() {
@@ -79,7 +85,7 @@ function initNavGroups() {
       const menu = group.querySelector('.nav-submenu');
       if (!menu) continue;
       menu.style.removeProperty('top');
-      menu.style.removeProperty('left');
+      menu.style.removeProperty('inset-inline-start');
       const open = !rail.matches && Boolean(menu.querySelector('[aria-current="page"]'));
       if (!open && menu.contains(document.activeElement)) group.querySelector('[data-nav-toggle]').focus();
       setOpen(group, open);

@@ -1,6 +1,8 @@
+import { t } from './i18n.js';
+import { getLocale } from './locale-format.mjs';
 import { readWorkspace, subscribeWorkspace } from './workspace-store.js';
 
-const dateFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+const dateFormat = new Intl.DateTimeFormat(getLocale(), { dateStyle: 'medium', timeStyle: 'short' });
 
 export function initWorkspaceNotifications(list) {
   function render({ activity }) {
@@ -27,7 +29,7 @@ export function initWorkspaceNotifications(list) {
       return row;
     });
     list.replaceChildren(...rows);
-    if (!rows.length) list.textContent = 'No workspace activity yet.';
+    if (!rows.length) list.textContent = t('No workspace activity yet.');
   }
 
   render(readWorkspace());

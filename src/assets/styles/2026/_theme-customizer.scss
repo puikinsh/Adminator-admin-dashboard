@@ -139,7 +139,7 @@
   .eyebrow { margin: 0; display: flex; gap: 9px; align-items: center; }
   .eyebrow i { width: 7px; height: 7px; background: var(--success); border-radius: 50%; box-shadow: 0 0 0 4px var(--success-soft); }
   .table { margin-top: var(--theme-gap); }
-  :is(th,td):not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+  :is(th,td):not(:first-child) { text-align: end; font-variant-numeric: tabular-nums; }
   td:last-child { font-weight: 600; }
   td a:hover, .theme-days a:hover { color: var(--primary); text-decoration: underline; }
 }
@@ -217,3 +217,5 @@
   .theme-controls .theme-options svg { display: none; }
   [data-theme-page] .btn { font-size: 12px; }
 }
+
+:root[dir="rtl"] .theme-sidebars i { scale: -1 1; }

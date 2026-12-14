@@ -26,7 +26,7 @@
   .task-editor-check { display: flex; align-items: center; gap: 8px; cursor: pointer; }
   .task-editor-check input { width: 16px; height: 16px; margin: 0; accent-color: var(--primary); }
   .task-editor-dates .task-editor-check { align-self: end; min-height: 40px; }
-  .task-editor-error { margin: 0; padding-inline-start: 10px; font-size: 13px; border-left: 3px solid var(--danger); }
+  .task-editor-error { margin: 0; padding-inline-start: 10px; font-size: 13px; border-inline-start: 3px solid var(--danger); }
   footer, .task-editor-confirm { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
   .task-editor-confirm p { flex: 1 0 100%; margin: 0 0 8px; overflow-wrap: anywhere; }
   .task-editor-delete { order: -1; margin-inline-end: auto; border-color: var(--danger); }

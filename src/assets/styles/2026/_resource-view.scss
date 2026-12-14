@@ -93,7 +93,7 @@
   .table { table-layout: fixed; }
   .table thead th { letter-spacing: .09em; }
   .table th:first-child { width: 33%; }
-  .table :is(th, td):last-child { text-align: right; }
+  .table :is(th, td):last-child { text-align: end; }
   .table :is(th, td):not(:last-child) { padding-inline-end: 10px; }
   td { color: var(--t-muted); }
   td strong, td:last-child { color: var(--t-base); font-weight: 600; }
@@ -111,7 +111,7 @@
   align-items: center;
   gap: 8px;
   margin-bottom: 12px;
-  .card-title { font-size: 18px; margin-right: auto; }
+  .card-title { font-size: 18px; margin-inline-end: auto; }
   .btn { justify-content: center; }
   .select { width: auto; max-width: min(24cqi, 240px); min-width: 0; }
   .btn, .input, .select { height: 40px; }
@@ -121,8 +121,8 @@
   position: relative;
   min-width: 0;
   width: clamp(170px, 22cqi, 340px);
-  svg { position: absolute; top: 50%; left: 12px; transform: translateY(-50%); color: var(--t-muted); }
-  .input { padding-left: 36px; }
+  svg { position: absolute; top: 50%; inset-inline-start: 12px; transform: translateY(-50%); color: var(--t-muted); }
+  .input { padding-inline-start: 36px; }
 }
 
 .rv-badge {
@@ -144,7 +144,7 @@
 }
 
 .rv-empty { margin: 0; text-align: center; padding-block: 36px; color: var(--t-muted); }
-.rv-empty button { margin-left: 6px; }
+.rv-empty button { margin-inline-start: 6px; }
 
 .rv-pager {
   display: flex;
@@ -154,7 +154,7 @@
   padding-top: 14px;
   color: var(--t-muted);
   font-size: 13px;
-  span { margin-right: auto; }
+  span { margin-inline-end: auto; }
   button { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--border); border-radius: 8px; }
   button:enabled:hover { background: var(--primary-soft); color: var(--primary); border-color: var(--primary-ring); }
 }
@@ -193,7 +193,7 @@
     }
     tbody td, tbody td:not(:last-child) { min-width: 0; padding: 0; border: 0; font-size: 12px; }
     td:first-child { font-size: 14px; }
-    td:nth-child(3) { grid-row: 2; grid-column: 2; text-align: right; }
+    td:nth-child(3) { grid-row: 2; grid-column: 2; text-align: end; }
     td:last-child { grid-row: 1; grid-column: 2; }
   }
 
@@ -207,3 +207,5 @@
   .rv-toolbar { .rv-search, .select { flex-basis: 100%; } }
   .rv-metric.card { padding: 12px 14px; }
 }
+
+:root[dir="rtl"] .rv-pager svg { scale: -1 1; }

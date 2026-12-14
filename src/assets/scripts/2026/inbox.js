@@ -1,10 +1,12 @@
+import { t } from './i18n.js';
+import { getLocale, formatNumber } from './locale-format.mjs';
 import '../../styles/2026/_inbox.scss';
 import { initMessageActions } from './message-actions.js';
 import { archiveSelected, listMail, MAIL_KEY, markRead, readMail, setArchived, setStarred } from './mail-store.js';
 
 const folders = { inbox: 'Inbox', starred: 'Starred', drafts: 'Drafts', sent: 'Sent', archive: 'Archive' };
-const shortDate = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' });
-const longDate = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
+const shortDate = new Intl.DateTimeFormat(getLocale(), { month: 'short', day: 'numeric' });
+const longDate = new Intl.DateTimeFormat(getLocale(), { dateStyle: 'medium', timeStyle: 'short' });
 
 function route() {
   const params = new URLSearchParams(location.search);
@@ -58,7 +60,7 @@ function time(iso, format, className) {
 function tags(labels) {
   const group = el('span', 'mail-row-tags');
   for (const label of labels) {
-    const node = el('span', 'mail-tag', label);
+    const node = el('span', 'mail-tag', t(label));
     if (['work', 'team', 'finance', 'invoice', 'travel'].includes(label.toLowerCase())) {
       node.classList.add(label.toLowerCase());
     }
@@ -80,16 +82,16 @@ function rowLink(row, page, draft) {
     }
   }
   if (row.unread) link.classList.add('is-unread');
-  const name = row.name || 'No recipient';
+  const name = row.name || t('No recipient');
   const from = el('span', 'mail-row-from', name);
-  if (row.unread) from.append(el('span', 'inbox-sr', ', unread'));
+  if (row.unread) from.append(el('span', 'inbox-sr', t(', unread')));
   const top = el('span', 'mail-row-top');
   top.append(from, time(row.at, shortDate, 'mail-row-time'));
   const text = el('span', 'mail-row-body');
-  text.append(top, el('span', 'mail-row-subject', row.subject || '(No subject)'),
+  text.append(top, el('span', 'mail-row-subject', row.subject || t('(No subject)')),
     el('span', 'mail-row-preview', row.preview));
   const labels = tags(row.labels);
-  if (draft) labels.prepend(el('span', 'mail-tag inbox-draft-tag', 'Draft'));
+  if (draft) labels.prepend(el('span', 'mail-tag inbox-draft-tag', t('Draft')));
   if (labels.childElementCount) text.append(labels);
   link.append(avatar(name, 'mail-row-avatar'), text);
   return link;
@@ -99,9 +101,9 @@ function starButton(id, subject, starred) {
   const button = el('button', 'inbox-star', starred ? '★' : '☆');
   button.type = 'button';
   button.dataset.mailStar = id;
-  button.setAttribute('aria-label', `Star ${subject}`);
+  button.setAttribute('aria-label', t('Star {subject}', { subject }));
   button.setAttribute('aria-pressed', String(Boolean(starred)));
-  button.title = starred ? 'Remove star' : 'Star conversation';
+  button.title = starred ? t('Remove star') : t('Star conversation');
   return button;
 }
 
@@ -114,7 +116,7 @@ function resultRow(row, page, draft, selecting) {
     const check = el('input');
     check.type = 'checkbox';
     check.dataset.mailCheck = row.id;
-    check.setAttribute('aria-label', `Select ${row.subject}`);
+    check.setAttribute('aria-label', t('Select {subject}', { subject: row.subject }));
     label.append(check);
     wrap.append(label, link);
   } else {
@@ -127,8 +129,8 @@ function messageCard(message) {
   const article = el('article', 'reader-card');
   article.dataset.messageId = message.id;
   const from = el('div', 'reader-from-block');
-  from.append(el('div', 'reader-from-name', message.outgoing ? 'You' : message.fromName),
-    el('div', 'reader-from-email', message.fromEmail), el('div', 'reader-from-meta', `To ${message.to}`));
+  from.append(el('div', 'reader-from-name', message.outgoing ? t('You') : message.fromName),
+    el('div', 'reader-from-email', message.fromEmail), el('div', 'reader-from-meta', t('To {recipient}', { recipient: message.to })));
   const header = el('header', 'reader-card-head');
   header.append(avatar(message.fromName, 'reader-avatar'), from, time(message.at, longDate, 'reader-time-block'));
   article.append(header, el('div', 'reader-body', message.body), el('footer', 'message-actions'));
@@ -137,27 +139,27 @@ function messageCard(message) {
 
 function renderThread(reader, thread, draft, page) {
   const toolbar = el('div', 'reader-toolbar');
-  const back = el('a', 'card-action', 'Back to list');
+  const back = el('a', 'card-action', t('Back to list'));
   back.href = mailUrl({ ...page, thread: '' });
   back.dataset.mailBack = '';
   toolbar.append(back);
   if (!thread.messages[0].outgoing) {
-    const unread = el('button', 'card-action', 'Mark as unread');
+    const unread = el('button', 'card-action', t('Mark as unread'));
     unread.type = 'button';
     unread.dataset.mailMarkUnread = '';
     toolbar.append(unread);
   }
   if (page.folder === 'inbox' || page.folder === 'archive') {
-    const archive = el('button', 'card-action', thread.archived ? 'Move to inbox' : 'Archive thread');
+    const archive = el('button', 'card-action', thread.archived ? t('Move to inbox') : t('Archive thread'));
     archive.type = 'button';
     archive.dataset.mailArchive = thread.archived ? 'restore' : 'archive';
     toolbar.append(archive);
   }
   const scroll = el('div', 'reader-scroll');
   const head = el('header', 'reader-head');
-  const subject = el('h2', 'reader-subject', thread.subject || '(No subject)');
+  const subject = el('h2', 'reader-subject', thread.subject || t('(No subject)'));
   subject.tabIndex = -1;
-  const reply = el('a', 'btn btn--primary inbox-compose', draft ? 'Resume draft' : 'Reply');
+  const reply = el('a', 'btn btn--primary inbox-compose', draft ? t('Resume draft') : t('Reply'));
   reply.href = draft ? composeUrl('draft', draft.id, page) : composeUrl('reply', thread.id, page);
   const actions = el('div', 'inbox-reader-actions');
   actions.append(tags(thread.labels), starButton(thread.id, thread.subject, thread.starred), reply);
@@ -165,7 +167,7 @@ function renderThread(reader, thread, draft, page) {
   scroll.append(head);
   if (draft) {
     const preview = el('div', 'inbox-draft-preview');
-    preview.append(el('strong', '', 'Reply draft'), el('p', '', draft.body || '(Empty reply)'));
+    preview.append(el('strong', '', t('Reply draft')), el('p', '', draft.body || t('(Empty reply)')));
     scroll.append(preview);
   }
   // With the latest message first, a reply opened from Sent is immediately readable.
@@ -196,7 +198,7 @@ export function initInbox() {
   function notice(message = '', change = null) {
     undoChange = change;
     find('[data-mail-feedback]').hidden = !message;
-    find('[data-mail-status]').textContent = message;
+    find('[data-mail-status]').textContent = t(message);
     undo.hidden = !change;
   }
 
@@ -214,7 +216,7 @@ export function initInbox() {
     selectAll.checked = checks.length > 0 && selected.size === checks.length;
     selectAll.indeterminate = selected.size > 0 && selected.size < checks.length;
     archiveSelectedButton.disabled = selected.size === 0;
-    archiveSelectedButton.textContent = selected.size ? `Archive selected (${selected.size})` : 'Archive selected';
+    archiveSelectedButton.textContent = selected.size ? t('Archive selected ({count})', { count: formatNumber(selected.size) }) : t('Archive selected');
   }
 
   function render({ open = false } = {}) {
@@ -241,11 +243,14 @@ export function initInbox() {
     }
     const incoming = listMail(state, 'inbox');
     const unreadCount = incoming.filter(item => item.unread).length;
-    find('[data-mail-summary]').textContent = `${unreadCount} unread · ${state.drafts.length} ${state.drafts.length === 1 ? 'draft' : 'drafts'}`;
+    find('[data-mail-summary]').textContent = t(
+      state.drafts.length === 1 ? '{unread} unread · {drafts} draft' : '{unread} unread · {drafts} drafts',
+      { unread: formatNumber(unreadCount), drafts: formatNumber(state.drafts.length) }
+    );
     for (const link of folderLinks) {
       const key = link.dataset.folder;
       const count = key === 'inbox' ? unreadCount : listMail(state, key).length;
-      link.querySelector('.mail-folder-count').textContent = count || '';
+      link.querySelector('.mail-folder-count').textContent = count ? formatNumber(count) : '';
       link.classList.toggle('is-active', key === page.folder);
       if (key === page.folder) link.setAttribute('aria-current', 'page');
       else link.removeAttribute('aria-current');
@@ -256,22 +261,22 @@ export function initInbox() {
     if (page.folder !== 'inbox') selecting = false;
     select.hidden = page.folder !== 'inbox';
     select.setAttribute('aria-pressed', String(selecting));
-    select.textContent = selecting ? 'Cancel' : 'Select';
+    select.textContent = selecting ? t('Cancel') : t('Select');
     find('[data-mail-bulk]').hidden = !selecting;
-    title.textContent = folders[page.folder];
+    title.textContent = t(folders[page.folder]);
     const rows = listMail(state, page.folder, page.query).filter(row => !page.unread || row.unread);
     results.replaceChildren(...rows.map(row => resultRow(row, page,
       state.drafts.some(item => item.threadId === row.threadId), selecting)));
     updateSelection();
     if (!rows.length) {
-      const message = page.query || page.unread ? 'No matching conversations' : `No mail in ${folders[page.folder]}`;
+      const message = page.query || page.unread ? t('No matching conversations') : t('No mail in {folder}', { folder: title.textContent });
       results.append(el('p', 'inbox-empty', message));
     }
     root.dataset.view = thread ? 'thread' : 'list';
     if (thread) renderThread(reader, thread, state.drafts.find(item => item.threadId === thread.id), page);
-    else reader.replaceChildren(el('p', 'inbox-reader-empty', page.folder === 'drafts' ? 'Open a draft to continue writing.' : 'Select a conversation to read it.'));
+    else reader.replaceChildren(el('p', 'inbox-reader-empty', page.folder === 'drafts' ? t('Open a draft to continue writing.') : t('Select a conversation to read it.')));
     actions.render(thread);
-    document.title = `${thread?.subject || folders[page.folder]} · Mail · Adminator`;
+    document.title = `${thread?.subject || t(folders[page.folder])} · ${t('Mail')} · Adminator`;
     return thread;
   }
 
@@ -308,8 +313,8 @@ export function initInbox() {
     const count = changed.length;
     const label = count === 1 ? 'conversation' : 'conversations';
     const action = receipt ? 'restored' : 'archived';
-    const message = count ? `${count} ${label} ${action}.` : '';
-    notice([message, error].filter(Boolean).join(' ') || 'No conversations to move.', nextUndo);
+    const message = count ? t(`{count} ${label} ${action}.`, { count: formatNumber(count) }) : '';
+    notice([message, error && t(error)].filter(Boolean).join(' ') || 'No conversations to move.', nextUndo);
     selecting = !receipt && Boolean(error);
     navigate(mailUrl({ ...page, thread: '' }), null, true);
     (nextUndo ? undo : select).focus();

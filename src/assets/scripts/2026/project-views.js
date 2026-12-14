@@ -1,3 +1,5 @@
+import { t } from './i18n.js';
+import { getLocale } from './locale-format.mjs';
 import { STAGES } from './project-store.js';
 import { shiftDay } from './calendar-store.js';
 
@@ -25,8 +27,8 @@ function element(tag, style, text) {
   return node;
 }
 
-const shortDate = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' });
-const longDate = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+const shortDate = new Intl.DateTimeFormat(getLocale(), { month: 'short', day: 'numeric' });
+const longDate = new Intl.DateTimeFormat(getLocale(), { month: 'short', day: 'numeric', year: 'numeric' });
 export function dateLabel(day, year = false) {
   return (year ? longDate : shortDate).format(new Date(`${day}T12:00`));
 }
@@ -35,7 +37,7 @@ function editButton(task, style) {
   const button = element('button', style);
   button.type = 'button';
   button.dataset.edit = task.id;
-  button.setAttribute('aria-label', `Edit ${task.title}`);
+  button.setAttribute('aria-label', t('Edit {title}', { title: task.title }));
   return button;
 }
 
@@ -45,19 +47,19 @@ function taskCard(task) {
   card.draggable = true;
   const header = element('div', 'project-meta');
   const priority = element('span', `project-priority is-${task.priority}`);
-  priority.append(icon(task.priority), task.priority);
+  priority.append(icon(task.priority), t(task.priority));
   header.append(priority);
   if (task.milestone) {
     const marker = element('span', 'project-marker');
-    marker.append(icon('milestone'), 'Milestone');
+    marker.append(icon('milestone'), t('Milestone'));
     header.append(marker);
   }
   const action = element('div', 'project-move project-icon');
-  action.title = 'Move task';
+  action.title = t('Move task');
   const move = element('select', '');
-  move.setAttribute('aria-label', `Move ${task.title}`);
+  move.setAttribute('aria-label', t('Move {title}', { title: task.title }));
   move.dataset.move = task.id;
-  for (const [value, name] of Object.entries(STAGES)) move.add(new Option(name, value));
+  for (const [value, name] of Object.entries(STAGES)) move.add(new Option(t(name), value));
   move.value = task.stage;
   action.append(icon('move'), move);
   header.append(action);
@@ -93,18 +95,18 @@ export function projectBoard(tasks) {
   for (const [stage, name] of Object.entries(STAGES)) {
     const column = element('section', 'project-column');
     column.dataset.stage = stage;
-    column.setAttribute('aria-label', name);
+    column.setAttribute('aria-label', t(name));
     const list = tasks.filter(task => task.stage === stage);
     const heading = element('div', 'project-stage');
     const add = element('button', 'project-icon');
     add.dataset.add = stage;
-    add.title = `Add task to ${name}`;
+    add.title = t('Add task to {name}', { name: t(name) });
     add.setAttribute('aria-label', add.title);
     add.append(icon('add'));
-    heading.append(element('h2', '', name), element('span', '', list.length), add);
+    heading.append(element('h2', '', t(name)), element('span', '', list.length.toLocaleString(getLocale())), add);
     column.append(heading, ...list.map(taskCard));
     if (!list.length) {
-      const empty = element('button', 'project-slot', '+ Add task');
+      const empty = element('button', 'project-slot', t('+ Add task'));
       empty.dataset.add = stage;
       empty.setAttribute('aria-label', `Create task in ${name}`);
       column.append(empty);
@@ -137,7 +139,7 @@ export function projectTimeline(tasks) {
     }
     dates.append(tick);
   }
-  head.append(element('span', '', 'Task and assignee'), dates);
+  head.append(element('span', '', t('Task and assignee')), dates);
   timeline.append(head);
   for (const task of sorted) {
     const row = editButton(task, 'project-line');
@@ -150,14 +152,14 @@ export function projectTimeline(tasks) {
       : `${dateLabel(task.startDate, multiYear)} – ${dateLabel(task.dueDate, multiYear)}`;
     const detail = `${task.person} · ${range}`;
     label.append(name, element('span', '', detail));
-    const status = task.milestone ? `Milestone · ${STAGES[task.stage]}` : STAGES[task.stage];
+    const status = task.milestone ? `Milestone · ${t(STAGES[task.stage])}` : t(STAGES[task.stage]);
     row.setAttribute('aria-label', `Edit ${task.title}, ${status}, ${detail}`);
     const track = element('span', 'project-track');
     const bar = element('span', task.milestone ? 'project-diamond' : 'project-bar');
     bar.style.left = `${(offset(task.startDate) + (task.milestone ? 0.5 : 0)) * 100 / span}%`;
     if (!task.milestone) bar.style.width = `${(offset(task.dueDate) - offset(task.startDate) + 1) * 100 / span}%`;
     track.append(bar);
-    row.append(label, track, element('span', 'project-status', STAGES[task.stage]));
+    row.append(label, track, element('span', 'project-status', t(STAGES[task.stage])));
     timeline.append(row);
   }
   return timeline;

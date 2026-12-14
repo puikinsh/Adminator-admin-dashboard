@@ -1,6 +1,6 @@
 [data-ui-elements] {
   .tab { min-height: 44px; padding-inline: clamp(6px, 1.4vw, 14px); }
-  .tabs { gap: 2px; margin-bottom: 12px; }
+  .tabs { flex-wrap: wrap; max-width: 100%; gap: 2px; margin-bottom: 12px; }
   .ui-tab-content { font-size: 13px; line-height: 1.6; }
   .ui-tab-content strong { font-weight: 600; }
   .ui-tab-content p, .ui-help, .ui-answer, .ui-sample-project p {
@@ -80,8 +80,7 @@
   .popover-demo .pop::before {
     position: absolute;
     top: 100%;
-    right: 0;
-    left: 0;
+    inset-inline: 0;
     height: 6px;
     content: '';
   }
@@ -96,8 +95,8 @@
     .tabs.pills .tab { padding-inline: 9px; }
     .btn, .close { min-height: 44px; }
     .alert .close { width: 44px; }
-    .popover-demo .pop { left: 0; right: auto; transform: none; max-width: 116px; }
-    .popover-demo .pop::after { left: 12px; right: auto; transform: none; }
+    .popover-demo .pop { inset-inline: 0 auto; transform: none; max-width: 116px; }
+    .popover-demo .pop::after { inset-inline: 12px auto; transform: none; }
   }
 
   [hidden] { display: none; }

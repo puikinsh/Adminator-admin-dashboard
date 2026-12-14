@@ -1,3 +1,5 @@
+import { t } from './i18n.js';
+import { formatNumber as count, formatUsd, formatPercent } from './locale-format.mjs';
 import '../../styles/2026/_billing.scss';
 import {
   AS_OF, BILLING_KEY, PLANS, changePlan, changeQuote, dateLabel, money, planBlocker,
@@ -7,10 +9,9 @@ import { downloadInvoice } from './billing-invoice.js';
 import { readWorkspace, subscribeWorkspace } from './workspace-store.js';
 
 const pageSize = 6;
-const count = number => number.toLocaleString('en-US');
-const rate = cents => money(cents).replace(/\.00$/, '');
-const period = cycle => cycle === 'annual' ? '/ year' : '/ month';
-const description = item => `${planFor(item.planId).name} · ${item.cycle === 'annual' ? 'Annual' : 'Monthly'}`;
+const rate = cents => formatUsd(cents / 100, { minimumFractionDigits: 0 });
+const period = cycle => t(cycle === 'annual' ? '/ year' : '/ month');
+const description = item => `${planFor(item.planId).name} · ${t(item.cycle === 'annual' ? 'Annual' : 'Monthly')}`;
 
 function renderLimit(card, used, limit, label) {
   const ratio = used / limit * 100;
@@ -18,9 +19,9 @@ function renderLimit(card, used, limit, label) {
   card.querySelector('.billing-value strong').textContent = count(used);
   card.querySelector('.billing-value span').textContent = `/ ${count(limit)}`;
   card.querySelector('p').textContent = remaining < 0
-    ? `${count(-remaining)} over the limit`
-    : `${count(remaining)} ${label}`;
-  card.querySelector('.billing-ring strong').textContent = `${Math.round(ratio)}%`;
+    ? t('{count} over the limit', { count: count(-remaining) })
+    : `${count(remaining)} ${t(label)}`;
+  card.querySelector('.billing-ring strong').textContent = formatPercent(used / limit, { maximumFractionDigits: 0 });
   card.querySelector('circle:last-child').setAttribute('stroke-dasharray', `${Math.min(ratio, 100)} 100`);
   card.classList.toggle('is-full', remaining <= 0);
 }
@@ -53,8 +54,8 @@ function setupDialog(find, onSave) {
 
   function show(view, title, note, rows = [], action = '') {
     dialog.dataset.view = view;
-    find('title').textContent = title;
-    find('note').textContent = note;
+    find('title').textContent = t(title);
+    find('note').textContent = t(note);
     find('compare').hidden = view !== 'plans';
     const details = find('details');
     details.hidden = !rows.length;
@@ -63,15 +64,15 @@ function setupDialog(find, onSave) {
       if (value === null) continue;
       const term = document.createElement('dt');
       const detail = document.createElement('dd');
-      term.textContent = label;
+      term.textContent = t(label);
       detail.textContent = value;
       details.append(term, detail);
     }
     error.textContent = '';
     back.hidden = !action;
-    back.textContent = view === 'review' ? 'Back' : 'Go back';
+    back.textContent = t(view === 'review' ? 'Back' : 'Go back');
     confirm.hidden = !action;
-    confirm.textContent = action;
+    confirm.textContent = t(action);
     find('save').hidden = view !== 'invoice';
     if (!dialog.open) dialog.showModal();
     dialog.scrollTop = 0;
@@ -81,7 +82,7 @@ function setupDialog(find, onSave) {
   function review(plan) {
     const quote = changeQuote(original, plan.id, cycle);
     show('review', 'Review plan change', 'This demo credits unused time and any existing balance. No real payment will be taken.', [
-      ['Current plan', description(original)],
+      [t('Current plan'), description(original)],
       ['New plan', description({ planId: plan.id, cycle })],
       ['Starts', dateLabel(AS_OF)],
       ['Renews', dateLabel(quote.renewal)],
@@ -101,14 +102,14 @@ function setupDialog(find, onSave) {
       option.querySelector('h3').textContent = plan.name;
       option.querySelector('strong').textContent = rate(planPrice(plan.id, cycle));
       option.querySelector('span').textContent = period(cycle);
-      option.querySelector('li').textContent = `${count(plan.seats)} active seats`;
-      option.querySelector('li:last-child').textContent = `${count(plan.requests)} AI requests per month`;
+      option.querySelector('li').textContent = t('{count} active seats', { count: count(plan.seats) });
+      option.querySelector('li:last-child').textContent = t('{count} AI requests per month', { count: count(plan.requests) });
       option.querySelector('p').textContent = blocker;
       const choose = option.querySelector('button');
       choose.dataset.billingChoose = plan.id;
       choose.disabled = current || Boolean(blocker);
       choose.classList.add(choose.disabled ? 'btn--ghost' : 'btn--primary');
-      choose.textContent = current ? 'Current plan' : blocker ? 'Over limit' : `Choose ${plan.name}`;
+      choose.textContent = current ? t('Current plan') : blocker ? t('Over limit') : t('Choose {name}', { name: plan.name });
       choose.addEventListener('click', () => review(plan));
       return option;
     }));
@@ -195,15 +196,15 @@ export function initBilling() {
     find('workspace').textContent = readWorkspace().settings.name;
     find('date').textContent = dateLabel(AS_OF);
     find('plan').textContent = plan.name;
-    find('status').textContent = ending ? 'Ending' : 'Active';
+    find('status').textContent = t(ending ? 'Ending' : 'Active');
     find('status').classList.toggle('is-ending', ending);
     find('price').textContent = rate(cost);
     find('period').textContent = period(state.cycle);
     const when = dateLabel(state.renewal);
     const due = money(Math.max(0, cost - state.balanceCents));
-    find('renewal').textContent = ending ? `Ends ${when}` : state.balanceCents ? `${due} due ${when}` : `Renews ${when}`;
+    find('renewal').textContent = ending ? t('Ends {date}', { date: when }) : state.balanceCents ? t('{amount} due {date}', { amount: due, date: when }) : t('Renews {date}', { date: when });
     find('credit').hidden = !state.balanceCents;
-    find('credit').textContent = `${money(state.balanceCents)} credit available`;
+    find('credit').textContent = t('{amount} credit available', { amount: money(state.balanceCents) });
     find('change').hidden = find('cancel').hidden = ending;
     find('resume').hidden = find('paused').hidden = !ending;
     renderLimit(find('seats'), usage.seats, plan.seats, 'available');
@@ -238,7 +239,9 @@ export function initBilling() {
     const rows = matches.slice(first, first + pageSize);
     find('rows').replaceChildren(...rows.map(invoiceRow));
     find('empty').hidden = Boolean(rows.length);
-    find('count').textContent = rows.length ? `${first + 1}–${first + rows.length} of ${matches.length} invoices` : '0 invoices';
+    find('count').textContent = rows.length
+      ? t('{first}–{last} of {total} invoices', { first: count(first + 1), last: count(first + rows.length), total: count(matches.length) })
+      : t('0 invoices');
     find('prev').disabled = !page;
     find('next').disabled = first + pageSize >= matches.length;
   }

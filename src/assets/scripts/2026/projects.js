@@ -1,3 +1,5 @@
+import { getLocale } from './locale-format.mjs';
+import { localize, t } from './i18n.js';
 import '../../styles/2026/_projects.scss';
 import { deleteProject, isSampleProject, PROJECT_KEY, readProjects, saveProject, STAGES } from './project-store.js';
 import { readTasks, saveTask, TASK_KEY, taskAssigneeName } from './task-store.js';
@@ -20,7 +22,7 @@ function setupProjectEditor(root, onSave) {
     confirm.hidden = !active;
     form.querySelector('label').hidden = active;
     form.querySelector('footer').hidden = active;
-    dialog.querySelector('h2').textContent = active ? 'Delete project?' : original ? 'Edit project' : 'New project';
+    dialog.querySelector('h2').textContent = t(active ? 'Delete project?' : original ? 'Edit project' : 'New project');
   }
   remove.addEventListener('click', () => {
     if (readTasks().some(task => task.projectId === original.id)) {
@@ -64,7 +66,7 @@ function setupProjectEditor(root, onSave) {
     original = project;
     remove.hidden = !project || isSampleProject(project.id);
     confirming(false);
-    form.querySelector('[type="submit"]').textContent = project ? 'Save changes' : 'Create project';
+    form.querySelector('[type="submit"]').textContent = t(project ? 'Save changes' : 'Create project');
     input.value = project?.name || '';
     error.textContent = '';
     dialog.showModal();
@@ -152,7 +154,7 @@ export function initProjects() {
     if (assignee.value && assignee.value !== (task.assigneeId || 'unassigned')) return false;
     const query = search.value.toLowerCase().trim();
     if (!query) return true;
-    return [task.title, task.notes, taskAssigneeName(task.assigneeId, members), task.priority, STAGES[task.stage]]
+    return [task.title, task.notes, taskAssigneeName(task.assigneeId, members), task.priority, t(task.priority), STAGES[task.stage], t(STAGES[task.stage])]
       .some(value => value?.toLowerCase().includes(query));
   }
 
@@ -174,6 +176,7 @@ export function initProjects() {
       empty.innerHTML = tasks.length
         ? '<h2>No matching tasks</h2><button class="btn btn--ghost" data-clear>Clear filters</button>'
         : '<h2>No tasks yet</h2><button class="btn btn--primary" data-add="todo">Add your first task</button>';
+      localize(empty);
       results.replaceChildren(empty);
     } else {
       results.replaceChildren(view === 'board' ? projectBoard(visible) : projectTimeline(visible));
@@ -198,7 +201,9 @@ export function initProjects() {
     assignee.replaceChildren(new Option('All assignees', ''), new Option('Unassigned', 'unassigned'), ...options);
     if (users.has(selected) || selected === 'unassigned') assignee.value = selected;
     const done = tasks.filter(task => task.completed).length;
-    find('count').textContent = `${done} of ${tasks.length} ${tasks.length === 1 ? 'task' : 'tasks'} done`;
+    find('count').textContent = t(tasks.length === 1 ? '{done} of {total} task done' : '{done} of {total} tasks done', {
+      done: done.toLocaleString(getLocale()), total: tasks.length.toLocaleString(getLocale()),
+    });
     find('progress').max = tasks.length || 1;
     find('progress').value = done;
     const upcoming = tasks.find(task => task.milestone && !task.completed);
@@ -227,7 +232,7 @@ export function initProjects() {
     if (search.value && !matches({ ...task, stage })) search.value = '';
     try {
       saveTask(task, { ...task, stage });
-      notice.textContent = `Moved “${task.title}” to ${STAGES[stage]}.`;
+      notice.textContent = t('Moved “{title}” to {stage}.', { title: task.title, stage: t(STAGES[stage]) });
     } catch (error) {
       notice.textContent = error.message;
     }
@@ -237,7 +242,7 @@ export function initProjects() {
 
   const editProject = setupProjectEditor(root, saved => {
     chooseProject(saved?.id);
-    if (!saved) notice.textContent = 'Project deleted.';
+    if (!saved) notice.textContent = t('Project deleted.');
     add.focus();
   });
   const editTask = initTaskEditor(root, saved => {
@@ -246,8 +251,8 @@ export function initProjects() {
       if (saved && !matches(saved)) clearFilters();
       refresh();
     }
-    notice.textContent = !saved ? 'Task deleted.' :
-      saved.projectId ? `Saved “${saved.title}”.` : 'Moved to personal tasks on the Dashboard.';
+    notice.textContent = !saved ? t('Task deleted.') :
+      saved.projectId ? t('Saved “{title}”.', { title: saved.title }) : 'Moved to personal tasks on the Dashboard.';
   }, trigger => {
     const id = editing;
     editing = null;

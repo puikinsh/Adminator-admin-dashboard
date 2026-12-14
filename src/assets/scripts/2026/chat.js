@@ -1,12 +1,14 @@
+import { t } from './i18n.js';
+import { getLocale, formatNumber } from './locale-format.mjs';
 import '../../styles/2026/_chat-interactions.scss';
 import { initMessageActions } from './message-actions.js';
 import { CHAT_KEY, readChats, saveChatDraft, sendChatDraft } from './chat-store.js';
 import { canMessageMember, chatHref, memberThreadId } from './chat-members.js';
 import { readWorkspace, subscribeWorkspace } from './workspace-store.js';
 
-const dayFormat = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
-const shortDate = new Intl.DateTimeFormat(undefined, { month: 'short', day: 'numeric' });
-const clock = new Intl.DateTimeFormat(undefined, { hour: 'numeric', minute: '2-digit' });
+const dayFormat = new Intl.DateTimeFormat(getLocale(), { month: 'short', day: 'numeric', year: 'numeric' });
+const shortDate = new Intl.DateTimeFormat(getLocale(), { month: 'short', day: 'numeric' });
+const clock = new Intl.DateTimeFormat(getLocale(), { hour: 'numeric', minute: '2-digit' });
 
 function el(tag, className, value) {
   const node = document.createElement(tag);
@@ -18,9 +20,9 @@ function el(tag, className, value) {
 function updatePreview(preview, draft, last) {
   if (draft) {
     if (preview.firstElementChild) preview.lastChild.data = draft;
-    else preview.replaceChildren(el('strong', 'chat-draft-tag', 'Draft · '), draft);
+    else preview.replaceChildren(el('strong', 'chat-draft-tag', `${t('Draft')} · `), draft);
   } else if (last) {
-    preview.textContent = last.outgoing ? `You: ${last.body}` : last.body;
+    preview.textContent = last.outgoing ? t('You: {message}', { message: last.body }) : last.body;
   }
 }
 
@@ -65,7 +67,7 @@ function renderMessages(host, thread) {
     const outgoing = message.outgoing;
     const line = el('article', outgoing ? 'chat-msg me' : 'chat-msg');
     line.dataset.messageId = message.id;
-    line.setAttribute('aria-label', outgoing ? 'You' : thread.name);
+    line.setAttribute('aria-label', outgoing ? t('You') : thread.name);
     const avatar = el('span', `chat-msg-av ${outgoing ? 'me' : `ma-${thread.color}`}`, outgoing ? 'JD' : thread.initials);
     avatar.setAttribute('aria-hidden', 'true');
     const stack = el('div', 'chat-msg-stack');
@@ -75,21 +77,21 @@ function renderMessages(host, thread) {
     actions.append(time);
     stack.append(el('div', 'chat-bub', message.body), actions);
     if (message.calendarEvent) {
-      const invite = el('a', 'chat-invite-link', 'Open in calendar');
+      const invite = el('a', 'chat-invite-link', t('Open in calendar'));
       invite.href = `calendar.html?${new URLSearchParams({ event: message.calendarEvent })}`;
       stack.insertBefore(invite, actions);
     }
     line.append(avatar, stack);
     records.append(line);
   }
-  if (!thread.messages.length) records.append(el('p', 'chat-empty-history', `Start a conversation with ${thread.name}.`));
+  if (!thread.messages.length) records.append(el('p', 'chat-empty-history', t('Start a conversation with {name}.', { name: thread.name })));
   host.replaceChildren(records);
   host.scrollTop = 0;
 }
 
 function feedback(error) {
-  if (error.message === 'Messaging is unavailable for this member.' || error.message.startsWith('This draft changed')) return error.message;
-  return 'Could not save this message in your browser. Your text is still here. Try again.';
+  if (error.message === 'Messaging is unavailable for this member.' || error.message.startsWith('This draft changed')) return t(error.message);
+  return t('Could not save this message in your browser. Your text is still here. Try again.');
 }
 
 export function initChat() {
@@ -117,12 +119,12 @@ export function initChat() {
     const focused = list.contains(document.activeElement) && document.activeElement.dataset.chatId;
     const filter = search.value.trim().toLowerCase();
     const conversations = threads.filter(item => item.messages.length || item.draft || pending.get(item.id)?.body);
-    find('count').textContent = conversations.length;
+    find('count').textContent = formatNumber(conversations.length);
     const matches = conversations.filter(item => `${item.name} ${item.group}`.toLowerCase().includes(filter));
     const showSelection = root.dataset.view === 'thread' || splitView.matches;
     list.replaceChildren(...matches.map(item => row(item, pending.get(item.id)?.body ?? item.draft?.body,
       showSelection && item.id === thread?.id)));
-    if (!matches.length) list.append(el('p', 'chat-no-matches', 'No matching conversations.'));
+    if (!matches.length) list.append(el('p', 'chat-no-matches', t('No matching conversations.')));
     if (focused) list.querySelector(`[data-chat-id="${focused}"]`)?.focus({ preventScroll: true });
   }
 
@@ -135,14 +137,14 @@ export function initChat() {
     const editing = form.contains(document.activeElement);
     form.hidden = !thread;
     if (!thread) {
-      title.textContent = 'Conversation unavailable';
+      title.textContent = t('Conversation unavailable');
       input.value = '';
       input.readOnly = true;
       send.disabled = true;
       if (editing) title.focus();
       find('group').textContent = '';
       find('avatar').hidden = true;
-      const back = el('a', 'chat-empty-history', 'Return to conversations');
+      const back = el('a', 'chat-empty-history', t('Return to conversations'));
       back.href = 'chat.html';
       back.dataset.chatBack = '';
       historyPane.replaceChildren(back);
@@ -157,11 +159,11 @@ export function initChat() {
     actions.render(thread);
     const unsaved = pending.get(thread.id);
     input.value = unsaved?.body ?? thread.draft?.body ?? '';
-    input.placeholder = `Message ${thread.name.split(' ')[0]}…`;
+    input.placeholder = t('Message {name}…', { name: thread.name.split(' ')[0] });
     input.readOnly = !thread.writable;
     send.disabled = !thread.writable || !input.value.trim();
-    status.textContent = thread.writable ? (unsaved?.error || (thread.draft ? 'Draft saved' : '')) :
-      'Messaging is unavailable for this member.';
+    status.textContent = thread.writable ? (unsaved?.error || (thread.draft ? t('Draft saved') : '')) :
+      t('Messaging is unavailable for this member.');
   }
 
   function save() {
@@ -169,7 +171,7 @@ export function initChat() {
     try {
       thread.draft = saveChatDraft(thread.id, expected, input.value);
       pending.delete(thread.id);
-      status.textContent = thread.draft ? 'Draft saved' : '';
+      status.textContent = thread.draft ? t('Draft saved') : '';
       return true;
     } catch (error) {
       const problem = feedback(error);
@@ -197,7 +199,7 @@ export function initChat() {
     try {
       sendChatDraft(thread.id, thread.draft);
       render();
-      status.textContent = 'Message sent';
+      status.textContent = t('Message sent');
       input.focus();
     } catch (error) {
       status.textContent = feedback(error);
@@ -239,7 +241,7 @@ export function initChat() {
     const query = pickerSearch.value.trim().toLowerCase();
     const members = readWorkspace().members.filter(member => canMessageMember(member) &&
       [member.name, member.email, member.department].some(value => value.toLowerCase().includes(query)))
-      .sort((a, b) => a.name.localeCompare(b.name) || a.email.localeCompare(b.email));
+      .sort((a, b) => a.name.localeCompare(b.name, getLocale()) || a.email.localeCompare(b.email, getLocale()));
     const links = members.map(member => {
       const link = el('a', 'chat-member-link');
       link.dataset.chatId = memberThreadId(member.id);
@@ -252,7 +254,7 @@ export function initChat() {
       return link;
     });
     results.replaceChildren(...links);
-    if (!links.length) results.append(el('p', 'chat-no-matches', 'No matching members.'));
+    if (!links.length) results.append(el('p', 'chat-no-matches', t('No matching members.')));
     if (focused) (links.find(link => link.dataset.chatId === focused) || pickerSearch).focus();
   }
 

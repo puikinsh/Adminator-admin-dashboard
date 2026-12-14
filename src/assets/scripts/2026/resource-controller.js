@@ -1,3 +1,4 @@
+import { t } from './i18n.js';
 import { AdapterError, createHttpAdapter, createWorkspaceAdapter } from './resource-adapters.js';
 import { renderResourceView } from './resource-view.js';
 
@@ -13,9 +14,9 @@ function renderState(host, state, message, retry, simulated) {
   panel.className = 'card resource-state';
   const heading = document.createElement('h2');
   heading.className = 'card-title';
-  heading.textContent = states[state][0];
+  heading.textContent = t(states[state][0]);
   const description = document.createElement('p');
-  description.textContent = message || states[state][1];
+  description.textContent = t(message || states[state][1]);
   panel.setAttribute('role', state === 'error' ? 'alert' : 'status');
   panel.append(heading, description);
   if (state === 'loading') {
@@ -29,7 +30,7 @@ function renderState(host, state, message, retry, simulated) {
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'btn btn--ghost';
-    button.textContent = simulated ? 'Load live data' : 'Try again';
+    button.textContent = t(simulated ? 'Load live data' : 'Try again');
     button.addEventListener('click', retry);
     panel.append(button);
   }
