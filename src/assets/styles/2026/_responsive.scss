@@ -23,7 +23,7 @@
   .brand-text, .brand-tag, .nav-label, .nav-link > span:not(.nav-badge), .nav-link .nav-badge,
   .workspace-text, .workspace-chev, .nav-link .chev { display: none; }
   .brand { justify-content: center; padding: 0 0 18px; }
-  .nav-link { justify-content: center; padding: 10px; }
+  .nav-link { justify-content: center; padding: var(--nav-padding, 10px) 10px; }
   .nav-item-group:has([aria-current]) > .nav-link { color: var(--primary); background: var(--primary-soft); }
   .workspace { justify-content: center; padding: 6px; }
 
@@ -127,7 +127,7 @@
   .hero-actions { flex-wrap: wrap; }
 
   /* ---- Generic grid ---- */
-  .grid { gap: 16px; }
+  .grid { gap: var(--panel-gap, 16px); }
 
   /* ---- Dashboard ---- */
   .kpi-grid { grid-template-columns: 1fr; }
@@ -139,7 +139,7 @@
   .sales-summary { flex-direction: column; align-items: flex-start; gap: 12px; }
 
   /* Card breathing room */
-  .card { padding: 18px; }
+  .card { padding: var(--panel-padding, 18px); }
   .card-head { flex-wrap: wrap; gap: 10px; }
 
   /* ---- Charts page ---- */

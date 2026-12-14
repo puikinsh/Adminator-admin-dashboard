@@ -282,7 +282,7 @@
   border-bottom: 1px solid var(--border-soft);
 }
 .modal-title {
-  font-family: 'Inter Tight', sans-serif;
+  font-family: var(--font-display);
   font-weight: 700;
   font-size: 15px;
   color: var(--t-base);
@@ -355,7 +355,7 @@
 /* ---- Section heading helper ---- */
 .section-h {
   display: flex; align-items: baseline; gap: 12px;
-  font-family: 'Inter Tight', sans-serif;
+  font-family: var(--font-display);
   font-weight: 700;
   font-size: 15px;
   color: var(--t-base);

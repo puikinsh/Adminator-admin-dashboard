@@ -36,7 +36,7 @@
   font-variant-numeric: tabular-nums;
 
   > span { color: var(--t-muted); font-weight: 600; font-size: 13px; }
-  > strong { color: var(--t-base); font: 650 clamp(25px, 2.8vw, 36px) / 1.2 'Inter Tight', sans-serif; letter-spacing: -.035em; }
+  > strong { color: var(--t-base); font: 650 clamp(25px, 2.8vw, 36px) / 1.2 var(--font-display); letter-spacing: -.035em; }
   > small { min-height: 1.55em; color: var(--t-muted); font-size: 12px; }
   &:first-child { border-top-color: var(--primary); }
   &:nth-child(2) { border-top-color: var(--teal); }
@@ -67,7 +67,7 @@
 .usage-budget { scroll-margin-top: 80px; }
 .usage-budget .card-action { min-height: 28px; }
 .usage-budget-amount { display: flex; align-items: baseline; flex-wrap: wrap; gap: 6px; margin-top: 26px; }
-.usage-budget-amount strong { font: 650 29px/1.2 'Inter Tight', sans-serif; letter-spacing: -.03em; }
+.usage-budget-amount strong { font: 650 29px/1.2 var(--font-display); letter-spacing: -.03em; }
 .usage-budget-amount span, .usage-budget-summary { color: var(--t-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
 .usage-budget-summary { min-height: 1.55em; flex-wrap: wrap; gap: 4px 12px; }
 .usage-budget-summary strong { color: var(--t-base); }

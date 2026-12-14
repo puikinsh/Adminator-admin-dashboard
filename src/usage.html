@@ -7,17 +7,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Inter+Tight:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
     <title>AI usage &amp; costs · Adminator</title>
-    <script>
-      (function () {
-        try {
-          var saved = localStorage.getItem('dash26-theme');
-          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-          document.documentElement.setAttribute('data-theme', saved === 'dark' || saved === 'light' ? saved : (prefersDark ? 'dark' : 'light'));
-        } catch (e) {
-          document.documentElement.setAttribute('data-theme', 'light');
-        }
-      })();
-    </script>
+    <script>(<%= require('./assets/scripts/2026/appearance.mjs').appearance %>)().apply()</script>
   </head>
   <body data-active="usage" data-crumbs="Operations | AI usage &amp; costs">
     <div class="shell">
@@ -93,6 +83,7 @@
                   <div class="usage-form-actions"><button type="submit" class="btn btn--primary">Save budget</button><button type="button" class="btn btn--ghost" data-usage-cancel>Cancel</button></div>
                 </form>
                 <p class="usage-feedback" data-usage-budget-feedback role="status"></p>
+                <a class="usage-rules-link" href="billing.html"><span data-usage-plan>View billing</span> <span aria-hidden="true">→</span></a>
                 <a class="usage-rules-link" href="automations.html">View automations <span aria-hidden="true">→</span></a>
               </section>
               <section class="card usage-breakdown" aria-labelledby="usage-models-title">

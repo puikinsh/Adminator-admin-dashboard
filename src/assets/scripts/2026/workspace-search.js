@@ -1,4 +1,5 @@
 import { conversationUrl, readConversations } from './analyst-store.js';
+import { money, planFor, readBilling } from './billing-store.js';
 import { CATEGORIES, readEvents } from './calendar-store.js';
 import { chatHref } from './chat-members.js';
 import { readChats } from './chat-store.js';
@@ -112,6 +113,13 @@ export function searchWorkspace(query) {
     add('Analyst', {
       label: chat.name, detail: 'AI sales analyst', href: conversationUrl(chat),
       messages: chat.turns.map(turn => turn.question),
+    });
+  }
+  for (const invoice of readBilling().invoices) {
+    const { id, date, planId, cycle, amountCents } = invoice;
+    add('Invoices', {
+      id, label: id, detail: [planFor(planId).name, cycle, date, money(amountCents)].join(' · '),
+      keywords: 'billing invoice', href: `billing.html?invoice=${encodeURIComponent(id)}`,
     });
   }
   for (const order of orders) add('Orders', order);

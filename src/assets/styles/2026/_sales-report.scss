@@ -71,7 +71,7 @@
 
   strong {
     color: var(--t-base);
-    font: 650 clamp(24px, 3vw, 36px) / 1.2 'Inter Tight', sans-serif;
+    font: 650 clamp(24px, 3vw, 36px) / 1.2 var(--font-display);
     letter-spacing: -0.035em;
     font-variant-numeric: tabular-nums;
   }

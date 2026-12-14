@@ -7,7 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 This is the **Adminator 2026** template — a vanilla-JS admin dashboard with a token-driven CSS-variable design system. There is **one** entry bundle, a shared stylesheet and page styles, **one** shell renderer.
 
 - No jQuery. No Bootstrap. No legacy admin.js / Sidebar component.
-- Theme (light/dark) is a `data-theme` attribute on `<html>`, set by an early-paint script in each page and toggled at runtime via `init.js`.
+- Every page inlines the self-contained `appearance()` function from `appearance.mjs` to apply the theme before paint. Use `setAppearance()` for runtime changes and `--font-body`, `--font-display`, `--panel-padding` and `--panel-gap` with the existing color tokens. Spacing variables use fallbacks for regular density.
 - Sidebar, topbar, and footer are rendered by `Shell.js` from a single `NAV` manifest. Pages provide three placeholder divs (`data-shell-sidebar`, `data-shell-topbar`, `data-shell-footer`) plus `<body data-active="..." data-crumbs="...">`.
 - Heavy widgets: real **Chart.js** (`charts.js`), real **FullCalendar** (`calendar.js`), real **jsvectormap** (`maps.js`). All three read CSS variables at render and re-render on theme toggle via a `MutationObserver` on `data-theme`.
 - **All three are lazy-loaded** via `import()`. Each `init*()` checks for its mount point and returns *before* the import when the page has no such element, so a page only downloads the library it actually uses. Production pages link `style.css` and their own extracted stylesheet up front. The dashboard loads Chart.js as its monthly chart approaches the viewport.
@@ -82,17 +82,7 @@ Every shell page is structured the same way:
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Inter+Tight:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
     <title>...</title>
-    <script>
-      // Early-paint theme bootstrap — sets data-theme before CSS arrives,
-      // so dark-mode users don't see a light flash.
-      (function () {
-        try {
-          var saved = localStorage.getItem('dash26-theme');
-          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-          document.documentElement.setAttribute('data-theme', saved === 'dark' || saved === 'light' ? saved : (prefersDark ? 'dark' : 'light'));
-        } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
-      })();
-    </script>
+    <script>(<%= require('./assets/scripts/2026/appearance.mjs').appearance %>)().apply()</script>
   </head>
   <body data-active="dashboard" data-crumbs="Workspace | Dashboard">
     <div class="shell">

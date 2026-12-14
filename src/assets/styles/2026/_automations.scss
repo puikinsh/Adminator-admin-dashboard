@@ -7,7 +7,7 @@
 
   h2, h3, p, dl, dd { margin: 0; }
 
-  h2, h3 { font-family: 'Inter Tight', Inter, sans-serif; color: var(--t-base); }
+  h2, h3 { font-family: var(--font-display); color: var(--t-base); }
   h2 { font-size: 19px; line-height: 1.3; letter-spacing: -.025em; }
   h3 { font-size: 15px; line-height: 1.4; font-weight: 650; }
   button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
@@ -48,7 +48,7 @@
 .au-symbol svg { width: 22px; fill: none; stroke: currentcolor; stroke-width: 1.65; stroke-linejoin: round; }
 .au-readings { display: flex; flex: 1; align-items: center; gap: clamp(20px, 4vw, 65px); padding-left: 20px; border-left: 1px solid var(--border); }
 .au-readings dt { color: var(--t-muted); font-size: 12px; }
-.au-readings dd { color: var(--t-base); font: 650 22px/1.3 'Inter Tight', Inter, sans-serif; font-variant-numeric: tabular-nums; }
+.au-readings dd { color: var(--t-base); font: 650 22px/1.3 var(--font-display); font-variant-numeric: tabular-nums; }
 .au-link, .au-control { font-size: 12px; font-weight: 600; color: var(--primary); }
 .au-link { flex: none; }
 .au-link:hover, .au-control:hover { text-decoration: underline; }

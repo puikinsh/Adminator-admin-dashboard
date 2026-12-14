@@ -1,4 +1,5 @@
 import '../../styles/2026/_member-directory.scss';
+import { getPlanSnapshot } from './billing-store.js';
 import {
   cancelInvitation, changeMemberRole, changeMemberRoles, inviteMember, INVITE_ROLES, readWorkspace,
   setMemberStatus, subscribeWorkspace,
@@ -368,6 +369,16 @@ export function mountMemberDirectory(host) {
   }
 
   function changeStatus(member) {
+    if (member.status === 'suspended') {
+      const { plan, seats } = getPlanSnapshot();
+      if (seats >= plan.seats) {
+        const error = dialog.querySelector('.md-error');
+        dialog.querySelector('.md-feedback').textContent = '';
+        dialog.querySelector('.md-access').append(error);
+        error.innerHTML = `All ${plan.seats} ${escape(plan.name)} seats are in use. Free a seat or change your plan in <a class="card-action" href="billing.html">Billing</a>.`;
+        return;
+      }
+    }
     if (member.status === 'pending') {
       perform(() => cancelInvitation(member.id), `Invitation for ${member.name} canceled.`, true);
     } else {

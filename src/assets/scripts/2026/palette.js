@@ -18,6 +18,7 @@
  * that DOM node. Page pins are saved in this browser.
  */
 
+import { toggleTheme } from './appearance.mjs';
 import { NAV } from './Shell.js';
 
 const PANEL_HTML = `
@@ -30,7 +31,7 @@ const PANEL_HTML = `
       <input class="palette-input" type="search" placeholder="Search workspace" enterkeyhint="go" role="combobox" aria-label="Search workspace" aria-autocomplete="list" aria-describedby="palette-scope" aria-expanded="true" aria-controls="palette-results" autocomplete="off" spellcheck="false">
       <button type="button" class="palette-esc" aria-label="Close search">esc</button>
     </div>
-    <p id="palette-scope" class="palette-scope">Pages, actions, orders, mail, chat, analyst conversations, members, projects, tasks and events</p>
+    <p id="palette-scope" class="palette-scope">Pages, actions, orders, invoices, mail, chat, analyst conversations, members, projects, tasks and events</p>
     <div id="palette-results" class="palette-results" role="listbox" aria-label="Search results"></div>
     <p class="palette-empty" role="status"></p>
     <p class="palette-status" role="status"></p>
@@ -56,7 +57,7 @@ let currentPage;
 let searchTimer;
 let searchVersion = 0;
 let submitWhenReady = false;
-const groupIcons = { Projects: 'projects', Tasks: 'projects', Analyst: 'analyst', Orders: 'sales', Mail: 'email', Chat: 'chat', Members: 'workspace', Events: 'calendar' };
+const groupIcons = { Invoices: 'billing', Projects: 'projects', Tasks: 'projects', Analyst: 'analyst', Orders: 'sales', Mail: 'email', Chat: 'chat', Members: 'workspace', Events: 'calendar' };
 const pinPrefix = 'adminator-palette-pin:';
 const pins = new Set();
 
@@ -140,10 +141,7 @@ function buildItems() {
         toggle.click();
         return;
       }
-      const root = document.documentElement;
-      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-      root.setAttribute('data-theme', next);
-      try { localStorage.setItem('dash26-theme', next); } catch { /* no localStorage */ }
+      toggleTheme();
     },
     icon: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>',
   });

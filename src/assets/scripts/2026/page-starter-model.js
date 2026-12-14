@@ -1,3 +1,5 @@
+import { appearance } from './appearance.mjs';
+
 export const DRAFT_KEY = 'adminator-page-starter-v1';
 
 const defaultTitle = 'Untitled dashboard';
@@ -98,13 +100,7 @@ export function exportPage(draft) {
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Inter+Tight:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
     <title>${escape(title)} · Adminator</title>
-    <script>
-      try {
-        const saved = localStorage.getItem('dash26-theme');
-        const system = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-        document.documentElement.dataset.theme = saved === 'dark' || saved === 'light' ? saved : system;
-      } catch { /* The document defaults to the light theme. */ }
-    </script>
+    <script>(${appearance})().apply()</script>
   </head>
   <body data-active="${pageKey}" data-crumbs="Pages | ${escape(title.replaceAll('|', '·'))}">
     <div class="shell">

@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Inter+Tight:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+    <title>Theme customizer · Adminator</title>
+    <script>(<%= require('./assets/scripts/2026/appearance.mjs').appearance %>)().apply()</script>
+  </head>
+  <body data-active="theme" data-crumbs="Workspace | Theme customizer">
+    <div class="shell">
+      <div data-shell-sidebar></div>
+      <div class="main">
+        <div data-shell-topbar></div>
+        <main class="content" data-theme-page>
+          <header class="hero">
+            <div class="hero-text">
+              <h1 class="hero-title">Theme customizer</h1>
+              <p class="hero-sub">Changes apply across Adminator and save in this browser.</p>
+            </div>
+            <div class="hero-actions">
+              <button class="btn btn--ghost" type="button" data-theme-reset>
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/></svg>Reset
+              </button>
+              <button class="btn btn--ghost" type="button" data-theme-import>
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 15v5h18v-5M12 16V3m-6 6 6-6 6 6"/></svg>Import
+              </button>
+              <input type="file" accept=".json,application/json" aria-label="Import theme JSON" data-theme-file hidden>
+              <button class="btn btn--primary" type="button" data-theme-export>
+                <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 15v5h18v-5M12 3v13m-6-6 6 6 6-6"/></svg>Export theme
+              </button>
+            </div>
+          </header>
+          <div class="theme-notice" role="status"><span data-theme-notice></span> <button type="button" class="card-action" data-theme-undo hidden>Undo</button></div>
+          <div class="theme-layout">
+            <form class="card theme-controls" aria-label="Appearance">
+              <fieldset>
+                <legend>Color mode</legend>
+                <div class="theme-options">
+                  <label><input type="radio" name="mode" value="system"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8m-4-4v4"/></svg>System</span></label>
+                  <label><input type="radio" name="mode" value="light"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/></svg>Light</span></label>
+                  <label><input type="radio" name="mode" value="dark"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 13A9 9 0 0 1 11 3a9 9 0 1 0 10 10Z"/></svg>Dark</span></label>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>Brand color</legend>
+                <div class="theme-swatches" data-theme-swatches></div>
+                <div class="theme-custom">
+                  <div class="theme-color-field">
+                    <input type="color" name="color" aria-label="Pick a custom color">
+                    <input type="text" name="hex" class="mono" aria-label="Hex color" aria-describedby="theme-color-help" maxlength="7" spellcheck="false" autocomplete="off">
+                  </div>
+                  <span id="theme-color-help">Shades adjust for contrast in each mode.</span>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>Typography</legend>
+                <div class="theme-options theme-fonts">
+                  <label><input type="radio" name="font" value="inter"><span><b aria-hidden="true">Aa</b>Inter</span></label>
+                  <label><input type="radio" name="font" value="system"><span><b aria-hidden="true">Aa</b>System</span></label>
+                  <label><input type="radio" name="font" value="serif"><span><b aria-hidden="true">Aa</b>Serif</span></label>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>Sidebar</legend>
+                <div class="theme-options theme-sidebars">
+                  <label><input type="radio" name="sidebar" value="classic"><span><i aria-hidden="true"></i>Classic</span></label>
+                  <label><input type="radio" name="sidebar" value="tinted"><span><i aria-hidden="true"></i>Tinted</span></label>
+                  <label><input type="radio" name="sidebar" value="ink"><span><i aria-hidden="true"></i>Ink</span></label>
+                </div>
+              </fieldset>
+              <fieldset>
+                <legend>Density</legend>
+                <div class="theme-options">
+                  <label><input type="radio" name="density" value="compact"><span>Compact</span></label>
+                  <label><input type="radio" name="density" value="regular"><span>Regular</span></label>
+                  <label><input type="radio" name="density" value="relaxed"><span>Relaxed</span></label>
+                </div>
+              </fieldset>
+            </form>
+            <div class="theme-preview">
+              <section class="card theme-example" aria-labelledby="theme-preview-title">
+                <div class="theme-row">
+                  <h2 class="eyebrow" id="theme-preview-title"><i></i>Live preview</h2>
+                  <a class="card-action" href="index.html">Open dashboard <span aria-hidden="true">→</span></a>
+                </div>
+                <div class="theme-row theme-sales">
+                  <div>
+                    <h3 class="card-title">Weekly revenue</h3>
+                    <strong data-theme-total></strong>
+                  </div>
+                  <select class="select" aria-label="Preview week" data-theme-period>
+                    <option value="week">Nov 30 – Dec 6</option>
+                    <option value="prior">Nov 23 – 29</option>
+                  </select>
+                </div>
+                <div class="theme-chart">
+                  <svg viewBox="0 0 600 140" preserveAspectRatio="none" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="theme-fill" x1="0" x2="0" y1="0" y2="1">
+                        <stop offset="0%" stop-color="currentColor" stop-opacity=".3"/>
+                        <stop offset="100%" stop-color="currentColor" stop-opacity=".02"/>
+                      </linearGradient>
+                    </defs>
+                    <path fill="none" stroke="var(--border)" stroke-dasharray="4 4" d="M0 5H600M0 48H600M0 91H600M0 134H600"/>
+                    <path fill="url(#theme-fill)" data-theme-area/>
+                    <path fill="none" stroke="currentColor" stroke-width="3" vector-effect="non-scaling-stroke" data-theme-line/>
+                  </svg>
+                  <div class="theme-days" data-theme-days></div>
+                </div>
+                <table class="table" aria-label="Revenue by channel">
+                  <thead><tr><th scope="col">Channel</th><th scope="col">Orders</th><th scope="col">Revenue</th></tr></thead>
+                  <tbody data-theme-channels></tbody>
+                </table>
+                <div class="theme-row theme-footer">
+                  <span data-theme-order-count></span>
+                  <a class="btn btn--primary" data-theme-report href="sales.html">View report <span aria-hidden="true">→</span></a>
+                </div>
+              </section>
+              <section class="card theme-palette" aria-label="Theme colors">
+                <div class="theme-row">
+                  <h2 class="card-title">Color tokens</h2>
+                  <button type="button" class="card-action" data-theme-copy>
+                    <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M15 6V3H3v12h3"/></svg>Copy CSS
+                  </button>
+                </div>
+                <div class="theme-tokens" data-theme-tokens></div>
+                <span class="field-help" role="status" data-theme-feedback></span>
+                <textarea class="textarea mono" rows="7" readonly aria-label="Theme CSS" data-theme-css hidden></textarea>
+              </section>
+            </div>
+          </div>
+          <noscript>Enable JavaScript to customize your theme.</noscript>
+        </main>
+        <div data-shell-footer></div>
+      </div>
+    </div>
+  </body>
+</html>

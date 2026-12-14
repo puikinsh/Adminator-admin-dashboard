@@ -20,7 +20,7 @@ body:has(.layout-editor[open]) { overflow: hidden; }
     max-height: calc(100dvh - 40px);
   }
   :focus-visible { outline: 2px solid var(--primary); outline-offset: 1px; }
-  h2, h3 { font-family: 'Inter Tight', sans-serif; letter-spacing: -.02em; margin: 0; }
+  h2, h3 { font-family: var(--font-display); letter-spacing: -.02em; margin: 0; }
   h2 { font-size: 21px; }
   h3 { font-size: 15px; font-weight: 600; }
   svg {

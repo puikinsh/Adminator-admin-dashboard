@@ -44,7 +44,7 @@ function tokens() {
 }
 
 function applyDefaults(t) {
-  Chart.defaults.font.family = "'Inter', system-ui, sans-serif";
+  Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
   Chart.defaults.font.size = 12;
   Chart.defaults.color = t.muted;
   Chart.defaults.borderColor = t.soft;
@@ -277,7 +277,7 @@ export async function initCharts(overrides = {}) {
 
   renderAll();
   const observer = new MutationObserver(renderAll);
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-font', 'data-accent'] });
   return {
     refresh,
     destroy() {

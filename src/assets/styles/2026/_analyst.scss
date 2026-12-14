@@ -230,7 +230,7 @@
 
 .analyst-answer-title {
   color: var(--t-base);
-  font-family: 'Inter Tight', sans-serif;
+  font-family: var(--font-display);
   font-size: 18px;
   letter-spacing: -.025em;
   margin: 0 0 6px;
@@ -437,7 +437,7 @@
 .analyst-dialog-head h2 {
   flex: 1;
   margin: 0;
-  font-family: 'Inter Tight', sans-serif;
+  font-family: var(--font-display);
   font-size: 20px;
 }
 

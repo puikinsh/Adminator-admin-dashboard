@@ -36,7 +36,7 @@
 .chart-meta-cell { display: flex; flex-direction: column; gap: 3px; min-width: 90px; }
 .chart-meta-label { font-size: 10.5px; color: var(--t-light); text-transform: uppercase; letter-spacing: 0.1em; font-family: 'JetBrains Mono', monospace; }
 .chart-meta-value {
-  font-family: 'Inter Tight', sans-serif;
+  font-family: var(--font-display);
   font-weight: 700;
   font-size: 17px;
   letter-spacing: -0.02em;

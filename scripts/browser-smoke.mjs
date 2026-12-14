@@ -10,6 +10,8 @@ import { checkDashboardLayouts } from './dashboard-layout-smoke.mjs';
 import { checkWorkspaceSearch } from './workspace-search-smoke.mjs';
 import { checkDashboardInsights } from './dashboard-insights-smoke.mjs';
 import { checkConnectedWorkflows } from './connected-workflows-smoke.mjs';
+import { checkBilling } from './billing-smoke.mjs';
+import { checkThemeCustomizer } from './theme-smoke.mjs';
 import { checkProjects } from './projects-smoke.mjs';
 import { checkTaskWorkflow } from './tasks-smoke.mjs';
 import { checkProfileForm, checkUiElements } from './components-smoke.mjs';
@@ -54,7 +56,7 @@ try {
           if (request.url().startsWith(base)) errors.push(`Failed request: ${request.url()}`);
         });
         page.on('request', request => {
-          const feature = new URL(request.url()).pathname.match(/\/(?:vendor-)?(chartjs|fullcalendar|jsvectormap|sales-report|sales-analyst|ai-usage|projects|automations|workspace|member-directory|workspace-notifications|mail-inbox|mail-compose|team-chat|calendar-page|recent-chats|dashboard-tasks|profile-form|ui-elements|chart-explorer|button-playground|basic-table|office-map|vector-explorer|auth-forms|page-starter|dashboard-insights)(?:\.[\w-]+)?\.(?:js|css)$/);
+          const feature = new URL(request.url()).pathname.match(/\/(?:vendor-)?(chartjs|fullcalendar|jsvectormap|sales-report|sales-analyst|ai-usage|theme-customizer|billing|projects|automations|workspace|member-directory|workspace-notifications|mail-inbox|mail-compose|team-chat|calendar-page|recent-chats|dashboard-tasks|profile-form|ui-elements|chart-explorer|button-playground|basic-table|office-map|vector-explorer|auth-forms|page-starter|dashboard-insights)(?:\.[\w-]+)?\.(?:js|css)$/);
           if (feature) features.add(feature[1]);
         });
         try {
@@ -163,6 +165,10 @@ try {
             expected.push(file === 'workspace.html' ? 'workspace' : 'member-directory');
             await page.getByRole('table', { name: 'Workspace members' }).waitFor();
           }
+          if (file === 'theme.html' || file === 'billing.html') {
+            expected.push(file === 'theme.html' ? 'theme-customizer' : 'billing');
+            await page.locator('[data-ready="true"]').first().waitFor();
+          }
           if (file === 'projects.html') {
             expected.push('projects');
             await page.locator('[data-projects-page][data-ready="true"]').waitFor();
@@ -218,6 +224,8 @@ try {
   }
   await checkDashboardLayouts(browser, base);
   await checkWorkspaceSearch(browser, base);
+  await checkThemeCustomizer(browser, base);
+  await checkBilling(browser, base);
   await checkProjects(browser, base);
   await checkConnectedWorkflows(browser, base);
   await checkAnalystWorkspace(browser, base);

@@ -17,7 +17,7 @@ img, svg { display: block; max-width: 100%; }
 input, textarea { font: inherit; color: inherit; }
 
 body {
-  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-body);
   font-feature-settings: 'cv11', 'ss01', 'ss03';
   font-weight: 400;
   background: var(--bg-body);
@@ -29,7 +29,7 @@ body {
   text-rendering: optimizeLegibility;
   transition: background-color 280ms ease, color 280ms ease;
 }
-::selection { background: var(--primary); color: #fff; }
+::selection { background: var(--primary); color: var(--t-inverse); }
 
 .mono { font-family: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace; }
 

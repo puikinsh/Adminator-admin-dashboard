@@ -1,4 +1,5 @@
 import '../../styles/2026/_workspace.scss';
+import { BILLING_KEY, getPlanSnapshot } from './billing-store.js';
 import { mountMemberDirectory } from './member-directory.js';
 import { OWNER_ID, readWorkspace, saveWorkspaceSettings, subscribeWorkspace } from './workspace-store.js';
 
@@ -55,7 +56,14 @@ export function initWorkspace() {
   let state;
   let section;
 
+  function updatePlan(event) {
+    if (event?.key && event.key !== BILLING_KEY) return;
+    const { plan, seats } = getPlanSnapshot();
+    page.querySelector('[data-ws-plan]').textContent = `${plan.name} · ${seats} of ${plan.seats} seats · Billing →`;
+  }
+
   function refresh(next) {
+    updatePlan();
     // Preserve unfinished edits if another tab updates this workspace.
     if (!state || nameInput.value === state.settings.name) nameInput.value = next.settings.name;
     if (!state || roleInput.value === state.settings.defaultRole) roleInput.value = next.settings.defaultRole;
@@ -109,6 +117,8 @@ export function initWorkspace() {
   }
 
   refresh(readWorkspace());
+  window.addEventListener('storage', updatePlan);
+  window.addEventListener('pageshow', updatePlan);
   showRoute();
   const unsubscribe = subscribeWorkspace(refresh);
   window.addEventListener('hashchange', showRoute);
@@ -118,6 +128,8 @@ export function initWorkspace() {
 
   return () => {
     unsubscribe();
+    window.removeEventListener('storage', updatePlan);
+    window.removeEventListener('pageshow', updatePlan);
     window.removeEventListener('hashchange', showRoute);
     directoryHost.removeEventListener('member-directory-close', onDirectoryClose);
     form.removeEventListener('submit', onSubmit);

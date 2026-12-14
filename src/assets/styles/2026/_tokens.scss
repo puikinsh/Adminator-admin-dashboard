@@ -84,3 +84,73 @@
   --shadow-lg:   0 10px 15px -3px rgb(0 0 0 / 0.5), 0 4px 6px -4px rgb(0 0 0 / 0.4);
   --overlay: rgba(11, 17, 32, 0.72);
 }
+
+// Shared typography and spacing keep the default layout intact.
+:root {
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Inter Tight', 'Inter', sans-serif;
+}
+
+:root[data-font="system"] {
+  --font-body: system-ui, 'Segoe UI', sans-serif;
+  --font-display: var(--font-body);
+}
+
+:root[data-font="serif"] {
+  --font-body: Georgia, 'Times New Roman', serif;
+  --font-display: var(--font-body);
+}
+
+:root[data-accent] {
+  --primary: var(--accent-day);
+  --primary-light: color-mix(in srgb, var(--primary), white 22%);
+  --primary-dark: color-mix(in srgb, var(--primary), black 15%);
+  --primary-soft: color-mix(in srgb, var(--primary) 8%, var(--bg-card));
+  --primary-ring: color-mix(in srgb, var(--primary) 25%, transparent);
+}
+
+:root[data-accent][data-theme="dark"] {
+  --primary: var(--accent-night);
+  --primary-dark: color-mix(in srgb, var(--primary), black 10%);
+  --primary-soft: color-mix(in srgb, var(--primary) 14%, var(--bg-card));
+}
+
+:root[data-sidebar="tinted"] .d-sidebar {
+  --bg-sidebar: color-mix(in srgb, var(--primary) 6%, var(--bg-card));
+  --bg-hover: var(--bg-card);
+  --primary-soft: color-mix(in srgb, var(--primary) 14%, var(--bg-card));
+}
+
+:root[data-sidebar="ink"] .d-sidebar {
+  color-scheme: dark;
+
+  --bg-sidebar: #0B1120;
+  --bg-card: #141B2D;
+  --bg-hover: #1C2438;
+  --border: #2E3A51;
+  --border-soft: var(--border);
+  --t-base: #F1F5F9;
+  --t-muted: #B1BFD2;
+  --t-light: #93A4BD;
+  --t-inverse: #0B1120;
+  --success: #34D399;
+  --success-soft: #0F2A20;
+  --primary: var(--accent-night, #60A5FA);
+  --primary-soft: color-mix(in srgb, var(--primary) 14%, var(--bg-sidebar));
+}
+
+:root[data-density="compact"] {
+  --panel-padding: 14px;
+  --panel-gap: 12px;
+  --row-padding: 7px;
+  --nav-padding: 6px;
+  --section-gap: 14px;
+}
+
+:root[data-density="relaxed"] {
+  --panel-padding: clamp(20px, 2vw, 30px);
+  --panel-gap: 26px;
+  --row-padding: 16px;
+  --nav-padding: 13px;
+  --section-gap: 30px;
+}

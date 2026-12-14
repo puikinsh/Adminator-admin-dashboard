@@ -24,7 +24,7 @@
 
 .md-header, .md-footer, .md-sheet-head { justify-content: space-between; }
 .md-header { flex-wrap: wrap; padding: 22px 24px 18px; }
-.md-title, .md-history h3 { margin: 0; font-family: 'Inter Tight', Inter, sans-serif; font-weight: 650; }
+.md-title, .md-history h3 { margin: 0; font-family: var(--font-display); font-weight: 650; }
 .md-title { font-size: 19px; line-height: 1.3; letter-spacing: -.025em; }
 .md-sub, .md-intro, .md-history p { color: var(--t-muted); font-size: 13px; }
 .md-sub { margin: 4px 0 0; }

@@ -35,6 +35,8 @@ export const NAV = [
         icon: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>' },
       { key: 'workspace', text: 'Members & settings', href: 'workspace.html',
         icon: '<circle cx="9" cy="8" r="3"/><path d="M3 20v-2a6 6 0 0 1 12 0v2M16 5a3 3 0 0 1 0 6m2 3a5 5 0 0 1 3 4v2"/>' },
+      { key: 'theme', text: 'Theme customizer', href: 'theme.html',
+        icon: '<path d="M4 3h16v7H4zM20 6h2v7H12v3"/><rect x="10" y="16" width="4" height="6" rx="1"/>' },
       { key: 'pro', text: 'Go Pro', href: 'https://dashboardpack.com/?utm_source=colorlib&utm_medium=adminator-demo&utm_campaign=sidebar-go-pro', badge: { kind: 'pro', text: 'PRO' },
         icon: '<path d="M12 2 15 8l6.5 1-4.8 4.6L18 20l-6-3-6 3 1.3-6.4L2.5 9 9 8z"/>' },
     ],
@@ -46,6 +48,8 @@ export const NAV = [
         icon: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 8v5m4-5v8m4-8v3"/>' },
       { key: 'usage', text: 'AI usage & costs', href: 'usage.html',
         icon: '<path d="M3 3v18h18M6 16l4-6 4 3 6-8"/><circle cx="20" cy="5" r="1"/>' },
+      { key: 'billing', text: 'Billing', href: 'billing.html',
+        icon: '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>' },
       { key: 'automations', text: 'Automations', href: 'automations.html',
         icon: '<rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="15" y="15" width="6" height="6" rx="1.5"/><path d="M6 9v6a3 3 0 0 0 3 3h6M9 6h6a3 3 0 0 1 3 3v6"/>' },
     ],
@@ -244,6 +248,14 @@ function renderTopbar(crumbsAttr) {
             <a class="dd-menu-item" href="workspace.html#settings">
               <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
               Settings
+            </a>
+            <a class="dd-menu-item" href="theme.html">
+              <svg viewBox="0 0 24 24"><path d="M4 3h16v7H4zM20 6h2v7H12v3"/><rect x="10" y="16" width="4" height="6" rx="1"/></svg>
+              Theme customizer
+            </a>
+            <a class="dd-menu-item" href="billing.html">
+              <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>
+              Billing
             </a>
             <a class="dd-menu-item" href="workspace.html#profile">
               <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>

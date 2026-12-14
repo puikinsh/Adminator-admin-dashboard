@@ -38,7 +38,7 @@
   color: var(--t-muted);
   font-size: 13px;
   overflow-wrap: anywhere;
-  strong { font: 650 32px/1.2 'Inter Tight', sans-serif; color: var(--t-base); }
+  strong { font: 650 32px/1.2 var(--font-display); color: var(--t-base); }
   progress {
     display: block;
     appearance: none;

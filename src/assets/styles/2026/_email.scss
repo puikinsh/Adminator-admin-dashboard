@@ -147,7 +147,7 @@
   gap: 10px;
 }
 .mail-list-title {
-  font-family: 'Inter Tight', sans-serif;
+  font-family: var(--font-display);
   font-weight: 700;
   font-size: 15px;
   color: var(--t-base);
@@ -381,7 +381,7 @@
 
 .reader-head { margin-bottom: 18px; }
 .reader-subject {
-  font-family: 'Inter Tight', sans-serif;
+  font-family: var(--font-display);
   font-weight: 700;
   font-size: 22px;
   line-height: 1.25;

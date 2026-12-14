@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { mountMemberDirectory } from '../src/assets/scripts/2026/member-directory.js';
-import { inviteMember, OWNER_ID, readWorkspace } from '../src/assets/scripts/2026/workspace-store.js';
+import { changePlan, readBilling } from '../src/assets/scripts/2026/billing-store.js';
+import { inviteMember, OWNER_ID, readWorkspace, setMemberStatus } from '../src/assets/scripts/2026/workspace-store.js';
 
 describe('member directory', () => {
   let host;
@@ -121,6 +122,30 @@ describe('member directory', () => {
     find('dialog').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
     expect(document.activeElement).toBe(find('[data-member]'));
     expect(find('tbody .md-role-col').textContent).toBe('Editor');
+  });
+
+  it('rechecks seats on reactivation and allows pending invitations even at capacity', () => {
+    for (const id of ['USR-1042', 'USR-1041', 'USR-1040']) setMemberStatus(id, 'suspended');
+    directory.openMember('USR-1034');
+    const before = readWorkspace();
+    changePlan(readBilling(), 'starter', 'monthly');
+    find('[data-status-action]').click();
+    expect(readWorkspace()).toEqual(before);
+    expect(find('dialog [role=alert]').textContent).toContain('All 10 Starter seats are in use');
+    expect(find('dialog [role=alert] a').getAttribute('href')).toBe('billing.html');
+
+    directory.close();
+    find('[data-invite]').click();
+    update('[name=name]', 'Sam');
+    update('[name=email]', 'sam@example.org');
+    submit('[data-invite-form]');
+    expect(readWorkspace().members[0]).toMatchObject({ name: 'Sam', status: 'pending' });
+
+    directory.openMember('USR-1034');
+    changePlan(readBilling(), 'team', 'monthly');
+    find('[data-status-action]').click();
+    expect(find('dialog .md-status').textContent).toBe('Active');
+    expect(find('dialog [role=alert]').textContent).toBe('');
   });
 
   it('protects owner profiles and closes programmatically without a route change event', () => {

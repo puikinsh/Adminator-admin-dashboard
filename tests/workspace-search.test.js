@@ -21,6 +21,11 @@ describe('Workspace search', () => {
     expect(links('dependency bump merged')).toEqual(['email.html?folder=inbox&thread=dependencies']);
   });
 
+  it('links invoice numbers to billing history', () => {
+    expect(links('inv 2026 012')).toEqual(['billing.html?invoice=INV-2026-012']);
+    expect(links('team monthly invoice')).toHaveLength(4);
+  });
+
   it('links orders to the right report week and caps results even when many orders match', () => {
     expect(links('ord 10522')).toEqual(['sales.html?period=prior&order=ORD-10522']);
     expect(links('ORD-10569')).toEqual(['sales.html?order=ORD-10569']);

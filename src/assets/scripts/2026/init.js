@@ -5,11 +5,11 @@
  *  - sidebar nav-group expand/collapse
  *  - hero date population
  *
- * The early-paint <script> in each page body sets the initial data-theme
+ * The early-paint <script> in each page head sets the initial data-theme
  * attribute to avoid a flash; this module only handles runtime toggles.
  */
 
-const STORE_KEY = 'dash26-theme';
+import { preferences, toggleTheme } from './appearance.mjs';
 
 const SUN_ICON  = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>';
 const MOON_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>';
@@ -17,19 +17,29 @@ const MOON_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 function initThemeToggle() {
   const root = document.documentElement;
   const toggle = document.getElementById('themeToggle');
-  if (!toggle) return;
+  function update() {
+    if (toggle) toggle.innerHTML = root.dataset.theme === 'dark' ? SUN_ICON : MOON_ICON;
+  }
+  function restore() {
+    const settings = preferences.apply();
+    window.dispatchEvent(new CustomEvent('appearance-change', { detail: { settings } }));
+  }
 
-  const update = () => {
-    toggle.innerHTML = root.getAttribute('data-theme') === 'dark' ? SUN_ICON : MOON_ICON;
-  };
   update();
-
-  toggle.addEventListener('click', () => {
-    const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
-    root.setAttribute('data-theme', next);
-    try { localStorage.setItem(STORE_KEY, next); } catch { /* localStorage may be unavailable */ }
-    update();
+  window.addEventListener('appearance-change', update);
+  window.addEventListener('storage', event => {
+    if ([null, preferences.key, preferences.themeKey].includes(event.key)) restore();
   });
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) restore();
+  });
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
+    if (root.dataset.mode === 'system') {
+      root.dataset.theme = event.matches ? 'dark' : 'light';
+      update();
+    }
+  });
+  toggle?.addEventListener('click', toggleTheme);
 }
 
 function initHeroDate() {

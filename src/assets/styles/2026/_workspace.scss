@@ -30,6 +30,7 @@
 }
 
 .ws-mark svg { width: 34px; }
+.ws-plan { flex: 0 0 auto; margin-left: auto; }
 .ws-heading { min-width: 0; overflow-wrap: anywhere; }
 .ws-heading .hero-title { margin-bottom: 4px; }
 .ws-heading .accent { color: var(--primary); }
@@ -97,7 +98,7 @@
 .ws-title {
   margin: 0;
   color: var(--t-base);
-  font: 700 20px/1.3 'Inter Tight', 'Inter', sans-serif;
+  font: 700 20px/1.3 var(--font-display);
   letter-spacing: -0.025em;
 }
 
@@ -199,7 +200,8 @@
 }
 
 @include page-layout.compact(28rem, 480px) {
-  .ws-header { align-items: flex-start; gap: 12px; margin-bottom: 14px; }
+  .ws-plan { margin-left: 0; }
+  .ws-header { flex-wrap: wrap; align-items: flex-start; gap: 12px; margin-bottom: 14px; }
   .ws-mark { flex-basis: 44px; height: 44px; border-radius: 12px; }
   .ws-mark svg { width: 25px; }
   .ws-nav { gap: 16px; margin-bottom: 16px; }

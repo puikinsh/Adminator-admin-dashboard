@@ -100,7 +100,7 @@
 }
 
 .error-code {
-  font: 700 clamp(100px, 13vw, 185px) 'Inter Tight', 'Inter', sans-serif;
+  font: 700 clamp(100px, 13vw, 185px) var(--font-display);
   line-height: 1;
   letter-spacing: -0.07em;
   padding-right: 0.07em;
@@ -109,7 +109,7 @@
 
 .error-content h1 {
   margin: 0;
-  font: 700 clamp(38px, 4vw, 58px) 'Inter Tight', 'Inter', sans-serif;
+  font: 700 clamp(38px, 4vw, 58px) var(--font-display);
   line-height: 1.07;
   letter-spacing: -0.045em;
 }

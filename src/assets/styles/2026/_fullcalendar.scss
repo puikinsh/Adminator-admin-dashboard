@@ -58,7 +58,7 @@
   --fc-classic-event-contrast: var(--primary);
   --fc-classic-background-event: var(--success);
 
-  font-family: 'Inter', system-ui, sans-serif;
+  font-family: var(--font-body);
   font-size: 13px;
   height: 100%;
 }

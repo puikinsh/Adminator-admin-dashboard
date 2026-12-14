@@ -1,4 +1,5 @@
 import '../../styles/2026/_usage.scss';
+import { getPlanSnapshot } from './billing-store.js';
 import {
   MODELS, PERIODS, LATEST_DAY, getUsageReport, formatCost, getBudgetSnapshot, saveBudget,
 } from './usage-model.js';
@@ -126,6 +127,8 @@ export function initUsage() {
   }
 
   function renderBudget() {
+    const { plan, requests } = getPlanSnapshot();
+    find('plan').textContent = `${plan.name} plan · ${number.format(requests)} of ${number.format(plan.requests)} requests`;
     const { asOf, spendMicros, budgetCents, percentUsed } = getBudgetSnapshot();
     const limit = budgetCents * 10000;
     const remaining = limit - spendMicros;
@@ -182,6 +185,7 @@ export function initUsage() {
   window.addEventListener('popstate', renderReport);
   window.addEventListener('usage-budget-change', renderBudget);
   window.addEventListener('storage', renderBudget);
+  window.addEventListener('pageshow', renderBudget);
   renderReport();
   renderBudget();
   root.dataset.ready = 'true';
@@ -190,5 +194,6 @@ export function initUsage() {
     window.removeEventListener('popstate', renderReport);
     window.removeEventListener('usage-budget-change', renderBudget);
     window.removeEventListener('storage', renderBudget);
+    window.removeEventListener('pageshow', renderBudget);
   };
 }

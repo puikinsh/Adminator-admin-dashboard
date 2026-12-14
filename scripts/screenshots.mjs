@@ -33,6 +33,8 @@ const SHOTS = [
   { slug: 'dashboard-dark',  path: '/index.html',     viewport: { width: 1440, height: 900 }, dark: true },
   { slug: 'usage',           path: '/usage.html',       viewport: { width: 1920, height: 1000 } },
   { slug: 'automations',     path: '/automations.html', viewport: { width: 1440, height: 900 }, dark: true },
+  { slug: 'theme',          path: '/theme.html', viewport: { width: 1440, height: 1010 } },
+  { slug: 'billing',        path: '/billing.html', viewport: { width: 1440, height: 1010 }, dark: true },
   { slug: 'projects',       path: '/projects.html', viewport: { width: 1440, height: 980 } },
   { slug: 'timeline',       path: '/projects.html?view=timeline', viewport: { width: 1440, height: 1030 }, dark: true },
   { slug: 'workspace',       path: '/workspace.html', viewport: { width: 1440, height: 900 } },
@@ -77,6 +79,11 @@ async function capture(browser, shot) {
   process.stdout.write(`  → ${url}${shot.dark ? ' (dark)' : ''} ... `);
 
   await page.goto(url, { waitUntil: 'networkidle', timeout: 30000 });
+  if (shot.slug === 'theme') {
+    await page.locator('[data-theme-page][data-ready="true"]').waitFor();
+    await page.getByRole('button', { name: 'Violet' }).click();
+    await page.locator('[name="sidebar"][value="ink"]').check();
+  }
   if (shot.slug === 'dashboard-layout') {
     await page.getByRole('button', { name: 'Customize', exact: true }).click();
     await page.getByLabel('Save as new layout').check();

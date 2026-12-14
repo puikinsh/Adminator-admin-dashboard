@@ -16,7 +16,7 @@
 }
 .hero-text .eyebrow { display: block; margin-bottom: 10px; }
 .hero-title {
-  font-family: 'Inter Tight', 'Inter', sans-serif;
+  font-family: var(--font-display);
   font-weight: 700;
   font-size: clamp(28px, 3.2vw, 36px);
   line-height: 1.15;
@@ -51,7 +51,7 @@
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: 14px;
-  padding: 22px;
+  padding: var(--panel-padding, 22px);
   box-shadow: var(--shadow-card);
   display: flex;
   flex-direction: column;
@@ -68,7 +68,7 @@
 .card-title-wrap { min-width: 0; }
 .card-title-wrap .eyebrow { display: block; margin-bottom: 4px; }
 .card-title {
-  font-family: 'Inter Tight', 'Inter', sans-serif;
+  font-family: var(--font-display);
   font-weight: 700;
   font-size: 16px;
   letter-spacing: -0.02em;
@@ -89,7 +89,7 @@
 .grid {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 20px;
+  gap: var(--panel-gap, 20px);
   animation: rise-in 600ms cubic-bezier(.2,.7,.2,1) both;
 }
 .grid > * { min-width: 0; }
@@ -115,7 +115,7 @@
   border-bottom: 1px solid var(--border);
 }
 .table tbody td {
-  padding: 11px 0;
+  padding: var(--row-padding, 11px) 0;
   font-size: 13px;
   border-bottom: 1px solid var(--border-soft);
 }

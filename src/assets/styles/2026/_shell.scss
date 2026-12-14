@@ -8,7 +8,7 @@
   padding: 22px 16px 18px;
   position: sticky; top: 0;
   height: 100vh;
-  display: flex; flex-direction: column; gap: 22px;
+  display: flex; flex-direction: column; gap: var(--section-gap, 22px);
   overflow-y: auto;
 }
 .d-sidebar::-webkit-scrollbar { width: 4px; }
@@ -27,9 +27,10 @@
   box-shadow: 0 4px 10px -2px color-mix(in oklab, var(--primary) 40%, transparent);
 }
 .brand-logo svg { width: 18px; height: 18px; }
+.brand-logo path { fill: var(--t-inverse); }
 .brand-text { line-height: 1.1; }
 .brand-name {
-  font-family: 'Inter Tight', 'Inter', sans-serif;
+  font-family: var(--font-display);
   font-weight: 700;
   font-size: 15.5px;
   color: var(--t-base);
@@ -54,7 +55,7 @@
 
 .nav-link {
   display: flex; align-items: center; gap: 12px;
-  padding: 9px 12px;
+  padding: var(--nav-padding, 9px) 12px;
   border-radius: 8px;
   color: var(--t-muted);
   font-size: 13px;
@@ -81,7 +82,7 @@
 .nav-badge {
   flex: 0 0 auto;
   margin-left: auto;
-  font-family: 'Inter', sans-serif;
+  font-family: var(--font-body);
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -89,7 +90,7 @@
   line-height: 1.4;
   border-radius: 999px;
 }
-.nav-badge.pro { background: var(--primary); color: #fff; }
+.nav-badge.pro { background: var(--primary); color: var(--t-inverse); }
 .nav-badge.hot { background: var(--danger-soft); color: var(--danger); }
 .nav-badge.new { background: var(--success-soft); color: var(--success); }
 

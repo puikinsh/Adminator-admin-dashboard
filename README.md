@@ -9,7 +9,7 @@
 [![No jQuery](https://img.shields.io/badge/jQuery-free-success.svg)](#tech-stack)
 [![Dark mode](https://img.shields.io/badge/dark%20mode-ready-5a0fc8.svg)](#theming)
 
-**Adminator 4** is a vanilla-JS dashboard template with 24 pages. Manage projects, turn messages into tasks and events, explore sales with a built-in analyst, and track AI usage against a budget. The demos run locally without an API key.
+**Adminator 4** is a vanilla-JS dashboard template with 26 pages. Customize the theme, manage subscriptions and projects, turn messages into tasks and events, and explore sales with a built-in analyst. The demos run locally without an API key.
 
 > **Heads up — v4.0.0 is a ground-up rewrite.** New design system, new shell architecture, Bootstrap removed. If you prefer the previous design, the v3 codebase lives on the [`legacy-v3`](https://github.com/puikinsh/Adminator-admin-dashboard/tree/legacy-v3) branch and will continue to receive security updates.
 
@@ -184,8 +184,10 @@ Start with the sample data in a fresh browser profile after [starting the dev se
 2. **Check the result.** Scroll to the bottom. The two widgets share a row on wide screens and stack on phones. Reload, then use **Dashboard layout** beside the date to switch between **Overview** and **Morning review**. Your original layout is intact.
 3. **Investigate an order.** Open Search in the top bar or press **⌘K** or **Ctrl+K**. Search for `ORD-10522` and choose the result under **Orders**. The report opens on the prior week (Nov 23 – Nov 29) with the **Felt desk mat** order expanded. Scroll up to **Daily revenue**, choose **Explain this chart** and follow **View contributing orders** to check the figures behind the explanation.
 4. **Resume a reply.** In the same top bar, search for `Dependency bump merged` and open the **Mail** result. Choose **Reply**, type a note and choose **Save & close**. Choose **Back to list**, open **Drafts** and select the same subject. Choose **Send**, then reload **Sent** to see your reply.
+5. **Try a new brand.** In [Theme customizer](http://localhost:4000/theme.html), choose **Violet** and the **Ink** sidebar. Export the theme, reset it and import the file. Open **Billing** to see how the colors carry over.
+6. **Check a subscription change.** In [Billing](http://localhost:4000/billing.html), choose **Change plan → Annual → Choose Business**. Review the unused time credit before confirming. Open the new invoice, then follow **View AI usage** to see the higher request limit. This changes only the local demo.
 
-For more options, see [dashboard layouts](#dashboard-layouts), [workspace search](#workspace-search-and-pinned-pages) and [Inbox and Compose](#inbox-and-compose).
+For more options, see [dashboard layouts](#dashboard-layouts), [workspace search](#workspace-search-and-pinned-pages), [Inbox and Compose](#inbox-and-compose), [theming](#theming) and [plans and billing](#plans-and-billing).
 
 ### Build commands
 
@@ -278,6 +280,8 @@ Dashboard pages share a sidebar, topbar, footer, and theme. Authentication and e
 | Dashboard         | Named layouts with nine widgets including KPIs, tasks, AI spending and unread mail |
 | Sales report      | Compare weekly revenue, explore orders by day and channel, save a view, export filtered CSV |
 | AI sales analyst  | Keep report conversations and drafts, ask follow-ups and inspect supporting orders |
+| Theme customizer  | Live color, typography, sidebar and density controls with portable JSON settings |
+| Billing           | Subscription plans, renewal controls, usage limits and printable invoice history |
 | Projects          | Kanban boards, interactive timelines, assignments, milestone tracking and calendar deadlines |
 | Email             | Responsive thread reader with search, drafts, Sent, and archive    |
 | Calendar          | Create, edit, filter, and delete events in FullCalendar day, week, month, and agenda views           |
@@ -338,7 +342,7 @@ Under **Site visits**, select a region to open its cities in Vector Maps. Change
 
 ### Workspace search and pinned pages
 
-Use the [topbar Search button](screenshots/adminator-2026-workspace-search.png), **⌘K**, **Ctrl+K**, or **/** outside an input. Start typing to find pages and actions. Two or more characters also search workspace members, chat messages, analyst chat names and submitted questions, mail, projects, calendar events, tasks, and current or prior week sales orders. Try `ORD-10522` to open an expanded order, `Sara Kim` for several kinds of results, or `Customize dashboard` to edit your layout from another page. Choose a result with the arrow keys and Enter or tap it directly. Escape returns to the previous control. Record results are limited to four per group and exclude drafts. Searches run locally.
+Use the [topbar Search button](screenshots/adminator-2026-workspace-search.png), **⌘K**, **Ctrl+K**, or **/** outside an input. Start typing to find pages and actions. Two or more characters also search workspace members, chat messages, analyst chat names and submitted questions, mail, projects, calendar events, tasks, invoices, and current or prior week sales orders. Try `ORD-10522` to open an expanded order, `Sara Kim` for several kinds of results, or `Customize dashboard` to edit your layout from another page. Choose a result with the arrow keys and Enter or tap it directly. Escape returns to the previous control. Record results are limited to four per group and exclude drafts. Searches run locally.
 
 Open Search from a dashboard page and choose **Pin this page**. Your pinned pages appear first when the search field is empty. Return to a pinned page and choose **Unpin this page** to remove it. Pins are saved in this browser.
 
@@ -382,6 +386,16 @@ In **Calendar**, choose **New event** or open an existing event to edit it. Use 
 Open **Email inbox**, select a thread, and choose **Reply**. Compose saves your edits as you type. Leave the editor and reopen the reply from the thread or **Drafts**. Choose **Send** to add it to the conversation and **Sent**, where it remains after a reload. **Compose** starts a separate message. The demo keeps mail in this browser on this origin and simulates delivery locally.
 
 Star a conversation to find it in **Starred**, or choose **Mark as unread** in the reader to revisit it later. In the Inbox, use **Select** to archive several conversations at once. **Select all matches** respects the current search and unread filter. **Undo** restores the threads moved by that action.
+
+### Plans and billing
+
+Open [**Operations → Billing**](screenshots/adminator-2026-billing.png) to compare the Starter, Team and Business plans. **Change plan** shows monthly and annual pricing. Choose a plan to review the credit for unused time, any credit left over and the total due. **Confirm change** starts a new period and adds an invoice. **Cancel subscription** schedules cancellation at the end of the current period. **Resume subscription** restores automatic renewal.
+
+- **Workspace seats** counts active members. Pending invitations and suspended members use no seats. A smaller plan must fit current usage. If all seats are occupied, free a seat or upgrade before reactivating someone.
+- **AI requests** uses the whole sample month across all models. Filters on the usage report and the spending budget are independent of this allowance.
+- **Invoice history** supports search, year filters and paging. Open an invoice by number or search for `INV-2026-012` in the command palette. **Download** saves a standalone HTML invoice you can print or save as PDF from your browser.
+
+The demo uses sample US dollar prices and a fixed December 10, 2026 date matching the usage report. It stores subscription changes under `adminator-billing-v1` on this browser origin. No payment information is collected, no charges are made, and time does not advance. For production, connect a billing provider and validate permissions, plan changes and entitlements on your server.
 
 ### AI usage and automations
 
@@ -464,6 +478,11 @@ src/
     │   ├── index.js             # entry: imports SCSS, mounts shell, runs init
     │   ├── Shell.js             # NAV manifest + sidebar/topbar/footer renderers
     │   ├── init.js              # theme toggle, dropdowns, accordions, tabs, etc.
+    │   ├── appearance.mjs       # first paint, theme settings and persistence
+    │   ├── theme-customizer.js  # live controls and JSON import/export
+    │   ├── billing.js           # plan comparison and invoice history
+    │   ├── billing-store.js     # usage limits and demo subscription changes
+    │   ├── billing-invoice.js   # printable offline invoice
     │   ├── sales-data.mjs        # shared orders and report totals
     │   ├── sales-report.js      # filters, chart drill-down and CSV
     │   ├── analyst.js           # sales analyst page and side panel
@@ -518,7 +537,15 @@ Every shell page follows the same anatomy:
 
 ## Theming
 
-Every visual decision is a CSS variable in `src/assets/styles/2026/_tokens.scss`. Change one, the whole template updates.
+Open [**Workspace → Theme customizer**](screenshots/adminator-2026-theme.png) or choose **Theme customizer** in the account menu. Try a preset, enter a six-digit hex color or use the color picker. The preview uses the same weekly data as the sales report. Choose a week, then select a day or channel to open its report.
+
+Pick **System**, **Light** or **Dark** and adjust typography, sidebar and density. The topbar toggle selects light or dark explicitly. Select **System** to follow the device again. Colors adjust for contrast and the settings apply to other tabs on the same origin. The browser stores explicit mode in `dash26-theme` and other choices in `adminator-appearance-v1`.
+
+- **Export theme** downloads `adminator-theme.json`. Use **Import** in another browser to restore all five settings. Imports accept version 1 JSON files up to 16 KB.
+- **Copy CSS** copies the current mode’s color variables for your stylesheet. Switch modes to get the other set.
+- **Reset** restores the original styling and system mode without changing your layout, billing or workspace data. **Undo** reverses a reset or import.
+
+For a new default theme, edit the CSS variables in `src/assets/styles/2026/_tokens.scss`. The shared appearance function runs in the document head before the page renders. Keep it self-contained when extending the available choices.
 
 ```scss
 :root[data-theme="light"] {
@@ -532,8 +559,8 @@ Every visual decision is a CSS variable in `src/assets/styles/2026/_tokens.scss`
   --bg-hover:   #F8FAFC;
 
   --t-base:     #1E293B;   /* primary text */
-  --t-muted:    #64748B;
-  --t-light:    #94A3B8;
+  --t-muted:    #52637A;
+  --t-light:    #5F6F84;
 
   /* ... plus success / warning / danger / info / purple / pink / teal / orange */
 }
@@ -543,12 +570,12 @@ Every visual decision is a CSS variable in `src/assets/styles/2026/_tokens.scss`
 }
 ```
 
-Toggle theme programmatically:
+To change appearance from another module in `src/assets/scripts/2026/`, use the same validated settings as the customizer.
 
 ```js
-// Set
-document.documentElement.setAttribute('data-theme', 'dark');
-localStorage.setItem('dash26-theme', 'dark');
+import { preferences, setAppearance } from './appearance.mjs';
+
+setAppearance({ ...preferences.read(), mode: 'dark', accent: '#7C3AED', density: 'compact' });
 ```
 
 Charts and maps update automatically when the theme changes.

@@ -1,6 +1,6 @@
 /* Dashboard page starter */
 .starter-page {
-  --starter-display: 'Inter Tight', 'Inter', sans-serif;
+  --starter-display: var(--font-display);
 }
 
 .starter-header,
