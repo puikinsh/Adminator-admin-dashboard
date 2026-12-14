@@ -17,7 +17,7 @@ export async function checkDashboardSalesLinks(page) {
   await page.locator('[data-analyst-open]').click();
   const dialog = page.locator('[data-analyst-dialog]');
   await dialog.waitFor();
-  assert((await dialog.locator('[data-analyst-answer]').textContent()).includes(revenue));
+  assert((await dialog.locator('[data-analyst-answer]').first().textContent()).includes(revenue));
   await dialog.locator('[data-analyst-close]').click();
   await page.getByRole('link', { name: 'Check all sales' }).click();
   await page.locator(readyReport).waitFor();
@@ -127,4 +127,104 @@ export async function checkAnalystConversation(page) {
   await answers.nth(2).waitFor();
   assert.match(await answers.nth(2).textContent(), /insufficient data/i);
   assert.equal(await answers.nth(2).locator('[data-analyst-orders]').count(), 0);
+}
+
+export async function checkAnalystWorkspace(browser, base) {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, colorScheme: 'dark', hasTouch: true });
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  const btn = name => page.getByRole('button', { name, exact: true });
+  const input = page.locator('[data-analyst-question]');
+  const answers = page.locator('[data-analyst-answer]');
+  const selectChat = async name => {
+    if (await btn('Chats').isVisible()) await btn('Chats').tap();
+    await page.locator('[data-chat-id]').filter({ hasText: name }).tap();
+  };
+
+  try {
+    await page.route('**/*', route => new URL(route.request().url()).origin === base ? route.continue() : route.abort());
+    await page.goto(`${base}/sales.html?period=prior&channel=partner`);
+    await page.getByRole('link', { name: 'Explain this chart' }).tap();
+    await input.fill('ORD-10522');
+    await btn('Close sales analyst').tap();
+    await page.locator('[data-analyst-dialog]').waitFor({ state: 'detached' });
+    await page.reload();
+    await page.getByRole('link', { name: 'Explain this chart' }).tap();
+    assert.equal(await input.inputValue(), 'ORD-10522');
+    await page.locator('[data-analyst-expand]').tap();
+    await page.locator('[data-analyst-page] textarea').waitFor();
+    assert.equal(await input.inputValue(), 'ORD-10522');
+    await btn('Send').tap();
+    await answers.nth(1).waitFor();
+    assert.match(await answers.nth(1).textContent(), /Felt desk mat/);
+    const orderChat = page.url();
+    await answers.nth(1).getByRole('link').tap();
+    await page.locator('[data-sales-order="ORD-10522"][aria-expanded="true"]').waitFor();
+    await page.goto(orderChat);
+
+    await btn('New chat').tap();
+    const dialog = page.getByRole('dialog');
+    await dialog.getByLabel('Chat name').fill('Revenue review');
+    await dialog.getByLabel('Report week').selectOption('week');
+    await dialog.getByLabel('Channel').selectOption('all');
+    await btn('Start chat').tap();
+    await page.getByRole('heading', { name: 'Revenue review' }).waitFor();
+    assert.equal(await answers.count(), 1);
+    await input.fill('How many orders?');
+    await btn('Send').tap();
+    await answers.nth(1).waitFor();
+    assert.match(await answers.nth(1).textContent(), /47 orders/);
+    await input.fill('What about Retail?');
+    await selectChat('Online store');
+    assert.equal(await input.inputValue(), '');
+    await page.reload();
+    await selectChat('Revenue review');
+    assert.equal(await input.inputValue(), 'What about Retail?');
+    await input.press('Enter');
+    await answers.nth(2).waitFor();
+    assert.match(await answers.nth(2).textContent(), /19 orders/);
+    await page.reload();
+    await btn('And last week?').tap();
+    await answers.nth(3).waitFor();
+    assert.match(await answers.nth(3).textContent(), /17 orders/);
+    assert.equal(await answers.nth(3).getByRole('link').getAttribute('href'), 'sales.html?period=prior&channel=retail#orders');
+    assert.equal(await input.inputValue(), '');
+
+    const history = page.locator('.analyst-history');
+    const atBottom = () => page.waitForFunction(() => {
+      const feed = document.querySelector('.analyst-history');
+      return feed.scrollHeight - feed.clientHeight - feed.scrollTop < 2;
+    });
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await atBottom();
+    await page.setViewportSize({ width: 320, height: 620 });
+    await atBottom();
+    await history.evaluate(feed => new Promise(resolve => {
+      feed.addEventListener('scroll', () => resolve(), { once: true });
+      feed.scrollTop = 0;
+    }));
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.waitForFunction(() => document.querySelector('.analyst-history').clientWidth > 500);
+    assert.equal(await history.evaluate(feed => feed.scrollTop), 0, 'Reading older replies survives a resize');
+    await btn('Edit chat').click();
+    await dialog.getByLabel('Chat name').fill('Quarterly review');
+    await btn('Save changes').click();
+    await page.goto(`${base}/blank.html`);
+    await btn('Open command palette').click();
+    await page.getByRole('combobox', { name: 'Search workspace' }).fill('Quarterly review');
+    await page.locator('[data-group="Analyst"]').click();
+    await answers.nth(3).waitFor();
+    await btn('Edit chat').click();
+    await btn('Delete chat').click();
+    await btn('Keep chat').click();
+    await btn('Delete chat').click();
+    await btn('Delete chat').click();
+    await dialog.waitFor({ state: 'hidden' });
+    await page.reload();
+    await answers.first().waitFor();
+    assert.equal(await page.locator('[data-chat-id]').filter({ hasText: 'Quarterly review' }).count(), 0);
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
 }

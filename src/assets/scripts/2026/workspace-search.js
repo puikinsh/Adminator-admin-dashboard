@@ -1,3 +1,4 @@
+import { conversationUrl, readConversations } from './analyst-store.js';
 import { CATEGORIES, readEvents } from './calendar-store.js';
 import { chatHref } from './chat-members.js';
 import { readChats } from './chat-store.js';
@@ -97,6 +98,12 @@ export function searchWorkspace(query) {
     add('Events', {
       label: event.title, detail: `${event.start.replace('T', ' ')} · ${CATEGORIES[event.category]}`,
       href: `calendar.html?event=${event.id}`,
+    });
+  }
+  for (const chat of readConversations()) {
+    add('Analyst', {
+      label: chat.name, detail: 'AI sales analyst', href: conversationUrl(chat),
+      messages: chat.turns.map(turn => turn.question),
     });
   }
   for (const order of orders) add('Orders', order);

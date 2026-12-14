@@ -30,7 +30,7 @@ const PANEL_HTML = `
       <input class="palette-input" type="search" placeholder="Search workspace" enterkeyhint="go" role="combobox" aria-label="Search workspace" aria-autocomplete="list" aria-describedby="palette-scope" aria-expanded="true" aria-controls="palette-results" autocomplete="off" spellcheck="false">
       <button type="button" class="palette-esc" aria-label="Close search">esc</button>
     </div>
-    <p id="palette-scope" class="palette-scope">Pages, actions, orders, mail, chat, members, tasks and events</p>
+    <p id="palette-scope" class="palette-scope">Pages, actions, orders, mail, chat, analyst conversations, members, tasks and events</p>
     <div id="palette-results" class="palette-results" role="listbox" aria-label="Search results"></div>
     <p class="palette-empty" role="status"></p>
     <p class="palette-status" role="status"></p>
@@ -56,7 +56,7 @@ let currentPage;
 let searchTimer;
 let searchVersion = 0;
 let submitWhenReady = false;
-const groupIcons = { Orders: 'sales', Mail: 'email', Chat: 'chat', Members: 'workspace', Events: 'calendar' };
+const groupIcons = { Analyst: 'analyst', Orders: 'sales', Mail: 'email', Chat: 'chat', Members: 'workspace', Events: 'calendar' };
 const pinPrefix = 'adminator-palette-pin:';
 const pins = new Set();
 

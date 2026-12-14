@@ -35,7 +35,7 @@
   </tr>
   <tr>
     <td align="center"><img src="screenshots/adminator-2026-forms.png" alt="Forms"><br><strong>Forms</strong> — profile settings and drafts</td>
-    <td align="center"><img src="screenshots/adminator-2026-datatable.png" alt="Data Table"><br><strong>Data Table</strong> — sort, filter, paginate</td>
+    <td align="center"><img src="screenshots/adminator-2026-datatable.png" alt="Data Table"><br><strong>Data Table</strong> — save and share member views</td>
     <td align="center"><img src="screenshots/adminator-2026-signin.png" alt="Sign In"><br><strong>Sign In</strong> — browser-local demo accounts</td>
   </tr>
 </table>
@@ -182,7 +182,7 @@ Start with the sample data in a fresh browser profile after [starting the dev se
 
 1. **Make a morning view.** Open [Customize](http://localhost:4000/index.html#customize), check **Save as new layout** and enter `Morning review`. Under **Add widgets**, select **AI spending** and **Unread mail**. Leave both at **Half** and choose **Save layout**.
 2. **Check the result.** Scroll to the bottom. The two widgets share a row on wide screens and stack on phones. Reload, then use **Dashboard layout** beside the date to switch between **Overview** and **Morning review**. Your original layout is intact.
-3. **Investigate an order.** Open Search in the top bar or press **⌘K** or **Ctrl+K**. Search for `ORD-10522` and choose the result under **Orders**. The report opens on **Prior week** with the **Felt desk mat** order expanded. Scroll up to **Daily revenue**, choose **Explain this chart** and follow **View contributing orders** to check the figures behind the explanation.
+3. **Investigate an order.** Open Search in the top bar or press **⌘K** or **Ctrl+K**. Search for `ORD-10522` and choose the result under **Orders**. The report opens on the prior week (Nov 23 – Nov 29) with the **Felt desk mat** order expanded. Scroll up to **Daily revenue**, choose **Explain this chart** and follow **View contributing orders** to check the figures behind the explanation.
 4. **Resume a reply.** In the same top bar, search for `Dependency bump merged` and open the **Mail** result. Choose **Reply**, type a note and choose **Save & close**. Choose **Back to list**, open **Drafts** and select the same subject. Choose **Send**, then reload **Sent** to see your reply.
 
 For more options, see [dashboard layouts](#dashboard-layouts), [workspace search](#workspace-search-and-pinned-pages) and [Inbox and Compose](#inbox-and-compose).
@@ -277,7 +277,7 @@ Dashboard pages share a sidebar, topbar, footer, and theme. Authentication and e
 | ----------------- | -------------------------------------------------------------------- |
 | Dashboard         | Named layouts with nine widgets including KPIs, tasks, AI spending and unread mail |
 | Sales report      | Compare weekly revenue, explore orders by day and channel, save a view, export filtered CSV |
-| AI sales analyst  | Ask about a report from its chart or the full-page analyst and open the contributing orders |
+| AI sales analyst  | Keep report conversations and drafts, ask follow-ups and inspect supporting orders |
 | Email             | Responsive thread reader with search, drafts, Sent, and archive    |
 | Calendar          | Create, edit, filter, and delete events in FullCalendar day, week, month, and agenda views           |
 | Chat              | Direct messages from the workspace directory, saved drafts, and conversation history              |
@@ -287,7 +287,7 @@ Dashboard pages share a sidebar, topbar, footer, and theme. Authentication and e
 | UI Elements       | Keyboard-accessible tabs, disclosures, tooltips, and a confirmation dialog with undo |
 | Buttons           | Button playground with live preview, loading state and copyable HTML       |
 | Basic Table       | Searchable, sortable orders, CSV export and server status                  |
-| Data Table        | Shared member directory with search, filters, sorting, selection, and CSV export |
+| Data Table        | Member directory with saved views, share links, configurable columns, bulk role edits and CSV export |
 | AI usage & costs  | Filter sample spend, requests, and tokens by period and model, and set a monthly budget |
 | Automations       | Evaluate usage rules, inspect run history, and acknowledge flagged results |
 | Members & settings | Workspace preferences, invitations, access changes, and activity history |
@@ -337,7 +337,7 @@ Under **Site visits**, select a region to open its cities in Vector Maps. Change
 
 ### Workspace search and pinned pages
 
-Use the [topbar Search button](screenshots/adminator-2026-workspace-search.png), **⌘K**, **Ctrl+K**, or **/** outside an input. Start typing to find pages and actions. Two or more characters also search workspace members, chat messages, mail, calendar events, tasks, and current or prior week sales orders. Try `ORD-10522` to open an expanded order, `Sara Kim` for several kinds of results, or `Customize dashboard` to edit your layout from another page. Choose a result with the arrow keys and Enter or tap it directly. Escape returns to the previous control. Record results are limited to four per group and exclude drafts. Searches run locally.
+Use the [topbar Search button](screenshots/adminator-2026-workspace-search.png), **⌘K**, **Ctrl+K**, or **/** outside an input. Start typing to find pages and actions. Two or more characters also search workspace members, chat messages, analyst chat names and submitted questions, mail, calendar events, tasks, and current or prior week sales orders. Try `ORD-10522` to open an expanded order, `Sara Kim` for several kinds of results, or `Customize dashboard` to edit your layout from another page. Choose a result with the arrow keys and Enter or tap it directly. Escape returns to the previous control. Record results are limited to four per group and exclude drafts. Searches run locally.
 
 Open Search from a dashboard page and choose **Pin this page**. Your pinned pages appear first when the search field is empty. Return to a pinned page and choose **Unpin this page** to remove it. Pins are saved in this browser.
 
@@ -382,6 +382,14 @@ Open `workspace.html` to try managing a team. Invite a member, change a role, or
 
 ![Workspace member directory](screenshots/adminator-2026-workspace.png)
 
+### Data Table views and bulk edits
+
+On **Data Table**, pick a preset such as **Active admins** or use search, role and status to filter members. Sort by a column heading, set the page size and open **Columns** to choose which details to show. Choose **Save view** and give it a name. Reopen it from **Table view** in this browser. **Delete view** removes a saved view and leaves the members intact.
+
+**Share view** shows a link you can review before copying. The URL includes the search text, filters, sort order, columns and page size. Anyone opening the link sees matching members from their own workspace. The link leaves out the saved name and row selections.
+
+Select members across pages and choose **Change role**. Review the names and current roles before choosing **Apply role**. Owners are excluded. Open **Members & settings** to see each change in the activity log. **Export CSV** includes selected members, or all matches if none are selected. It respects the optional columns and always includes ID, name and email.
+
 ### Sales report and analyst
 
 Open **Sales report** from the dashboard or command palette. Set a period and channel, then select a day on the chart to see its orders. **Explain this chart** opens an analyst with those filters. Each supported answer links to the orders behind it. The dashboard's sales card is rendered at build time from the same sample data.
@@ -393,7 +401,23 @@ Open **Sales report** from the dashboard or command palette. Set a period and ch
   </tr>
 </table>
 
-The local demo answers questions about revenue changes, leading channels, order count, and average order value. Filters are shareable in the URL. **Save view** remembers one selection in this browser.
+Share the report URL to share filters. **Save view** remembers one report selection in this browser.
+
+#### Analyst conversations
+
+Open **AI sales analyst** and select **Weekly sales**. On a phone, use **Chats** to see the list. Try the following questions in order in the local demo.
+
+| Ask | Check the result |
+| --- | --- |
+| `How many orders?` | The Nov 30 – Dec 6 sample report has 47 orders. |
+| `What about Retail?` | The same week has 19 retail orders. |
+| `And last week?` | The previous week has 17 retail orders. Follow **View contributing orders** to inspect them. |
+
+Each answer keeps its own evidence link. Choose a bar in the briefing to open that day's orders. You can also ask for the leading channel, average order value, best sales day or an exact order ID in the current selection.
+
+**New chat** starts a separate conversation for a week, channel and optional day. Give it a name or use the suggested one. Use the pencil beside its title to rename or delete it. Questions, answers and unfinished drafts stay in the current browser on this origin. Switch chats or reload to resume. **Stop** interrupts an answer and **Retry** reuses its question.
+
+From **Sales report**, choose **Explain this chart** and start a question. **Full page** opens the same conversation with your draft intact. Use **Search** to find a chat by its name or a submitted question. Unsent drafts stay out of search.
 
 #### Optional model connection
 
@@ -404,7 +428,7 @@ npm run build
 npm run preview -- --analyst
 ```
 
-Open the loopback address printed by the server. Submitted questions and aggregate sales figures go to the model. The adapter computes the figures from the selected sample orders on the server. The initial briefing is computed locally in both modes. Model requests use your provider account.
+Open the loopback address printed by the server. Each request sends the current question and report aggregates to the model. The adapter does not send prior turns or unsent drafts. The follow-up examples above use the local demo. The adapter computes the figures from the selected sample orders on the server. The initial briefing is computed locally in both modes. Model requests use your provider account.
 
 For another backend, add `<meta name="adminator-analyst-endpoint" content="/api/sales-analyst">` to the pages that host the analyst (dashboard, report, and analyst). The client posts JSON with `question`, `filters` (period, channel, day), and a numeric `summary`, and expects `{"answer":"plain text"}`. Use a same-origin route on your authenticated backend and compute its report from data the caller can access. The included [adapter](scripts/sales-analyst.mjs) is for loopback development.
 
@@ -423,6 +447,8 @@ src/
     │   ├── sales-data.mjs        # shared orders and report totals
     │   ├── sales-report.js      # filters, chart drill-down and CSV
     │   ├── analyst.js           # sales analyst page and side panel
+    │   ├── analyst-store.js     # browser-local conversations and drafts
+    │   ├── member-views.js      # member view settings and share links
     │   ├── charts.js            # Chart.js seeds, theme-aware
     │   ├── calendar.js          # FullCalendar 7, theme-aware
     │   ├── office-map.js        # office directory and Google Maps links

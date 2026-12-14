@@ -48,6 +48,7 @@
 }
 .md-table th button { display: inline-flex; gap: 4px; align-items: center; }
 .md-table th [aria-hidden] { color: var(--primary); }
+.md-table .md-short, .md-table th [aria-hidden]:empty { display: none; }
 .md-table td { border-bottom: 1px solid var(--border-soft); font-size: 13px; }
 .md-table td.md-date-col { white-space: nowrap; color: var(--t-muted); }
 .md-table tbody tr:hover { background: var(--bg-hover); }
@@ -175,4 +176,153 @@
   margin: 14px;
   box-shadow: none;
   border: 2px solid var(--primary);
+}
+
+// Table views are local to the Data Table example. The embedded workspace
+// directory keeps its compact controls and original column breakpoints.
+.md-views, .md-picker, .md-bulk {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.md-views { padding: 0 24px 12px; }
+.md-picker { min-width: 0; flex: 0 1 270px; }
+.md-picker .select {
+  min-width: 0;
+  text-overflow: ellipsis;
+  font-weight: 600;
+  color: var(--primary);
+  border-color: var(--primary-ring);
+  background-color: var(--primary-soft);
+}
+.md-picker option, .md-picker optgroup { background: var(--bg-card); color: var(--t-base); }
+.md-picker [data-delete-view] { flex: none; padding: 10px; }
+.md-picker [data-delete-view]:hover { color: var(--danger); border-color: currentcolor; }
+.md-views [data-columns] { margin-left: auto; }
+.md-views .btn { justify-content: center; }
+.md-bulk {
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  padding: 10px 24px;
+  font-size: 13px;
+}
+.md-bulk .btn { padding: 6px 12px; font-size: 12px; }
+.md-bulk .card-action { margin-left: auto; }
+.md-column-list { display: grid; gap: 6px; }
+.md-column {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--bg-hover);
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.md-column:has(:checked) { background: var(--primary-soft); color: var(--primary); }
+.md-column input { accent-color: var(--primary); width: 16px; height: 16px; margin: 0; }
+.md-review {
+  overflow-y: auto;
+  max-height: min(28vh, 220px);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.md-review li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 9px 12px;
+  gap: 8px;
+  font-size: 13px;
+}
+.md-review li + li { border-top: 1px solid var(--border-soft); }
+.md-review strong { font-weight: 550; overflow-wrap: anywhere; }
+.md-review span { color: var(--t-muted); font-size: 12px; }
+.md-review:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+[data-directory-demo] {
+  .md-search { max-width: none; }
+  .md-message, .md-intro, .md-department-col { overflow-wrap: anywhere; }
+  .md-actions, .md-form-actions { flex-wrap: wrap; }
+  .md-bulk:not([hidden]) + .md-message:not(:empty) { padding-block-start: 10px; }
+  .md-select-cell input { width: 17px; height: 17px; }
+}
+
+@include page-layout.compact(47rem, 1100px) {
+  // Retain every chosen column in narrow views, with metadata below the
+  // identity and all visible headings available as compact sort controls.
+  [data-directory-demo] {
+    .md-table, .md-table thead, .md-table tbody { display: block; }
+    .md-table tr {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      padding: 12px 24px;
+      border-bottom: 1px solid var(--border-soft);
+    }
+    .md-table thead tr { padding-block: 6px; background: var(--bg-muted); }
+    .md-table tr > th, .md-table tr > td {
+      display: block;
+      padding: 0;
+      border: 0;
+      min-width: 0;
+    }
+    .md-table th button { padding-block: 7px; }
+    .md-table th:not([aria-sort="none"]) button { color: var(--primary); }
+    .md-table td { color: var(--t-muted); font-size: 12px; }
+    .md-select-cell { width: 17px; }
+    .md-person-cell { flex: 1 1 calc(100% - 29px); }
+    .md-person-cell + td { margin-left: 29px; }
+    .md-date-col { margin-left: auto; }
+  }
+}
+
+@include page-layout.compact(41rem, 910px) {
+  .md-views {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .md-picker { grid-column: 1 / -1; }
+  .md-views [data-columns] { margin-left: 0; }
+}
+
+@include page-layout.compact(36rem, 760px) {
+  .md-views, .md-bulk, [data-directory-demo] .md-message { padding-inline: 16px; }
+  [data-directory-demo] .md-table tr { padding-inline: 16px; }
+  [data-directory-demo] .md-toolbar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  [data-directory-demo] .md-search { grid-column: 1 / -1; }
+  [data-directory-demo] .md-toolbar .select { min-width: 0; }
+}
+
+@include page-layout.compact(29rem, 560px) {
+  .md-views .btn { padding: 9px 6px; gap: 5px; font-size: 12px; }
+  .md-picker [data-delete-view] { width: 36px; }
+  [data-directory-demo] {
+    .md-table tr { column-gap: 9px; }
+    .md-person-cell { flex-basis: calc(100% - 26px); }
+    .md-person-cell + td { margin-left: 0; }
+    .md-table td { font-size: 11px; }
+    .md-bulk { font-size: 12px; }
+    .md-header .md-actions { width: 100%; }
+    .md-header .btn { flex: auto; justify-content: center; }
+  }
+}
+
+@include page-layout.compact(22rem, 390px) {
+  .md-views > .btn svg, [data-directory-demo] .md-header .btn svg { display: none; }
+  [data-directory-demo] {
+    .md-table thead tr { column-gap: 6px; justify-content: space-between; }
+    .md-table th button { gap: 1px; }
+    .md-table .md-full { display: none; }
+    .md-table .md-short { display: inline; }
+    .md-table th.md-date-col { margin-left: 0; }
+  }
+  .md-views { gap: 6px; }
+  .md-bulk .card-action { margin-left: 0; }
+  [data-directory-demo] .md-header .btn { padding-inline: 6px; }
+  [data-directory-demo] .md-form-actions .btn { padding-inline: 10px; font-size: 12px; }
 }

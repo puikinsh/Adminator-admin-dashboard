@@ -3,7 +3,7 @@ import { readdir, mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { checkResponsiveLayouts } from './responsive-smoke.mjs';
 import { startPreview } from './preview.mjs';
-import { checkAnalystConversation, checkDashboardSalesLinks, checkSalesWorkflow } from './sales-smoke.mjs';
+import { checkAnalystConversation, checkAnalystWorkspace, checkDashboardSalesLinks, checkSalesWorkflow } from './sales-smoke.mjs';
 import { checkCalendar, checkChat } from './communications-smoke.mjs';
 import { checkPagePins } from './page-pins-smoke.mjs';
 import { checkDashboardLayouts } from './dashboard-layout-smoke.mjs';
@@ -19,7 +19,7 @@ import { checkErrorRecovery, checkRecoveryWithoutJavaScript } from './error-smok
 import { checkPageStarter } from './page-starter-smoke.mjs';
 import { checkMail } from './mail-smoke.mjs';
 import { checkOperations } from './operations-smoke.mjs';
-import { checkWorkspace } from './workspace-smoke.mjs';
+import { checkTableViews, checkWorkspace } from './workspace-smoke.mjs';
 
 const pages = (await readdir(new URL('../src/', import.meta.url))).filter(f => f.endsWith('.html'));
 assert(pages.length > 0, 'Expected page templates in src/');
@@ -212,6 +212,8 @@ try {
   }
   await checkDashboardLayouts(browser, base);
   await checkWorkspaceSearch(browser, base);
+  await checkAnalystWorkspace(browser, base);
+  await checkTableViews(browser, base);
   await checkResponsiveLayouts(browser, base, pages);
   console.log(`Browser checks passed: ${count} page/theme/viewport combinations.`);
 } finally {

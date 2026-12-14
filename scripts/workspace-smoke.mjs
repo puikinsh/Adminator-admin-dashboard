@@ -70,3 +70,68 @@ export async function checkWorkspace(page, base) {
   await profile.getByText('Active', { exact: true }).waitFor();
   await profile.getByRole('button', { name: 'Close dialog' }).click();
 }
+
+export async function checkTableViews(browser, base) {
+  const desktop = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  // Open the shared URL without the creator's saved views or member selection.
+  const phone = await browser.newPage({ viewport: { width: 375, height: 812 }, hasTouch: true, colorScheme: 'dark' });
+  const errors = [];
+  const view = desktop.getByRole('combobox', { name: 'Table view' });
+  const dialog = name => desktop.getByRole('dialog', { name });
+  const table = page => page.getByRole('table', { name: 'Workspace members' });
+  const selectPage = page => table(page).getByLabel('Select all members on this page');
+  const saved = 'Northwind editors';
+  try {
+    for (const page of [desktop, phone]) {
+      page.on('pageerror', error => errors.push(error.message));
+      await page.route('**/*', route => new URL(route.request().url()).origin === base ? route.continue() : route.abort());
+    }
+    await desktop.goto(`${base}/datatable.html`);
+    await desktop.getByLabel('Search members').fill('northwind.com');
+    await desktop.getByLabel('Filter by role').selectOption('editor');
+    await desktop.getByLabel('Filter by status').selectOption('active');
+    await table(desktop).getByRole('button', { name: 'Member', exact: true }).click();
+    await desktop.getByRole('button', { name: 'Columns', exact: true }).click();
+    await dialog('Columns').getByLabel('Department').uncheck();
+    await dialog('Columns').getByRole('button', { name: 'Apply columns' }).click();
+    await desktop.getByRole('button', { name: 'Save view' }).click();
+    await dialog('Save view').getByLabel('View name').fill(saved);
+    await dialog('Save view').getByRole('button', { name: 'Save view' }).click();
+    await dialog('Save view').waitFor({ state: 'hidden' });
+    await desktop.reload();
+    assert.equal(await view.locator('option:checked').textContent(), saved);
+    await view.selectOption({ label: 'All members' });
+    await table(desktop).getByRole('columnheader', { name: 'Department' }).waitFor();
+    await view.selectOption({ label: saved });
+    assert(await table(desktop).getByRole('columnheader', { name: 'Department' }).isHidden());
+    await selectPage(desktop).check();
+    await desktop.getByRole('button', { name: 'Share view' }).click();
+    const url = new URL(await dialog('Share view').getByLabel('View link').inputValue());
+    assert.equal(url.origin, base);
+    await phone.goto(url.href);
+    await table(phone).waitFor();
+    assert.equal(await phone.getByLabel('Search members').inputValue(), 'northwind.com');
+    assert.equal(await phone.getByLabel('Filter by role').inputValue(), 'editor');
+    assert.equal(await phone.getByLabel('Filter by status').inputValue(), 'active');
+    assert.deepEqual(await table(phone).locator('tbody .md-identity strong').allTextContents(), ['Mira Doe', 'Iris Larsen']);
+    assert(await table(phone).getByRole('columnheader', { name: 'Department' }).isHidden());
+    assert.equal(await table(phone).locator('tbody input:checked').count(), 0);
+
+    await selectPage(phone).check();
+    await phone.getByRole('button', { name: 'Change role' }).tap();
+    const bulk = phone.getByRole('dialog', { name: 'Change role' });
+    await bulk.getByLabel('New role').selectOption('viewer');
+    assert(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    assert(await bulk.evaluate(el => el.scrollWidth <= el.clientWidth));
+    await bulk.getByRole('button', { name: 'Apply role' }).tap();
+    await phone.getByText('No matching members', { exact: true }).waitFor();
+    await phone.goto(`${base}/workspace.html#members`);
+    await phone.getByLabel('Filter by role').selectOption('viewer');
+    for (const name of ['Mira Doe', 'Iris Larsen']) {
+      await table(phone).getByRole('button', { name: `View profile for ${name}` }).waitFor();
+    }
+    assert.deepEqual(errors, []);
+  } finally {
+    await Promise.all([desktop.close(), phone.close()]);
+  }
+}

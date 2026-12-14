@@ -104,12 +104,16 @@ export function subscribeWorkspace(listener) {
   };
 }
 
-function commit(state, type, description, memberId = null) {
+function recordActivity(state, type, description, memberId = null) {
   const id = Array.from(crypto.getRandomValues(new Uint32Array(2)), part => part.toString(16)).join('-');
   state.activity.unshift({
     id, at: new Date().toISOString(), actor: currentUser, type,
     message: `${currentUser} ${description}.`, memberId,
   });
+}
+
+function commit(state, ...event) {
+  if (event.length) recordActivity(state, ...event);
   snapshot = JSON.stringify(state);
   try {
     window.localStorage.setItem(storageKey, snapshot);
@@ -161,13 +165,22 @@ export function cancelInvitation(id) {
 }
 
 export function changeMemberRole(id, role) {
+  return changeMemberRoles([id], role);
+}
+
+export function changeMemberRoles(ids, role) {
   const state = readWorkspace();
-  const member = editableMember(state, id);
   checkRole(role);
-  if (member.role === role) return state;
-  const previous = member.role;
-  member.role = role;
-  return commit(state, 'role', `changed ${member.name}’s role from ${previous} to ${role}`, id);
+  // Validate the entire selection before recording any changes. Notify the
+  // directory and activity feed only once, even for a multi-page selection.
+  const members = [...new Set(ids)].map(id => editableMember(state, id))
+    .filter(member => member.role !== role);
+  if (!members.length) return state;
+  for (const member of members) {
+    recordActivity(state, 'role', `changed ${member.name}’s role from ${member.role} to ${role}`, member.id);
+    member.role = role;
+  }
+  return commit(state);
 }
 
 export function setMemberStatus(id, status) {
