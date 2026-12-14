@@ -89,6 +89,11 @@
 :root {
   --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --font-display: 'Inter Tight', 'Inter', sans-serif;
+  --code-bg: #10192C;
+  --code-text: #E4ECFC;
+  --code-key: #9DC5FF;
+  --code-string: #89E2C3;
+  --code-number: #FFD58B;
 }
 
 :root[data-font="system"] {

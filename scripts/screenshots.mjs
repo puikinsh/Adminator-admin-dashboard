@@ -34,6 +34,8 @@ const SHOTS = [
   { slug: 'usage',           path: '/usage.html',       viewport: { width: 1920, height: 1000 } },
   { slug: 'automations',     path: '/automations.html', viewport: { width: 1440, height: 900 }, dark: true },
   { slug: 'theme',          path: '/theme.html', viewport: { width: 1440, height: 1010 } },
+  { slug: 'templates',      path: '/templates.html', viewport: { width: 1440, height: 1060 } },
+  { slug: 'api-adapters',   path: '/api-adapters.html?resource=members&source=http&role=viewer', viewport: { width: 1440, height: 1010 }, dark: true },
   { slug: 'billing',        path: '/billing.html', viewport: { width: 1440, height: 1010 }, dark: true },
   { slug: 'projects',       path: '/projects.html', viewport: { width: 1440, height: 980 } },
   { slug: 'timeline',       path: '/projects.html?view=timeline', viewport: { width: 1440, height: 1030 }, dark: true },
@@ -79,6 +81,9 @@ async function capture(browser, shot) {
   process.stdout.write(`  → ${url}${shot.dark ? ' (dark)' : ''} ... `);
 
   await page.goto(url, { waitUntil: 'networkidle', timeout: 30000 });
+  if (shot.slug === 'templates' || shot.slug === 'api-adapters') {
+    await page.locator('[data-dev-view][data-load-state="success"]').waitFor();
+  }
   if (shot.slug === 'theme') {
     await page.locator('[data-theme-page][data-ready="true"]').waitFor();
     await page.getByRole('button', { name: 'Violet' }).click();

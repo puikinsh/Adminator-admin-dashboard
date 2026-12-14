@@ -1,4 +1,4 @@
-import { appearance } from './appearance.mjs';
+import { escapeHtml, pageShell } from './page-shell.mjs';
 
 export const DRAFT_KEY = 'adminator-page-starter-v1';
 
@@ -56,30 +56,25 @@ export function saveDraft({ title, sections }) {
   }
 }
 
-const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
-function escape(value) {
-  return value.replace(/[&<>"']/g, character => entities[character]);
-}
-
 function exportSection(section, index) {
   const { type, title } = section;
   const heading = title.trim() || starterSections[type].title;
   let content;
   if (type === 'metric') {
-    content = `              <div class="kpi-value">${escape(section.value)}</div>`;
-    if (section.detail) content += `\n              <p class="hero-sub">${escape(section.detail)}</p>`;
+    content = `              <div class="kpi-value">${escapeHtml(section.value)}</div>`;
+    if (section.detail) content += `\n              <p class="hero-sub">${escapeHtml(section.detail)}</p>`;
   } else if (type === 'note') {
-    content = `              <p style="white-space: pre-wrap">${escape(section.body)}</p>`;
+    content = `              <p style="white-space: pre-wrap">${escapeHtml(section.body)}</p>`;
   } else {
     const entries = section.items.filter(item => item.trim()).map(item =>
-      `                <label class="todo-item"><input class="todo-check" type="checkbox"><span class="todo-text">${escape(item)}</span></label>`
+      `                <label class="todo-item"><input class="todo-check" type="checkbox"><span class="todo-text">${escapeHtml(item)}</span></label>`
     );
     content = ['              <div class="todo-list">', ...entries, '              </div>'].join('\n');
   }
   const headingId = `section-${index + 1}-title`;
   return `            <section class="card col-6" aria-labelledby="${headingId}">
               <header class="card-head">
-                <h2 class="card-title" style="max-width: 100%" id="${headingId}">${escape(heading)}</h2>
+                <h2 class="card-title" style="max-width: 100%" id="${headingId}">${escapeHtml(heading)}</h2>
               </header>
 ${content}
             </section>`;
@@ -91,35 +86,11 @@ export function exportPage(draft) {
     .replace(/[^a-z0-9]+/g, '-').slice(0, 64).replace(/^-|-$/g, '') || 'dashboard';
   const pageKey = `page-${slug}`;
   const sections = draft.sections.map(exportSection).join('\n\n');
-  const html = `<!DOCTYPE html>
-<html lang="en" data-theme="light">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Inter+Tight:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
-    <title>${escape(title)} · Adminator</title>
-    <script>(${appearance})().apply()</script>
-  </head>
-  <body data-active="${pageKey}" data-crumbs="Pages | ${escape(title.replaceAll('|', '·'))}">
-    <div class="shell">
-      <div data-shell-sidebar></div>
-      <div class="main">
-        <div data-shell-topbar><a class="btn btn--ghost" href="index.html">Back to dashboard</a></div>
-        <main class="content" style="overflow-wrap: anywhere">
-          <header class="hero">
-            <h1 class="hero-title">${escape(title)}</h1>
+  const html = pageShell(pageKey, title, `          <header class="hero">
+            <h1 class="hero-title">${escapeHtml(title)}</h1>
           </header>
           <div class="grid">
 ${sections || '            <!-- Add dashboard sections here. -->'}
-          </div>
-        </main>
-        <div data-shell-footer></div>
-      </div>
-    </div>
-  </body>
-</html>
-`;
+          </div>`);
   return { filename: `${pageKey}.html`, html };
 }

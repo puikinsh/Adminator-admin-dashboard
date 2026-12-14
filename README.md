@@ -9,7 +9,7 @@
 [![No jQuery](https://img.shields.io/badge/jQuery-free-success.svg)](#tech-stack)
 [![Dark mode](https://img.shields.io/badge/dark%20mode-ready-5a0fc8.svg)](#theming)
 
-**Adminator 4** is a vanilla-JS dashboard template with 26 pages. Customize the theme, manage subscriptions and projects, turn messages into tasks and events, and explore sales with a built-in analyst. The demos run locally without an API key.
+**Adminator 4** is a vanilla-JS dashboard template with 28 pages. Generate pages from workspace or HTTP data, customize the theme, manage subscriptions and projects, turn messages into tasks and events, and explore sales with a built-in analyst. The demos run locally without an API key.
 
 > **Heads up — v4.0.0 is a ground-up rewrite.** New design system, new shell architecture, Bootstrap removed. If you prefer the previous design, the v3 codebase lives on the [`legacy-v3`](https://github.com/puikinsh/Adminator-admin-dashboard/tree/legacy-v3) branch and will continue to receive security updates.
 
@@ -116,6 +116,7 @@ Need advanced features, dedicated support, and production-ready code? Explore ou
 - [What's New in v4.0.0](#whats-new-in-v400)
 - [Quick Start](#quick-start)
 - [Pages Included](#pages-included)
+- [Page templates and API adapters](#page-templates-and-api-adapters)
 - [Architecture](#architecture)
 - [Theming](#theming)
 - [Tech Stack](#tech-stack)
@@ -186,6 +187,7 @@ Start with the sample data in a fresh browser profile after [starting the dev se
 4. **Resume a reply.** In the same top bar, search for `Dependency bump merged` and open the **Mail** result. Choose **Reply**, type a note and choose **Save & close**. Choose **Back to list**, open **Drafts** and select the same subject. Choose **Send**, then reload **Sent** to see your reply.
 5. **Try a new brand.** In [Theme customizer](http://localhost:4000/theme.html), choose **Violet** and the **Ink** sidebar. Export the theme, reset it and import the file. Open **Billing** to see how the colors carry over.
 6. **Check a subscription change.** In [Billing](http://localhost:4000/billing.html), choose **Change plan → Annual → Choose Business**. Review the unused time credit before confirming. Open the new invoice, then follow **View AI usage** to see the higher request limit. This changes only the local demo.
+7. **Preview an API response.** In [API adapters](http://localhost:4000/api-adapters.html), choose **Members**, **Viewer** and **Access denied**. Select **Load live data** and then **Open template**. Switch to **Manager** to export the filtered directory.
 
 For more options, see [dashboard layouts](#dashboard-layouts), [workspace search](#workspace-search-and-pinned-pages), [Inbox and Compose](#inbox-and-compose), [theming](#theming) and [plans and billing](#plans-and-billing).
 
@@ -282,6 +284,8 @@ Dashboard pages share a sidebar, topbar, footer, and theme. Authentication and e
 | AI sales analyst  | Keep report conversations and drafts, ask follow-ups and inspect supporting orders |
 | Theme customizer  | Live color, typography, sidebar and density controls with portable JSON settings |
 | Billing           | Subscription plans, renewal controls, usage limits and printable invoice history |
+| Page templates    | Preview and generate an order overview, task tracker or team directory |
+| API adapters      | Inspect workspace and HTTP responses, preview access and error states and copy JavaScript |
 | Projects          | Kanban boards, interactive timelines, assignments, milestone tracking and calendar deadlines |
 | Email             | Responsive thread reader with search, drafts, Sent, and archive    |
 | Calendar          | Create, edit, filter, and delete events in FullCalendar day, week, month, and agenda views           |
@@ -466,6 +470,58 @@ Open the loopback address printed by the server. Each request sends the current 
 
 For another backend, add `<meta name="adminator-analyst-endpoint" content="/api/sales-analyst">` to the pages that host the analyst (dashboard, report, and analyst). The client posts JSON with `question`, `filters` (period, channel, day), and a numeric `summary`, and expects `{"answer":"plain text"}`. Use a same-origin route on your authenticated backend and compute its report from data the caller can access. The included [adapter](scripts/sales-analyst.mjs) is for loopback development.
 
+## Page templates and API adapters
+
+### Generate a page
+
+Open [**Developers → Page templates**](screenshots/adminator-2026-templates.png). Choose **Order overview**, **Task tracker** or **Team directory**. Search and filter the preview to see the totals change. **Manager** can download every matching row as CSV, including rows on other pages. **Viewer** hides the export button.
+
+Select **Use template**, enter a title and slug, then copy the command into a terminal at the project root. For example, this creates a read-only directory using HTTP data.
+
+```sh
+npm run create:page -- team-health --template members --source http --role viewer --title "Team health"
+```
+
+The generator writes `src/team-health.html` and registers it in [src/custom-pages.json](src/custom-pages.json). Restart `npm start` or rebuild. Open `team-health.html` from the sidebar or search for **Team health** with **⌘K** or **Ctrl+K**. The generator refuses to overwrite an existing file or registration.
+
+- **Defaults** are `--template orders`, `--source workspace` and `--role manager`. The slug supplies the title when you omit `--title`. Run `npm run create:page -- --help` for the available options.
+- **Manual setup** works with **Download HTML** or **Copy HTML**. Save the source file under `src/`, append the displayed object to the array in `src/custom-pages.json` and rebuild. The downloaded file uses the Adminator build for styles and scripts. It contains no sample records.
+- **Removal** requires deleting the generated HTML file and its matching manifest entry, then restarting the dev server or rebuilding.
+
+### Connect your data
+
+In [**Developers → API adapters**](screenshots/adminator-2026-api-adapters.png), choose a resource and source. **Workspace** reads the current sales report, project and personal tasks, or member directory. **HTTP JSON** fetches sample files from [src/api/](src/api/). Both adapters expose `list(resource, { signal })` and resolve to an array of validated records. The inspector shows the normalized response and a JavaScript example for the selection. **Loading**, **Empty**, **Server error** and **Access denied** simulate states without a request. **Run request** returns to live data.
+
+On a generated page, set `data-source="http"` and change `data-base-url="./api/"` to your same-origin directory. For example, this mount requests `GET /service/v1/tasks.json` when the page loads or the user selects **Refresh**.
+
+```html
+<div data-resource-page data-resource="tasks" data-source="http"
+     data-base-url="/service/v1/" data-role="viewer"></div>
+```
+
+Return an object with an `items` array. Use `{"items":[]}` for an empty result. Every record needs a unique nonempty string `id` and the fields below. The adapters discard extra fields and reject invalid records. Filtering, pagination and totals use the full list in the browser.
+
+| Example | Fields in addition to `id` |
+| --- | --- |
+| [orders.json](src/api/orders.json) | `customer`, `product`, `channel`, `date` (YYYY-MM-DD), `amountCents` (nonnegative integer, USD) |
+| [tasks.json](src/api/tasks.json) | `title`, `project`, `assignee`, `stage` (`todo`, `doing`, `review`, `done`), `dueDate` (YYYY-MM-DD or an empty string) |
+| [members.json](src/api/members.json) | `name`, `email`, `department` (may be empty), `role` (`owner`, `admin`, `editor`, `viewer`), `status` (`active`, `pending`, `suspended`) |
+
+You can also use the [adapters](src/assets/scripts/2026/resource-adapters.js) directly in a module in `src/assets/scripts/2026/`.
+
+```js
+import { createHttpAdapter, createWorkspaceAdapter } from './resource-adapters.js';
+
+const remote = createHttpAdapter({ baseUrl: '/service/v1/', timeoutMs: 10000 });
+const local = createWorkspaceAdapter();
+
+export function loadTasks(useApi, signal) {
+  return (useApi ? remote : local).list('tasks', { signal });
+}
+```
+
+The HTTP adapter allows same-origin GET requests and rejects redirects, credentials in URLs, query strings and fragments. The default timeout is ten seconds. Changing selections or refreshing cancels the previous request. A 401 or 403 shows **Access denied**. Other failures offer a retry. **Enforce permissions on the server.** The role controls example buttons only. Anyone who receives the response can read its contents. Keep credentials and private records out of the bundled JSON files.
+
 ## Architecture
 
 The full architecture is documented in [CLAUDE.md](CLAUDE.md). The short version:
@@ -473,6 +529,8 @@ The full architecture is documented in [CLAUDE.md](CLAUDE.md). The short version
 ```text
 src/
 ├── *.html                       # Page templates
+├── custom-pages.json            # generated page registrations
+├── api/                         # public example responses
 └── assets/
     ├── scripts/2026/            # Runtime modules
     │   ├── index.js             # entry: imports SCSS, mounts shell, runs init
@@ -480,6 +538,11 @@ src/
     │   ├── init.js              # theme toggle, dropdowns, accordions, tabs, etc.
     │   ├── appearance.mjs       # first paint, theme settings and persistence
     │   ├── theme-customizer.js  # live controls and JSON import/export
+    │   ├── developer-tools.js   # template gallery and adapter inspector
+    │   ├── page-templates.mjs   # shared browser and CLI source generator
+    │   ├── resource-adapters.js # workspace and HTTP reads
+    │   ├── resource-controller.js # loading, cancellation and retry
+    │   ├── resource-view.js     # filtered metrics, tables and CSV
     │   ├── billing.js           # plan comparison and invoice history
     │   ├── billing-store.js     # usage limits and demo subscription changes
     │   ├── billing-invoice.js   # printable offline invoice
@@ -528,6 +591,8 @@ Every shell page follows the same anatomy:
 `data-active` matches a `key` in `Shell.js`'s `NAV` manifest. `data-crumbs` is a `|`-separated breadcrumb (last segment is highlighted as the current page).
 
 ### Adding a new page
+
+For orders, tasks or members, [generate a page](#generate-a-page) to register it automatically. For a custom layout, follow these steps.
 
 1. Open `blank.html`, name your dashboard, and add metric, note or checklist sections. Edit and reorder them to suit your page. The draft stays in this browser when you reload.
 2. Select **Download HTML** and place the downloaded `page-*.html` in `src/`. The template contains your content and the shared sidebar, topbar and footer mount points. You can also write a template using the body anatomy above.

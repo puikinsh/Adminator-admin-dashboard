@@ -58,6 +58,18 @@ function initSalesWorkspace() {
 }
 
 function initWorkspaceFeatures() {
+  const developers = document.querySelector('[data-developer-page]');
+  if (developers) {
+    import(/* webpackChunkName: "developer-tools" */ './developer-tools.js')
+      .then(({ initDeveloperTools }) => initDeveloperTools(developers))
+      .catch(() => showLoadError(developers));
+  }
+  const resource = document.querySelector('[data-resource-page]');
+  if (resource) {
+    import(/* webpackChunkName: "resource-page" */ './resource-page.js')
+      .then(({ initResourcePage }) => initResourcePage(resource))
+      .catch(() => showLoadError(resource));
+  }
   const theme = document.querySelector('[data-theme-page]');
   if (theme) {
     import(/* webpackChunkName: "theme-customizer" */ './theme-customizer.js')

@@ -40,6 +40,7 @@ function layoutFits({ width }) {
     for (const [first, second] of [
       ['.analyst-thread', '.analyst-context'],
       ['.sales-trend', '.sales-orders'],
+      ['.dev-config', '.dev-inspector'],
       ['.theme-controls', '.theme-preview'],
       ['.usage-trend', '.usage-budget'],
       ['.compose-addresses', '.compose-body'],

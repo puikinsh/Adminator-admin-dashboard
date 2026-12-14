@@ -1,0 +1,60 @@
+{
+  "items": [
+    {
+      "id": "ORD-20714",
+      "customer": "Nora Campos",
+      "product": "Studio headphones",
+      "channel": "Online store",
+      "date": "2026-12-14",
+      "amountCents": 18900
+    },
+    {
+      "id": "ORD-20713",
+      "customer": "Lighthouse Studio",
+      "product": "Standing desks",
+      "channel": "Partners",
+      "date": "2026-12-14",
+      "amountCents": 248000
+    },
+    {
+      "id": "ORD-20712",
+      "customer": "Daniel Ko",
+      "product": "Monitor arm",
+      "channel": "Retail",
+      "date": "2026-12-12",
+      "amountCents": 12850
+    },
+    {
+      "id": "ORD-20711",
+      "customer": "Freja Holm",
+      "product": "Wireless keyboard",
+      "channel": "Online store",
+      "date": "2026-12-12",
+      "amountCents": 9500
+    },
+    {
+      "id": "ORD-20710",
+      "customer": "Fern Works",
+      "product": "Conference speakers",
+      "channel": "Partners",
+      "date": "2026-12-10",
+      "amountCents": 76000
+    },
+    {
+      "id": "ORD-20709",
+      "customer": "Olive Zhang",
+      "product": "USB-C dock",
+      "channel": "Online store",
+      "date": "2026-12-09",
+      "amountCents": 16900
+    },
+    {
+      "id": "ORD-20708",
+      "customer": "Mateo Ruiz",
+      "product": "Webcam",
+      "channel": "Retail",
+      "date": "2026-12-08",
+      "amountCents": 8950
+    }
+  ]
+}

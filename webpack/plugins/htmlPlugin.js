@@ -3,7 +3,12 @@ const
   manifest          = require('../manifest'),
   HtmlWebpackPlugin = require('html-webpack-plugin');
 
+const customPages = require('../../src/custom-pages.json');
+const { validatePageOptions } = require('../../src/assets/scripts/2026/page-templates.mjs');
+
 const titles = {
+  'templates': 'Adminator · Page templates',
+  'api-adapters': 'Adminator · API adapters',
   'index': 'Adminator · Dashboard',
   'sales': 'Adminator · Sales report',
   'theme': 'Adminator · Theme customizer',
@@ -53,6 +58,8 @@ if (manifest.MINIFY) {
 // Link the extracted page stylesheet before first paint. The JS still loads
 // through the mount checks, and webpack reuses the existing stylesheet link.
 const pageStyles = {
+  templates: 'developer-tools',
+  'api-adapters': 'developer-tools',
   index: 'dashboard-tasks',
   sales: 'sales-report',
   theme: 'theme-customizer',
@@ -78,6 +85,14 @@ const pageStyles = {
   signin: 'auth-forms',
   signup: 'auth-forms',
 };
+
+// The generator needs only one manifest entry for both webpack and the shell.
+for (const { key, text, resource } of customPages) {
+  validatePageOptions({ slug: key, title: text, resource, source: 'workspace', role: 'viewer' });
+  if (Object.hasOwn(titles, key)) throw new Error(`Duplicate Adminator page: ${key}`);
+  titles[key] = `Adminator · ${text}`;
+  pageStyles[key] = 'resource-page';
+}
 
 const linkPageStyles = {
   apply(compiler) {

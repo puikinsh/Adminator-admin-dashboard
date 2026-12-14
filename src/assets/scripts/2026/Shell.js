@@ -20,6 +20,7 @@
  */
 
 import packageInfo from '../../../../package.json';
+import customPages from '../../../custom-pages.json';
 
 export const NAV = [
   {
@@ -68,6 +69,15 @@ export const NAV = [
     ],
   },
   {
+    label: 'Developers',
+    items: [
+      { key: 'templates', text: 'Page templates', href: 'templates.html',
+        icon: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M10 9v11"/>' },
+      { key: 'api-adapters', text: 'API adapters', href: 'api-adapters.html',
+        icon: '<path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/>' },
+    ],
+  },
+  {
     label: 'Components',
     items: [
       { key: 'charts', text: 'Charts', href: 'charts.html', badge: { kind: 'new', text: 'NEW' },
@@ -106,6 +116,16 @@ export const NAV = [
   },
 ];
 
+if (customPages.length) {
+  NAV.push({
+    label: 'Pages',
+    items: customPages.map(({ key, text }) => ({
+      key, text, href: `${key}.html`,
+      icon: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h4"/>',
+    })),
+  });
+}
+
 const BRAND_LOGO = `<svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg">
   <path fill="#ffffff" d="M14.747 9.125c.527-1.426 1.736-2.573 3.317-2.573c1.643 0 2.792 1.085 3.318 2.573l6.077 16.867c.186.496.248.931.248 1.147c0 1.209-.992 2.046-2.139 2.046c-1.303 0-1.954-.682-2.264-1.611l-.931-2.915h-8.62l-.93 2.884c-.31.961-.961 1.642-2.232 1.642c-1.24 0-2.294-.93-2.294-2.17c0-.496.155-.868.217-1.023l6.233-16.867zm.34 11.256h5.891l-2.883-8.992h-.062l-2.946 8.992z"/>
 </svg>`;
@@ -113,15 +133,16 @@ const BRAND_LOGO = `<svg viewBox="0 0 36 36" xmlns="http://www.w3.org/2000/svg">
 const CHEV = '<svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m9 18 6-6-6-6"/></svg>';
 
 function renderNavLink(item, activeKey) {
+  const label = item.text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;');
   const active = item.key === activeKey ? ' is-active' : '';
   const badge = item.badge
     ? `<span class="nav-badge ${item.badge.kind}">${item.badge.text}</span>`
     : '';
   const external = /^https?:\/\//.test(item.href) ? ' target="_blank" rel="noopener noreferrer"' : '';
   return `
-    <a class="nav-link${active}" href="${item.href}" aria-label="${item.text}"${active ? ' aria-current="page"' : ''}${external}>
+    <a class="nav-link${active}" href="${item.href}" aria-label="${label}"${active ? ' aria-current="page"' : ''}${external}>
       <svg viewBox="0 0 24 24">${item.icon}</svg>
-      <span>${item.text}</span>
+      <span>${label}</span>
       ${badge}
     </a>`;
 }

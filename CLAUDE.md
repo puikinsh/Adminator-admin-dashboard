@@ -18,12 +18,19 @@ This is the **Adminator 2026** template — a vanilla-JS admin dashboard with a 
 ```text
 src/
 ├── *.html                       # page templates registered in htmlPlugin.js
+├── custom-pages.json            # generated pages shared by webpack and Shell.js
+├── api/                         # public JSON fixtures emitted by webpack/plugins/internal.js
 ├── assets/
 │   ├── scripts/2026/            # The only JS
 │   │   ├── index.js             # entry — imports SCSS, mounts shell, runs init
 │   │   ├── Shell.js             # NAV manifest + sidebar/topbar/footer renderers
 │   │   ├── init.js              # theme toggle, dropdowns, nav-groups, todos, accordions, tabs, mobile drawer
 │   │   ├── palette.js           # ⌘K command palette — builds its list from NAV
+│   │   ├── developer-tools.js   # template gallery and adapter inspector
+│   │   ├── page-templates.mjs   # generator shared by the browser and CLI
+│   │   ├── resource-adapters.js # workspace and HTTP validation
+│   │   ├── resource-controller.js # load states, cancellation and retry
+│   │   ├── resource-view.js     # filtered metrics, tables and CSV
 │   │   ├── charts.js            # Chart.js SEEDS + tokens() — lazy-loads chart.js
 │   │   ├── calendar.js          # FullCalendar seed events + toolbar binding — lazy-loaded
 │   │   ├── maps.js              # jsvectormap world map — lazy-loaded
@@ -113,6 +120,8 @@ Modules self-activate by querying the DOM — a page opts into a widget purely w
 | `<div data-vmap>` | `maps.js` | world map, fixed marker list |
 | `<div data-fc>` | `calendar.js` | single instance; toolbar bound via `.cal-nav-btn` / `.cal-today-btn` / `.cal-view-tab` |
 
+| `[data-developer-page]` | `developer-tools.js` | preview a page or inspect an adapter |
+| `[data-resource-page]` | `resource-page.js` | load records, render metrics and filter rows |
 | `[data-accordion]` + `[data-accordion-trigger]` | `init.js` | toggles `is-open` |
 | `.todo-check` inside `.todo-item` | `init.js` | toggles `is-done` |
 | `[data-dropdown]` inside `.dd-wrap` | `init.js` | one open at a time, Esc/outside-click closes |
@@ -124,6 +133,10 @@ Note: `initTabGroups()` in `init.js` wires `[data-tab-group]` + `data-tab-target
 ## Adding a new page
 
 The shared `.content` fills the space beside the sidebar and sets the page gutters. Use `@container page` when changing the number of panels or columns based on available space. Keep width limits on reading text and form fields inside a panel. The `page-layout.compact` Sass mixin provides a viewport fallback for browsers without container queries.
+
+For orders, tasks or members, run `npm run create:page -- team-health --template members --source http --role viewer` and restart the dev server. The CLI writes the HTML and registers the page in `src/custom-pages.json`. Both webpack and the shell read that array. Keep the generated HTML and its registration together. The browser download uses the same generator. See the [API contract](README.md#connect-your-data) for fields, examples and access controls.
+
+For a custom layout without the generator, follow these steps.
 
 1. Create `src/foo.html` with the body anatomy above — including the three font `<link>` tags, which are per-page.
 2. Add `'foo': 'Adminator · Foo'` to the `titles` map in `webpack/plugins/htmlPlugin.js` — that map is the source of truth for which templates get built. If the page imports its own SCSS in a lazy module, register the webpack chunk name in `pageStyles` there so production links it before paint.

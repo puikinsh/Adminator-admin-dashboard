@@ -7,6 +7,11 @@ import { JSDOM } from 'jsdom';
 
 const root = resolve(fileURLToPath(new URL('../dist/', import.meta.url)));
 const pages = (await readdir(new URL('../src/', import.meta.url))).filter(file => file.endsWith('.html'));
+for (const resource of ['orders', 'tasks', 'members']) {
+  const name = `api/${resource}.json`;
+  const source = await readFile(new URL(`../src/${name}`, import.meta.url), 'utf8');
+  assert.equal(await readFile(resolve(root, name), 'utf8'), source, `Stale sample API file: ${name}`);
+}
 const sizes = new Map();
 let largestRaw = 0;
 let largestGzip = 0;
