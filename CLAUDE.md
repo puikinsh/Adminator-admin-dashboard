@@ -4,32 +4,43 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Architecture (2026 redesign)
 
-This is the **Adminator 2026** template — a vanilla-JS admin dashboard with a token-driven CSS-variable design system. There is **one** entry bundle, **one** stylesheet root, **one** shell renderer.
+This is the **Adminator 2026** template — a vanilla-JS admin dashboard with a token-driven CSS-variable design system. There is **one** entry bundle, a shared stylesheet and page styles, **one** shell renderer.
 
 - No jQuery. No Bootstrap. No legacy admin.js / Sidebar component.
-- Theme (light/dark) is a `data-theme` attribute on `<html>`, set by an early-paint script in each page and toggled at runtime via `init.js`.
+- Every page inlines the self-contained `appearance()` function from `appearance.mjs` to apply the theme before paint. Use `setAppearance()` for runtime changes and `--font-body`, `--font-display`, `--panel-padding` and `--panel-gap` with the existing color tokens. Spacing variables use fallbacks for regular density.
 - Sidebar, topbar, and footer are rendered by `Shell.js` from a single `NAV` manifest. Pages provide three placeholder divs (`data-shell-sidebar`, `data-shell-topbar`, `data-shell-footer`) plus `<body data-active="..." data-crumbs="...">`.
 - Heavy widgets: real **Chart.js** (`charts.js`), real **FullCalendar** (`calendar.js`), real **jsvectormap** (`maps.js`). All three read CSS variables at render and re-render on theme toggle via a `MutationObserver` on `data-theme`.
-- **All three are lazy-loaded** via `import()`. Each `init*()` checks for its mount point and returns *before* the import when the page has no such element, so a page only downloads the library it actually uses. Every page's initial payload is `runtime.js` + `2026.js` + `style.css` (~130 KB raw / ~28 KB gzip) and nothing else.
+- **All three are lazy-loaded** via `import()`. Each `init*()` checks for its mount point and returns *before* the import when the page has no such element, so a page only downloads the library it actually uses. Production pages link `style.css` and their own extracted stylesheet up front. The dashboard loads Chart.js as its monthly chart approaches the viewport.
 - **No Babel.** webpack 5 parses ESM natively and the browserslist floor (Chrome/Firefox 90, Safari/iOS 15) needs no transpiling — an A/B build showed byte-equivalent output, so the toolchain was removed in 4.2.0. If you widen `browserslist` to older engines, reintroduce `babel-loader` in `webpack/rules/`.
 
 ## File layout
 
 ```text
 src/
-├── *.html                       # 18 pages — each ~500 lines, mostly content
+├── *.html                       # page templates registered in htmlPlugin.js
+├── custom-pages.json            # generated pages shared by webpack and Shell.js
+├── api/                         # public JSON fixtures emitted by webpack/plugins/internal.js
 ├── assets/
 │   ├── scripts/2026/            # The only JS
 │   │   ├── index.js             # entry — imports SCSS, mounts shell, runs init
 │   │   ├── Shell.js             # NAV manifest + sidebar/topbar/footer renderers
 │   │   ├── init.js              # theme toggle, dropdowns, nav-groups, todos, accordions, tabs, mobile drawer
 │   │   ├── palette.js           # ⌘K command palette — builds its list from NAV
+│   │   ├── i18n.js             # dictionary loading, t() and localize()
+│   │   ├── locales/             # matched Spanish and Arabic message catalogs
+│   │   ├── locale-format.mjs    # display-only Intl helpers
+│   │   ├── developer-tools.js   # template gallery and adapter inspector
+│   │   ├── page-templates.mjs   # generator shared by the browser and CLI
+│   │   ├── resource-adapters.js # workspace and HTTP validation
+│   │   ├── resource-controller.js # load states, cancellation and retry
+│   │   ├── resource-view.js     # filtered metrics, tables and CSV
 │   │   ├── charts.js            # Chart.js SEEDS + tokens() — lazy-loads chart.js
 │   │   ├── calendar.js          # FullCalendar seed events + toolbar binding — lazy-loaded
 │   │   ├── maps.js              # jsvectormap world map — lazy-loaded
 │   │   └── vendor-jsvectormap.js # re-export so lib + map data + CSS share one chunk
 │   ├── styles/2026/             # The only SCSS
-│   │   ├── index.scss           # entry — @use's every partial below
+│   │   ├── index.scss           # standalone Sass entry for consumers
+│   │   ├── _shared.scss         # common styles loaded by webpack
 │   │   ├── _tokens.scss         # CSS variables, light + dark
 │   │   ├── _base.scss           # reset, body, .eyebrow, .mono
 │   │   ├── _animations.scss     # rise-in / bar-in / fade-in / draw / spin
@@ -58,7 +69,7 @@ scripts/                         # Playwright screenshot + publishing helpers (n
 
 webpack uses a filesystem cache separated by build mode and minification setting. Modern Sass options are `style` and `loadPaths`. Chart.js registration lives in `vendor-chartjs.js`; add components there when introducing new chart types.
 
-The 2026 webpack entry produces two **initial** chunks — `runtime.js` and `2026.js` — which HtmlWebpackPlugin injects into every page, plus three **async** chunks fetched on demand: `vendor-chartjs.js`, `vendor-fullcalendar.js`, `vendor-jsvectormap.js` (+ its small CSS). In production, JS and CSS filenames get an 8-char contenthash; dev keeps plain names for readable source maps and HMR.
+The 2026 webpack entry produces two **initial** chunks — `runtime.js` and `2026.js` — which HtmlWebpackPlugin injects into every page, plus on-demand feature modules and three **async** vendor chunks: `vendor-chartjs.js`, `vendor-fullcalendar.js`, `vendor-jsvectormap.js` (+ its small CSS). In production, JS and CSS filenames get an 8-char contenthash; dev keeps plain names for readable source maps and HMR.
 
 **Dead weight, knowingly retained:** `grep -rn "assets/static" src/` returns zero hits. The FontAwesome and Themify icon fonts (1.5 MB), `bg.jpg`, `500.png`, `404.png`, `logo.png` and even `logo.svg` are all leftovers from the pre-2026 template — the brand mark is inline SVG in `Shell.js` and every icon is an inline `<svg>`. These assets are retained in source but are no longer copied to `dist/`. Imported images/fonts are emitted by webpack asset rules when used. The unused copy plugin has been removed.
 
@@ -70,7 +81,7 @@ Every shell page is structured the same way:
 
 ```html
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -81,17 +92,7 @@ Every shell page is structured the same way:
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Inter+Tight:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
     <title>...</title>
-    <script>
-      // Early-paint theme bootstrap — sets data-theme before CSS arrives,
-      // so dark-mode users don't see a light flash.
-      (function () {
-        try {
-          var saved = localStorage.getItem('dash26-theme');
-          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-          document.documentElement.setAttribute('data-theme', saved || (prefersDark ? 'dark' : 'light'));
-        } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
-      })();
-    </script>
+    <script>(<%= require('./assets/scripts/2026/appearance.mjs').appearance %>)().apply()</script>
   </head>
   <body data-active="dashboard" data-crumbs="Workspace | Dashboard">
     <div class="shell">
@@ -122,6 +123,8 @@ Modules self-activate by querying the DOM — a page opts into a widget purely w
 | `<div data-vmap>` | `maps.js` | world map, fixed marker list |
 | `<div data-fc>` | `calendar.js` | single instance; toolbar bound via `.cal-nav-btn` / `.cal-today-btn` / `.cal-view-tab` |
 
+| `[data-developer-page]` | `developer-tools.js` | preview a page or inspect an adapter |
+| `[data-resource-page]` | `resource-page.js` | load records, render metrics and filter rows |
 | `[data-accordion]` + `[data-accordion-trigger]` | `init.js` | toggles `is-open` |
 | `.todo-check` inside `.todo-item` | `init.js` | toggles `is-done` |
 | `[data-dropdown]` inside `.dd-wrap` | `init.js` | one open at a time, Esc/outside-click closes |
@@ -132,10 +135,22 @@ Note: `initTabGroups()` in `init.js` wires `[data-tab-group]` + `data-tab-target
 
 ## Adding a new page
 
+The shared `.content` fills the space beside the sidebar and sets the page gutters. Use `@container page` when changing the number of panels or columns based on available space. Keep width limits on reading text and form fields inside a panel. The `page-layout.compact` Sass mixin provides a viewport fallback for browsers without container queries.
+
+For orders, tasks or members, run `npm run create:page -- team-health --template members --source http --role viewer` and restart the dev server. The CLI writes the HTML and registers the page in `src/custom-pages.json`. Both webpack and the shell read that array. Keep the generated HTML and its registration together. The browser download uses the same generator. See the [API contract](README.md#connect-your-data) for fields, examples and access controls.
+
+For a custom layout without the generator, follow these steps.
+
 1. Create `src/foo.html` with the body anatomy above — including the three font `<link>` tags, which are per-page.
-2. Add `'foo': 'Adminator · Foo'` to the `titles` map in `webpack/plugins/htmlPlugin.js` — that map is the source of truth for which templates get built.
+2. Add `'foo': 'Adminator · Foo'` to the `titles` map in `webpack/plugins/htmlPlugin.js` — that map is the source of truth for which templates get built. If the page imports its own SCSS in a lazy module, register the webpack chunk name in `pageStyles` there so production links it before paint.
 3. Add a sidebar entry to `NAV` in `src/assets/scripts/2026/Shell.js`. Set `key: 'foo'`, `href: 'foo.html'`, and an inline SVG path for the icon. The ⌘K palette picks it up automatically.
 4. Restart the dev server (the webpack config picks up new templates only on restart).
+
+## Languages and direction
+
+The early appearance script sets `lang` and `dir` from the tab override (`adminator-preview-language`) or browser preference (`adminator-language`). The language picker reloads the current page after saving. For a new locale, register the code and direction in `appearance.mjs`, add a label in `language-picker.js`, map the regional tag in `locale-format.mjs`, and add a lazy catalog import in `i18n.js`. Include the corresponding FullCalendar locale in the calendar integration and extend the catalog and layout tests.
+
+Translate static templates at startup. For new UI assembled in JS, use `t()` when assigning display text or run `localize(fragment)` on a fresh template before user data is inserted. Keep storage, form field values and exports independent of translated labels. Preserve reading order with logical CSS and check RTL keyboard navigation. See the [language guide](README.md#language-and-rtl-support).
 
 ## Adding a new chart
 
@@ -200,13 +215,13 @@ npx vitest run -t 'renders the sidebar'    # one test by name
 
 `.github/workflows/merge.yml` runs lint, tests, `npm audit --omit=dev --audit-level=high`, and a build on PRs to `master`, across Node 22.x and 24.x. `release.yml` runs on push to `master`, builds both zips, verifies the archive structure, and cuts a GitHub release tagged `v<package.json version>`.
 
-Routine PRs do not require version bumps. For a release, bump `version` in `package.json`. `release.yml` checks for an existing tag before installation, validates every push, and builds archives only for unreleased versions. Both workflows audit production dependencies and enforce minified bundle budgets; Chromium checks cover all pages, both themes, and desktop/mobile viewports.
+Routine PRs do not require version bumps. For a release, update both package files with `npm version <version> --no-git-tag-version`, add a dated entry to `CHANGELOG.md` and verify `node scripts/release-notes.mjs`. `release.yml` checks for an existing tag before installation, validates every push, and builds archives only for unreleased versions. Both workflows audit production dependencies and enforce minified bundle budgets; Chromium checks cover all pages, both themes, and desktop/mobile viewports.
 
-The shell reads its brand/footer version from `package.json`; bump that single field for a release.
+The shell reads its brand/footer version from `package.json`.
 
 Release zips are built with `(cd dist && zip -r ../name.zip .)`. Do not switch to `zip -j`: it flattens any nested emitted assets into the archive root.
 
-**Node baseline is >= 22.22.2** (`engines`, `.nvmrc` pins 24) — jsdom 30 and webpack-dev-server 6 both refuse to run below that.
+**Node baseline is >= 22.22.2** (`engines`, `.nvmrc` pins 24) — jsdom 31 and webpack-dev-server 6 both refuse to run below that.
 
 ## Conventions
 
@@ -215,4 +230,4 @@ Release zips are built with `(cd dist && zip -r ../name.zip .)`. Do not switch t
 - **`data-` attributes drive JS**, never `id`s except for `themeToggle` and `heroDate`.
 - **Inline `<svg>` icons** (24×24 viewBox, `stroke-width: 1.75–2`, `fill: none`). Avoid icon-font dependencies.
 - **`'Inter'` for body, `'Inter Tight'` for display, `'JetBrains Mono'` for numerics/eyebrows.** Loaded via per-page `<head>` links, using preconnect and `display=swap`.
-- **Guard clauses everywhere.** Every init function returns early when its host element is missing, and `localStorage` access is always wrapped in `try/catch` — the bundle is shared by all 18 pages and must not throw on any of them.
+- **Guard clauses everywhere.** Every init function returns early when its host element is missing, and `localStorage` access is always wrapped in `try/catch` — the bundle is shared across all dashboard pages.

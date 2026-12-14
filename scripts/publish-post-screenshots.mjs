@@ -16,6 +16,7 @@
  *   node scripts/publish-post-screenshots.mjs --post 34814 --publish   # one post
  */
 
+import { wordpressAuth } from './wordpress-auth.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -24,33 +25,18 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const SCREENSHOTS_DIR = path.join(ROOT, 'screenshots', 'posts');
 
-// ── Auth ──────────────────────────────────────────────────────────────────────
-// Colorlib creds come from the tailwind-templates .env (WP_API_USER/PASSWORD).
-// AdminLTE creds are the application password used in
-// publish-dashboardpack-adminlte.js in that same project.
-
-const TT_ENV = '/Users/silkalns/Fresh Projects/tailwind-templates/.env';
-const env = Object.fromEntries(
-  fs.readFileSync(TT_ENV, 'utf8').split('\n')
-    .filter((l) => l && !l.startsWith('#') && l.includes('='))
-    .map((l) => { const i = l.indexOf('='); return [l.slice(0, i).trim(), l.slice(i + 1).trim()]; })
-);
-
-const colorlibAuth = 'Basic ' + Buffer.from(env.WP_API_USER + ':' + env.WP_API_PASSWORD).toString('base64');
-const adminlteAuth = 'Basic ' + Buffer.from('aigarssilkalns:5iBm 8D0X y3Ha Zner gfKU 7urZ').toString('base64');
-
 // ── Posts to update ──────────────────────────────────────────────────────────
 
 const POSTS = [
   {
-    site: 'colorlib.com/wp', id: 34814, base: 'https://colorlib.com/wp', auth: colorlibAuth,
+    site: 'colorlib.com/wp', id: 34814, base: 'https://colorlib.com/wp',
     file: 'adminator-2026-dashboard-light-1200.jpg',
     contentType: 'image/jpeg',
     alt: 'Adminator 2026 — clean minimal Bootstrap-free admin dashboard with light theme',
     title: '35 Best Free Admin Dashboard Templates 2026',
   },
   {
-    site: 'colorlib.com/wp', id: 374836, base: 'https://colorlib.com/wp', auth: colorlibAuth,
+    site: 'colorlib.com/wp', id: 374836, base: 'https://colorlib.com/wp',
     file: 'adminator-2026-dashboard-dark-1200.jpg',
     contentType: 'image/jpeg',
     alt: 'Adminator 2026 — token-driven dark mode admin dashboard with Chart.js + FullCalendar',
@@ -59,21 +45,21 @@ const POSTS = [
     // We only touch the Adminator entry.
   },
   {
-    site: 'adminlte.io', id: 320, base: 'https://adminlte.io', auth: adminlteAuth,
+    site: 'adminlte.io', id: 320, base: 'https://adminlte.io',
     file: 'adminator-2026-dashboard-light-1200x800.png',
     contentType: 'image/png',
     alt: 'Adminator 2026 admin template — vanilla JS dashboard with token-driven design system',
     title: '33 Best Admin Templates For 2026',
   },
   {
-    site: 'adminlte.io', id: 1643, base: 'https://adminlte.io', auth: adminlteAuth,
+    site: 'adminlte.io', id: 1643, base: 'https://adminlte.io',
     file: 'adminator-2026-dashboard-light-1280x945.png',
     contentType: 'image/png',
     alt: 'Adminator 2026 free admin panel dashboard — Bootstrap-free, ~700 KB JS',
     title: '38 Best Free Admin Panel Templates 2026',
   },
   {
-    site: 'adminlte.io', id: 1396, base: 'https://adminlte.io', auth: adminlteAuth,
+    site: 'adminlte.io', id: 1396, base: 'https://adminlte.io',
     file: 'adminator-2026-dashboard-dark-2560.png',
     contentType: 'image/png',
     alt: 'Adminator 2026 — dark mode Bootstrap-free admin dashboard with real Chart.js charts',
@@ -217,8 +203,10 @@ async function processPost(post) {
 
   console.log(`\n${PUBLISH ? '🚀 PUBLISH MODE' : '🔍 DRY RUN'} — ${list.length} post(s)\n`);
 
+  // Check all selected sites before the first request, including in dry runs.
+  const posts = list.map(post => ({ ...post, auth: wordpressAuth(post.base) }));
   let ok = 0, fail = 0;
-  for (const post of list) {
+  for (const post of posts) {
     try {
       const r = await processPost(post);
       if (r) ok++; else fail++;

@@ -17,7 +17,7 @@ img, svg { display: block; max-width: 100%; }
 input, textarea { font: inherit; color: inherit; }
 
 body {
-  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: var(--font-body);
   font-feature-settings: 'cv11', 'ss01', 'ss03';
   font-weight: 400;
   background: var(--bg-body);
@@ -29,7 +29,7 @@ body {
   text-rendering: optimizeLegibility;
   transition: background-color 280ms ease, color 280ms ease;
 }
-::selection { background: var(--primary); color: #fff; }
+::selection { background: var(--primary); color: var(--t-inverse); }
 
 .mono { font-family: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', monospace; }
 
@@ -41,3 +41,27 @@ body {
   color: var(--t-light);
   font-weight: 500;
 }
+
+/* Inline edges for properties without logical CSS equivalents. */
+:root[dir="rtl"] {
+  --inline-start: right;
+  --inline-end: left;
+  --active-edge: -3px;
+  --drawer-offset: 100%;
+  --switch-offset: -14px;
+}
+
+:root:lang(ar) :is(.eyebrow, .nav-label, .table thead th) {
+  font-family: var(--font-body);
+  letter-spacing: normal;
+  font-size: 12px;
+}
+
+/* Source code, keyboard shortcuts and addresses keep their own reading order. */
+:where(pre, code, kbd, .kbd, .input-group, input.mono, textarea.mono, input[type="email"], input[type="url"], input[type="tel"]) {
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+/* Let each message choose its own paragraph direction, even in a mixed thread. */
+:where(.chat-bubble, .dd-preview, textarea:not(.mono)) { unicode-bidi: plaintext; }

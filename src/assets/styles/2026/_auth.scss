@@ -7,9 +7,6 @@
   background: var(--bg-body);
 }
 
-/* Responsive override for .auth-aside lives in _responsive.scss to win over
-   the default rules below — see chat note for why. */
-
 .auth-aside {
   position: relative;
   background: linear-gradient(135deg, var(--primary), var(--purple));
@@ -49,7 +46,7 @@
 }
 .auth-brand .logo svg { width: 20px; height: 20px; }
 .auth-brand .name {
-  font-family: 'Inter Tight', sans-serif;
+  font-family: var(--font-display);
   font-weight: 700;
   font-size: 16px;
   letter-spacing: -0.018em;
@@ -70,7 +67,7 @@
   display: block;
 }
 .auth-aside h1 {
-  font-family: 'Inter Tight', sans-serif;
+  font-family: var(--font-display);
   font-weight: 700;
   font-size: clamp(28px, 3vw, 38px);
   letter-spacing: -0.025em;
@@ -136,7 +133,7 @@
 .auth-main-top .switch-link a {
   color: var(--primary);
   font-weight: 600;
-  margin-left: 4px;
+  margin-inline-start: 4px;
 }
 
 .auth-card {
@@ -146,7 +143,7 @@
   padding: 8px 0;
 }
 .auth-card h2 {
-  font-family: 'Inter Tight', sans-serif;
+  font-family: var(--font-display);
   font-weight: 700;
   font-size: 26px;
   letter-spacing: -0.022em;
@@ -213,3 +210,18 @@
   text-align: center;
 }
 .auth-main-bottom a { color: var(--t-muted); }
+
+@media (max-width: 900px) {
+  .auth-shell { grid-template-columns: 1fr; }
+  .auth-aside { display: none; }
+}
+
+@media (max-width: 720px) {
+  .auth-main { padding: 24px 20px; }
+}
+
+@media (max-width: 480px) {
+  .social-row { grid-template-columns: 1fr; }
+}
+
+:root[dir="rtl"] .auth-preview-link svg { scale: -1 1; }

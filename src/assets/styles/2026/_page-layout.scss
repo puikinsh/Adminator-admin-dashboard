@@ -1,0 +1,12 @@
+// The sidebar changes the available space independently of the viewport.
+@mixin compact($content-width, $viewport-width) {
+  @container page (max-width: #{$content-width}) {
+    @content;
+  }
+
+  @supports not (container-type: inline-size) {
+    @media (max-width: $viewport-width) {
+      @content;
+    }
+  }
+}

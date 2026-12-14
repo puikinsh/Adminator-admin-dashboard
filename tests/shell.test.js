@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { mountShell, NAV } from '../src/assets/scripts/2026/Shell.js';
+import { initAccountMenu } from '../src/assets/scripts/2026/account-menu.js';
+import { endSession, startSession, SESSION_KEY } from '../src/assets/scripts/2026/auth-session.js';
 
 function setupShellDom({ active = '', crumbs = '' } = {}) {
   document.body.setAttribute('data-active', active);
@@ -91,8 +93,11 @@ describe('Shell', () => {
       setupShellDom({ active: 'datatable', crumbs: 'Components | Tables | Data' });
       mountShell();
       const openGroups = document.querySelectorAll('.nav-item-group.is-open');
-      // The Tables group should be open because datatable is one of its children.
-      expect(openGroups.length).toBeGreaterThan(0);
+      expect(openGroups).toHaveLength(1);
+      const toggle = openGroups[0].querySelector('button[data-nav-toggle]');
+      expect(toggle.getAttribute('aria-expanded')).toBe('true');
+      const menu = document.getElementById(toggle.getAttribute('aria-controls'));
+      expect(menu.querySelector('[aria-current="page"]').getAttribute('href')).toBe('datatable.html');
     });
 
     it('renders breadcrumb segments separated by chevron SVG', () => {
@@ -108,6 +113,15 @@ describe('Shell', () => {
       expect(current.textContent.trim()).toBe('Inbox');
     });
 
+    it('renders page titles in breadcrumbs as plain text', () => {
+      const title = 'Research & <Design>';
+      setupShellDom({ crumbs: `Pages | ${title}` });
+      mountShell();
+      const current = document.querySelector('.crumbs .current');
+      expect(current.textContent).toBe(title);
+      expect(current.children).toHaveLength(0);
+    });
+
     it('includes the hamburger button in the topbar (for mobile drawer)', () => {
       setupShellDom({ active: 'dashboard', crumbs: 'Workspace | Dashboard' });
       mountShell();
@@ -120,6 +134,33 @@ describe('Shell', () => {
       mountShell();
       const cmd = document.querySelector('.cmd[data-palette-open]');
       expect(cmd).toBeTruthy();
+    });
+
+    it('reflects the active demo account and restores guest links after sign-out in another tab', () => {
+      const account = { name: 'Rory <Studio>', email: 'rory@example.test', workspace: 'design-team' };
+      setupShellDom();
+      const greeting = document.createElement('span');
+      greeting.dataset.accountGreeting = '';
+      document.querySelector('main').append(greeting);
+      mountShell();
+      startSession(account, true);
+      initAccountMenu();
+
+      const name = document.querySelector('[data-account-name]');
+      const sidebar = document.querySelector('.sidebar-footer .workspace');
+      expect(greeting.textContent).toBe('Rory');
+      expect(name.textContent).toBe(account.name);
+      expect(name.children).toHaveLength(0);
+      expect(document.querySelector('[data-account-workspace]').textContent).toBe(account.workspace);
+      expect(document.querySelector('[data-auth-signout]').hidden).toBe(false);
+      expect(sidebar.getAttribute('href')).toBe('workspace.html#members');
+      endSession();
+      window.dispatchEvent(new StorageEvent('storage', { key: SESSION_KEY }));
+      expect(name.textContent).toBe('Guest preview');
+      expect(greeting.textContent).toBe('John');
+      expect(document.querySelector('[data-auth-signin]').hidden).toBe(false);
+      expect(document.querySelector('[data-auth-signout]').hidden).toBe(true);
+      expect(sidebar.getAttribute('href')).toBe('workspace.html#profile');
     });
 
     it('silently no-ops when placeholders are missing (standalone pages)', () => {

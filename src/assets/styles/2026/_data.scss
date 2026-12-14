@@ -18,7 +18,7 @@
 .data-table thead th {
   position: sticky; top: 0;
   background: var(--bg-card);
-  text-align: left;
+  text-align: start;
   padding: 12px 14px;
   font-family: 'JetBrains Mono', monospace;
   font-size: 10px;
@@ -31,7 +31,7 @@
 }
 .data-table thead th .sort {
   display: inline-flex; vertical-align: middle;
-  margin-left: 4px;
+  margin-inline-start: 4px;
   color: var(--t-light);
 }
 .data-table thead th.sorted-asc .sort,
@@ -106,7 +106,7 @@
 .data-foot-info {
   display: flex; align-items: center; gap: 16px;
 }
-.data-foot-info .select { width: auto; padding: 6px 28px 6px 10px; font-size: 12px; }
+.data-foot-info .select { width: auto; padding: 6px 10px; padding-inline-end: 28px; font-size: 12px; }
 
 .pager {
   display: flex; gap: 4px; align-items: center;

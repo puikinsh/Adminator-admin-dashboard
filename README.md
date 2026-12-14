@@ -9,11 +9,23 @@
 [![No jQuery](https://img.shields.io/badge/jQuery-free-success.svg)](#tech-stack)
 [![Dark mode](https://img.shields.io/badge/dark%20mode-ready-5a0fc8.svg)](#theming)
 
-**Adminator 4** is a vanilla-JS admin dashboard template with a token-driven CSS-variable design system, dark mode, and zero framework dependencies. **No jQuery. No Bootstrap.** Just clean HTML, modern CSS, and ~700 KB of production JS for the entire 18-page template.
+**Adminator 4.5** is a vanilla-JS dashboard template with 28 pages in English, Spanish and Arabic. Arabic switches the dashboard to a right-to-left layout. Generate pages from workspace or HTTP data, customize the theme, manage subscriptions and projects, turn messages into tasks and events, and explore sales with a built-in analyst. The demos run locally without an API key.
 
-> **Heads up — v4.0.0 is a ground-up rewrite.** New design system, new shell architecture, Bootstrap removed. If you prefer the previous design, the v3 codebase lives on the [`legacy-v3`](https://github.com/puikinsh/Adminator-admin-dashboard/tree/legacy-v3) branch and will continue to receive security updates.
+[Live demo](https://preview.colorlib.com/theme/adminator/) · [Quick start](#quick-start) · [Documentation](https://adminator.colorlib.com/docs/getting-started/) · [Video tutorials](https://adminator.colorlib.com/tutorials/) · [Dashboard builder](https://adminator.colorlib.com/tools/dashboard-builder/)
 
-**[adminator.colorlib.com →](https://adminator.colorlib.com/)** · **[Live Demo →](https://preview.colorlib.com/theme/adminator/index.html)** · **[Documentation →](https://adminator.colorlib.com/docs/)** · **[Looking for premium templates? Visit DashboardPack →](https://dashboardpack.com/)**
+### Choose a starting point
+
+| Goal | Start here | What you get |
+| --- | --- | --- |
+| Explore the template | [Try the dashboard](#try-the-dashboard) | A sample workspace with layouts, orders, tasks and mail saved in your browser. |
+| Serve the dashboard | [Download the static ZIP](https://downloads.colorlib.com/theme/adminator.zip) | Extract and serve the entire directory over HTTP. Keep the hashed assets and `api/` folder together. |
+| Build a custom page | [Clone the source](#install-and-run) and [generate a page](#generate-a-page) | A webpack project with a page generator, reusable templates and sample HTTP responses. |
+| Design visually | [Watch the builder lesson](https://adminator.colorlib.com/tutorials/#builder) | Export standalone HTML for viewing and save JSON to continue editing in the builder. |
+| Adapt an example | [Templates](https://adminator.colorlib.com/templates/) · [Components](https://adminator.colorlib.com/components/) · [Color palettes](https://adminator.colorlib.com/tools/dashboard-color-palette/) | Download examples or preview a palette in the dashboard and save the theme. |
+
+Use sample data in the demo. Account actions, mail delivery and billing run in your browser. Clearing site data removes local changes. Connect your own backend for authentication, permissions, delivery and payments. The [optional model connection](#optional-model-connection) keeps the API key on the server.
+
+For the Bootstrap edition, see [legacy v3](https://github.com/puikinsh/Adminator-admin-dashboard/tree/legacy-v3).
 
 ## Preview
 
@@ -25,18 +37,18 @@
 
 ![Adminator 2026 — Dark Mode](screenshots/adminator-2026-dashboard-dark.png)
 
-### A few of the 18 pages
+### A few of the included pages
 
 <table>
   <tr>
-    <td align="center" width="33%"><img src="screenshots/adminator-2026-email.png" alt="Email"><br><strong>Email</strong> — 3-pane inbox</td>
-    <td align="center" width="33%"><img src="screenshots/adminator-2026-calendar.png" alt="Calendar"><br><strong>Calendar</strong> — full FullCalendar</td>
-    <td align="center" width="33%"><img src="screenshots/adminator-2026-charts.png" alt="Charts"><br><strong>Charts</strong> — themed Chart.js</td>
+    <td align="center" width="33%"><img src="screenshots/adminator-2026-email.png" alt="Email"><br><strong>Email</strong> — responsive inbox and thread reader</td>
+    <td align="center" width="33%"><img src="screenshots/adminator-2026-calendar.png" alt="Calendar"><br><strong>Calendar</strong> — editable events and calendar views</td>
+    <td align="center" width="33%"><img src="screenshots/adminator-2026-charts.png" alt="Charts"><br><strong>Charts</strong> — revenue by month, quarter, or year</td>
   </tr>
   <tr>
-    <td align="center"><img src="screenshots/adminator-2026-forms.png" alt="Forms"><br><strong>Forms</strong> — inputs, switches</td>
-    <td align="center"><img src="screenshots/adminator-2026-datatable.png" alt="Data Table"><br><strong>Data Table</strong> — sort, filter, paginate</td>
-    <td align="center"><img src="screenshots/adminator-2026-signin.png" alt="Sign In"><br><strong>Sign In</strong> — split-screen auth</td>
+    <td align="center"><img src="screenshots/adminator-2026-forms.png" alt="Forms"><br><strong>Forms</strong> — profile settings and drafts</td>
+    <td align="center"><img src="screenshots/adminator-2026-datatable.png" alt="Data Table"><br><strong>Data Table</strong> — save and share member views</td>
+    <td align="center"><img src="screenshots/adminator-2026-signin.png" alt="Sign In"><br><strong>Sign In</strong> — browser-local demo accounts</td>
   </tr>
 </table>
 
@@ -113,10 +125,12 @@ Need advanced features, dedicated support, and production-ready code? Explore ou
 
 ## Table of Contents
 
-- [What's New in v4.0.0](#whats-new-in-v400)
+- [What's New in v4.5.0](#whats-new-in-v450)
 - [Quick Start](#quick-start)
 - [Pages Included](#pages-included)
+- [Page templates and API adapters](#page-templates-and-api-adapters)
 - [Architecture](#architecture)
+- [Language and RTL support](#language-and-rtl-support)
 - [Theming](#theming)
 - [Tech Stack](#tech-stack)
 - [Migrating from v3](#migrating-from-v3)
@@ -126,22 +140,18 @@ Need advanced features, dedicated support, and production-ready code? Explore ou
 - [Authors](#authors)
 - [License](#license)
 
-## What's New in v4.0.0
+## What's New in v4.5.0
 
-A ground-up redesign and rewrite. The whole template is built around a single CSS-variable token system, with a JS shell that renders the sidebar, topbar, and footer once for all 18 pages. **Bootstrap is gone.** Production JS dropped from ~4.5 MB to ~700 KB — an **85% reduction**.
-
-### Highlights
-
-- **Token-driven design system.** All colors, typography, spacing, and shadows live in `_tokens.scss` as CSS variables with light + dark variants. Edit one variable, every component updates.
-- **Real dark mode.** A single `data-theme` attribute on `<html>` swaps the entire UI — including Chart.js, FullCalendar, and jsvectormap, which all re-render via a `MutationObserver` to read the new token values.
-- **Zero framework CSS.** No Bootstrap. No utility-class soup. Every UI primitive (buttons, dropdowns, alerts, badges, modals, tabs, accordions, switches, progress bars) is custom-built and theme-aware.
-- **Single JS shell.** Sidebar/topbar/footer render from a single `NAV` manifest in `Shell.js`. Pages declare `<body data-active="..." data-crumbs="...">` and three placeholders. Add a nav item by editing one array.
-- **Real, themed library integrations.** Chart.js (6 chart types), FullCalendar (all four views, 24 seed events), jsvectormap (world map with 10 markers). All read CSS variables and re-render on theme toggle.
-- **All 18 pages redesigned**: Dashboard, Email, Calendar, Chat, Compose, Charts, Forms, UI Elements, Buttons, Basic Table, Data Table, Google Maps, Vector Maps, Blank, Sign In, Sign Up, 404, 500.
+- **Build a workspace.** Save [dashboard layouts](#dashboard-layouts), pin pages and use [workspace search](#workspace-search-and-pinned-pages) to jump to people, messages or orders.
+- **Follow work across pages.** [Turn a message into a task](#from-a-message-to-a-task-or-event), check it on a [project timeline](#projects) or add a calendar event. [Resume drafts on mobile](#inbox-and-compose) and verify your reply in Sent.
+- **Explore the numbers.** Check [sales and contributing orders](#sales-report-and-analyst), ask the analyst a question and try [usage rules](#ai-usage-and-automations) or [plan changes](#plans-and-billing).
+- **Adapt the template.** [Customize and export a theme](https://adminator.colorlib.com/tutorials/#template), switch to [Spanish or Arabic](#language-and-rtl-support) or [build a team directory](https://adminator.colorlib.com/tutorials/#developer) from the source.
 
 ### Bundle size
 
-Since v4.2.0 the three heavy libraries are lazy-loaded, so what a page costs depends on what it actually renders.
+The current production build links shared styles and each page’s own stylesheet before first paint. The dashboard loads Chart.js when the monthly chart approaches the viewport. Run `npm run release:minified` to check each page against the initial JS and CSS budgets of 140 KiB raw and 35 KiB gzip.
+
+In the 4.5.0 build, the dashboard’s initial JS and CSS total 30.9 KiB gzip. The largest initial payload is 33.7 KiB gzip. These figures exclude HTML, fonts, images and lazy chunks. The table below records earlier releases through v4.2.0.
 
 | Metric                              | v3.0.0  | v4.0.0  | v4.2.0                |
 | ----------------------------------- | ------- | ------- | --------------------- |
@@ -174,6 +184,21 @@ npm ci
 npm start
 ```
 
+### Try the dashboard
+
+Start with the sample data in a fresh browser profile after [starting the dev server](#install-and-run). Use the same browser and address throughout. The demo stores layouts and messages locally, simulates mail delivery and can explain sample sales without an API key.
+
+1. **Make a morning view.** Open [Customize](http://localhost:4000/index.html#customize), check **Save as new layout** and enter `Morning review`. Under **Add widgets**, select **AI spending** and **Unread mail**. Leave both at **Half** and choose **Save layout**.
+2. **Check the result.** Scroll to the bottom. The two widgets share a row on wide screens and stack on phones. Reload, then use **Dashboard layout** beside the date to switch between **Overview** and **Morning review**. Your original layout is intact.
+3. **Investigate an order.** Open Search in the top bar or press **⌘K** or **Ctrl+K**. Search for `ORD-10522` and choose the result under **Orders**. The report opens on the prior week (Nov 23 – Nov 29) with the **Felt desk mat** order expanded. Scroll up to **Daily revenue**, choose **Explain this chart** and follow **View contributing orders** to check the figures behind the explanation.
+4. **Resume a reply.** In the same top bar, search for `Dependency bump merged` and open the **Mail** result. Choose **Reply**, type a note and choose **Save & close**. Choose **Back to list**, open **Drafts** and select the same subject. Choose **Send**, then reload **Sent** to see your reply.
+5. **Try a new brand.** In [Theme customizer](http://localhost:4000/theme.html), choose **Violet** and the **Ink** sidebar. Export the theme, reset it and import the file. Open **Billing** to see how the colors carry over.
+6. **Check a subscription change.** In [Billing](http://localhost:4000/billing.html), choose **Change plan → Annual → Choose Business**. Review the unused time credit before confirming. Open the new invoice, then follow **View AI usage** to see the higher request limit. This changes only the local demo.
+7. **Preview an API response.** In [API adapters](http://localhost:4000/api-adapters.html), choose **Members**, **Viewer** and **Access denied**. Select **Load live data** and then **Open template**. Switch to **Manager** to export the filtered directory.
+8. **Switch languages.** Open the globe in the top bar and select **العربية**. Check the preview, then apply the language. Open the dashboard and the calendar from the right sidebar. The globe stays available in every language.
+
+For more options, see [dashboard layouts](#dashboard-layouts), [workspace search](#workspace-search-and-pinned-pages), [Inbox and Compose](#inbox-and-compose), [theming](#theming) and [plans and billing](#plans-and-billing).
+
 ### Build commands
 
 ```bash
@@ -195,7 +220,7 @@ npm run check
 # Serve the existing production build without recompiling (port 3001)
 npm run preview
 
-# Browser checks: all 18 pages in both themes at desktop/mobile widths
+# Browser checks for every page in both themes at desktop/mobile widths
 npx playwright install chromium
 npm run test:browser
 
@@ -208,9 +233,11 @@ npm run clean
 
 The development server binds to `127.0.0.1` by default. For deliberate LAN testing, run `npx cross-env HOST=0.0.0.0 npm start`. webpack caches compilations in `node_modules/.cache/webpack/`; minified, unminified, and development builds use separate caches.
 
-PR checks test Node 22/24, enforce production bundle budgets, and exercise Chromium on Node 24. Routine PRs do not require a version bump. Bump `package.json` for a release; pushes to `master` validate every change and create archives only for an unreleased version. Dependabot checks npm and GitHub Actions weekly.
+PR checks test Node 22/24, enforce production bundle budgets, and exercise Chromium on Node 24. For a release, update the package and lockfile versions together and add a dated changelog entry. Pushes to `master` validate every change and create archives only for an unreleased version. Dependabot checks npm and GitHub Actions weekly.
 
 ### Release and publication
+
+Use the [release checklist](.github/RELEASE_CHECKLIST.md) to coordinate the final build, documentation, walkthrough and listing updates.
 
 The canonical release history is [CHANGELOG.md](CHANGELOG.md), also published at [adminator.colorlib.com/docs/changelog/](https://adminator.colorlib.com/docs/changelog/). The release workflow extracts the current version's notes with `node scripts/release-notes.mjs` and includes them in the GitHub release alongside both ZIP variants.
 
@@ -231,7 +258,7 @@ The package ships both `src/` and a pre-built `dist/`. Import the source stylesh
 ```js
 // In a Sass-enabled bundler / app
 import 'adminator-admin-dashboard/src/assets/styles/2026/index.scss';
-// dist/index.html + 17 other prebuilt pages are also in node_modules
+// dist/index.html and the other prebuilt pages are also in node_modules
 ```
 
 Or copy the prebuilt files out of `node_modules/adminator-admin-dashboard/dist/` and serve them statically. Built CSS/JS filenames contain content hashes; use the references in the generated HTML instead of assuming a fixed `dist/style.css` filename.
@@ -256,26 +283,252 @@ Useful for design-system inspection, quick prototyping, or embedding a single pa
 
 ## Pages Included
 
-All 18 pages share the same shell (sidebar + topbar + footer) and theme system. Standalone pages (auth, errors) skip the shell.
+Dashboard pages share a sidebar, topbar, footer, and theme. Authentication and error pages use the same theme in a standalone layout.
 
 | Page              | Description                                                          |
 | ----------------- | -------------------------------------------------------------------- |
-| Dashboard         | KPIs, real Chart.js monthly chart, regional stats, todo, weather     |
-| Email             | 3-pane inbox with folders, message list, reader pane, attachments    |
-| Calendar          | Real FullCalendar (Day/Week/Month/Agenda) with seed events           |
-| Chat              | 2-pane conversation list + thread with typing indicator              |
-| Compose           | Rich-text email composer with attachments and scheduling             |
-| Charts            | 6 themed Chart.js examples (line, bar, doughnut, radar, area, stack) |
-| Forms             | Inputs, selects, switches, checkboxes, validation states             |
-| UI Elements       | Alerts, badges, progress, spinners, tabs, accordion, modal, tooltips |
-| Buttons           | Solid/soft/outline/ghost variants, sizes, icons, button groups       |
-| Basic Table       | Striped table with status tags and trend indicators                  |
-| Data Table        | Sortable + paginated table with filters, search, row selection       |
-| Google Maps       | Embedded Google Map with offices table                               |
-| Vector Maps       | Real jsvectormap with city markers and continent KPIs                |
-| Blank             | Starter page with hero + empty card                                  |
-| Sign In / Sign Up | Split-screen auth with social buttons                                |
-| 404 / 500         | Themed error pages with gradient codes                               |
+| Dashboard         | Named layouts with nine widgets including KPIs, tasks, AI spending and unread mail |
+| Sales report      | Compare weekly revenue, explore orders by day and channel, save a view, export filtered CSV |
+| AI sales analyst  | Keep report conversations and drafts, ask follow-ups and inspect supporting orders |
+| Theme customizer  | Live color, typography, sidebar and density controls with portable JSON settings |
+| Billing           | Subscription plans, renewal controls, usage limits and printable invoice history |
+| Page templates    | Preview and generate an order overview, task tracker or team directory |
+| API adapters      | Inspect workspace and HTTP responses, preview access and error states and copy JavaScript |
+| Projects          | Kanban boards, interactive timelines, assignments, milestone tracking and calendar deadlines |
+| Email             | Responsive thread reader with search, drafts, Sent, and archive    |
+| Calendar          | Create, edit, filter, and delete events in FullCalendar day, week, month, and agenda views           |
+| Chat              | Direct messages from the workspace directory, saved drafts, and conversation history              |
+| Compose           | Local message and reply editor with persistent drafts             |
+| Charts            | Six themed charts with a revenue table, shareable grouping, and PNG export |
+| Forms             | Edit a local profile, resume a draft, and fix field validation errors |
+| UI Elements       | Keyboard-accessible tabs, disclosures, tooltips, and a confirmation dialog with undo |
+| Buttons           | Button playground with live preview, loading state and copyable HTML       |
+| Basic Table       | Searchable, sortable orders, CSV export and server status                  |
+| Data Table        | Member directory with saved views, share links, configurable columns, bulk role edits and CSV export |
+| AI usage & costs  | Filter sample spend, requests, and tokens by period and model, and set a monthly budget |
+| Automations       | Evaluate usage rules, inspect run history, and acknowledge flagged results |
+| Members & settings | Workspace preferences, invitations, access changes, and activity history |
+| Google Maps       | Searchable office directory, saved locations and directions                               |
+| Vector Maps       | City session map with region filtering, city details and SVG export                |
+| Blank             | Build a dashboard from metrics, notes and checklists, then download its HTML template |
+| Sign In / Sign Up | Browser-local demo accounts, validated forms and remembered sign-in                                |
+| 404 / 500         | Dashboard recovery, Inbox and Calendar shortcuts, and server-error retry |
+
+### 404 and 500 pages
+
+Open `404.html` or `500.html` to preview either design. Both offer **Back to dashboard**. The 404 also links to Inbox and Calendar. On a server error, **Try again** requests the same address, including its query string. The links work with JavaScript disabled.
+
+With `npm start` or `npm run preview`, visiting a missing page shows the 404 at the original address. The built preview also serves the 500 page for unexpected document errors. On your own host, configure the error documents and HTTP status codes. When serving them at nested URLs, resolve the dashboard links and bundled assets from your template’s deployment directory. Leave the retry link relative to the current document.
+
+### Sign In and Sign Up
+
+Create a demo account with a made-up email, a workspace handle and a unique demo password. **Sign In** opens the sample dashboard with the account name and workspace in the account menu. Sign-in lasts for the tab unless you choose the 30-day option. **Sign out** ends the session. You can also explore the sample dashboard as a guest.
+
+Accounts live in this browser’s IndexedDB on the preview origin. The demo uses Web Crypto to derive a salted password verifier and runs on localhost or HTTPS. The dashboard’s sample data stays publicly accessible. A deployed app handling private data needs authentication and authorization on the server.
+
+### Forms and UI Elements
+
+In **Forms**, edit the example profile and reload to pick up your draft. Choose **Save profile** to keep your changes in this browser, or **Discard draft** to restore the saved profile. The example uses its own local data.
+
+In **UI Elements**, use the arrow keys to switch tabs. Open the sample project's confirmation dialog, use Escape to cancel, or confirm and then undo the change.
+
+### Buttons and Basic Table
+
+On **Buttons**, choose a variant, size, label and icon placement. Click the preview to try the loading state, or copy its HTML to reuse in another Adminator page.
+
+On **Basic Table**, search orders by ID or customer, filter by status and use the column headers to sort. The first eight orders appear initially. **Show all orders** expands the list, and **Export CSV** downloads every matching order in the current sort order. The server table has its own **Needs attention** filter for degraded or down services.
+
+### Google Maps and Vector Maps
+
+On **Google Maps**, pick an office to see its address, get directions, or load its Google map. Add a location to keep it in this browser. The directory works before you load Google Maps. Search and directions links use Google’s key-free [Maps URLs](https://developers.google.com/maps/documentation/urls/get-started).
+
+On **Vector Maps**, filter the sample sessions by region or select a city from the map or the ranked list. **Export SVG** downloads the current map. Use **View office** and **View city sessions** to move between the two pages for any of the five sample offices.
+
+### Dashboard layouts
+
+Choose [**Customize**](screenshots/adminator-2026-dashboard-layout.png) on the dashboard to rearrange widgets with the drag handles or arrow buttons. Set a widget to **Full** to fill a row. Two adjacent **Half** widgets share a row on wide screens. A **Half** widget without a partner fills the row. On a phone, the same widgets stack in order. Remove widgets with the minus button or add them back from **Add widgets**. The optional **AI spending** and **Unread mail** widgets use the same local data as the usage report and Inbox.
+
+**Save layout** updates the current arrangement. To keep the original, check **Save as new layout**, enter a unique name of up to 40 characters and save. Keep at least one widget in each layout. Switch layouts beside the date. **Restore defaults** resets the widgets in the editor and takes effect when you save. You can delete a layout when you have more than one. Layouts and the current selection are stored in this browser.
+
+Under **Site visits**, select a region to open its cities in Vector Maps. Change the **Reporting month** in **Monthly stats** to compare revenue with the previous year and see the year-to-date total. The sample Rīga forecast has a **Temperature unit** selector that remembers your choice across reloads.
+
+### Workspace search and pinned pages
+
+Use the [topbar Search button](screenshots/adminator-2026-workspace-search.png), **⌘K**, **Ctrl+K**, or **/** outside an input. Start typing to find pages and actions. Two or more characters also search workspace members, chat messages, analyst chat names and submitted questions, mail, projects, calendar events, tasks, invoices, and current or prior week sales orders. Try `ORD-10522` to open an expanded order, `Sara Kim` for several kinds of results, or `Customize dashboard` to edit your layout from another page. Choose a result with the arrow keys and Enter or tap it directly. Escape returns to the previous control. Record results are limited to four per group and exclude drafts. Searches run locally.
+
+Open Search from a dashboard page and choose **Pin this page**. Your pinned pages appear first when the search field is empty. Return to a pinned page and choose **Unpin this page** to remove it. Pins are saved in this browser.
+
+### Projects
+
+Open **Operations → Projects**. Select the project name to switch between **Website redesign** and **Mobile app**, or choose **New project** to start with an empty board. The pencil beside the name lets you rename the project. To delete a project you created, move or delete its tasks first.
+
+1. Choose **Add task** or use the plus on a board column. Set the assignee, priority, status, start date and due date. Add notes or check **Milestone** for a single date.
+2. Drag a card between columns or use the two arrows on the card to choose a status by touch or keyboard. **Done** updates the progress bar. Search tasks, filter by assignee or choose **Milestones** to focus on checkpoints.
+3. Switch to **Timeline** to see task durations and milestone diamonds. Select a row to edit it. **Calendar** opens the same project’s deadlines. Dragging a deadline shifts both dates by the same number of days.
+4. Open **Dashboard → Tasks** and select the project. Check off a task and follow **Open board** to find it under **Done**. Choosing **No project** in the task editor moves the task to **Personal tasks** and clears project-specific fields.
+
+[View the board](screenshots/adminator-2026-projects.png) · [View the timeline in dark mode](screenshots/adminator-2026-timeline.png)
+
+### From a message to a task or event
+
+In [Email inbox](screenshots/adminator-2026-email.png) or [Chat](screenshots/adminator-2026-chat-mobile.png), open a conversation. Use the checkbox icon on a message to **Create task** or the calendar icon to **Create event**. Review the suggested title and dates. For a task, select a project and assignee if needed, then save.
+
+The actions become **Open task** and **Open event** for that message. Each message can have one of each. Project tasks open on the board, while personal tasks and events open in Calendar. Choose **View original email** or **View original chat** to return to the exact message, even after archiving a thread. Existing drafts stay separate. Duplicating an event creates an independent copy. Deleting a linked task or event makes its creation button available again.
+
+Projects, tasks, messages and events use local storage in the same browser and origin. Links identify records by ID. Assignments and events in the demo send no invitations or notifications to other people.
+
+### Dashboard tasks
+
+In **Tasks**, choose **Add task**, select a workspace member, and set a due date. Select the due date to open the same task in Calendar. Reschedule it by editing its due date or dragging it on the calendar. Completing or reopening the task on either page updates both. Tasks are saved in this browser on this origin.
+
+### Charts
+
+In **Charts**, choose **Month**, **Quarter**, or **Year** to group the sample revenue for 2025 and 2026. **View data** shows the figures behind the chart. The page URL keeps the grouping when you reload or share it. **Export PNG** downloads an image of the selected revenue view in the current theme.
+
+### Chat and Calendar
+
+In **Chat**, choose **New message** and search for an active workspace member. You can also open a member’s profile in **Members & settings** or **Data Table** and choose **Message** to reach the same conversation.
+
+Pick a conversation and start typing. Switch to another thread or reload the page, then return to finish the draft. **Send** adds the message to that conversation. The topbar **Messages** button opens your most recent chats from any dashboard page. In the sample conversation with Sara Kim, **Open in calendar** takes you to the pricing meeting she shared.
+
+In **Calendar**, choose **New event** or open an existing event to edit it. Use the calendar filters and the day, week, month, or agenda view to find it again. Search the visible dates by title, calendar category or task assignee. Open a saved event to duplicate it as an editable copy or download its .ics file for another calendar. Chat and calendar changes are stored in the current browser on this origin.
+
+### Inbox and Compose
+
+Open **Email inbox**, select a thread, and choose **Reply**. Compose saves your edits as you type. Leave the editor and reopen the reply from the thread or **Drafts**. Choose **Send** to add it to the conversation and **Sent**, where it remains after a reload. **Compose** starts a separate message. The demo keeps mail in this browser on this origin and simulates delivery locally.
+
+Star a conversation to find it in **Starred**, or choose **Mark as unread** in the reader to revisit it later. In the Inbox, use **Select** to archive several conversations at once. **Select all matches** respects the current search and unread filter. **Undo** restores the threads moved by that action.
+
+### Plans and billing
+
+Open [**Operations → Billing**](screenshots/adminator-2026-billing.png) to compare the Starter, Team and Business plans. **Change plan** shows monthly and annual pricing. Choose a plan to review the credit for unused time, any credit left over and the total due. **Confirm change** starts a new period and adds an invoice. **Cancel subscription** schedules cancellation at the end of the current period. **Resume subscription** restores automatic renewal.
+
+- **Workspace seats** counts active members. Pending invitations and suspended members use no seats. A smaller plan must fit current usage. If all seats are occupied, free a seat or upgrade before reactivating someone.
+- **AI requests** uses the whole sample month across all models. Filters on the usage report and the spending budget are independent of this allowance.
+- **Invoice history** supports search, year filters and paging. Open an invoice by number or search for `INV-2026-012` in the command palette. **Download** saves a standalone HTML invoice you can print or save as PDF from your browser.
+
+The demo uses sample US dollar prices and a fixed December 10, 2026 date matching the usage report. It stores subscription changes under `adminator-billing-v1` on this browser origin. No payment information is collected, no charges are made, and time does not advance. For production, connect a billing provider and validate permissions, plan changes and entitlements on your server.
+
+### AI usage and automations
+
+In **AI usage & costs**, select a period or model to explore the report. Expand **Sample model rates** to see how input and output tokens are priced. The budget always covers all models for the current sample month. In **Automations**, set a budget threshold, choose **Run rules**, and inspect the measured value recorded for each rule. A triggered rule creates a flag you can acknowledge.
+
+The two pages use the same sample usage and fictional model prices. Budgets, rules, and run results stay in browser storage. Runs start on demand.
+
+<table>
+  <tr>
+    <td width="50%"><img src="screenshots/adminator-2026-usage.png" alt="AI usage report showing spend and budget"></td>
+    <td width="50%"><img src="screenshots/adminator-2026-automations.png" alt="Automation rules and run history"></td>
+  </tr>
+</table>
+
+### Members and settings
+
+Open `workspace.html` to try managing a team. Invite a member, change a role, or suspend and restore access. The activity tab and the topbar notifications show those changes. The directory on `datatable.html` reads the same records. The demo stores changes in this browser on this origin. Invites and roles are simulated locally. A deployed app needs its own email and authorization services.
+
+![Workspace member directory](screenshots/adminator-2026-workspace.png)
+
+### Data Table views and bulk edits
+
+On **Data Table**, pick a preset such as **Active admins** or use search, role and status to filter members. Sort by a column heading, set the page size and open **Columns** to choose which details to show. Choose **Save view** and give it a name. Reopen it from **Table view** in this browser. **Delete view** removes a saved view and leaves the members intact.
+
+**Share view** shows a link you can review before copying. The URL includes the search text, filters, sort order, columns and page size. Anyone opening the link sees matching members from their own workspace. The link leaves out the saved name and row selections.
+
+Select members across pages and choose **Change role**. Review the names and current roles before choosing **Apply role**. Owners are excluded. Open **Members & settings** to see each change in the activity log. **Export CSV** includes selected members, or all matches if none are selected. It respects the optional columns and always includes ID, name and email.
+
+### Sales report and analyst
+
+Open **Sales report** from the dashboard or command palette. Set a period and channel, then select a day on the chart to see its orders. **Explain this chart** opens an analyst with those filters. Each supported answer links to the orders behind it. The dashboard's sales card is rendered at build time from the same sample data.
+
+<table>
+  <tr>
+    <td width="50%"><img src="screenshots/adminator-2026-sales.png" alt="Sales report with current and previous daily revenue"></td>
+    <td width="50%"><img src="screenshots/adminator-2026-analyst.png" alt="Sales analyst with a revenue comparison and a link to contributing orders"></td>
+  </tr>
+</table>
+
+Share the report URL to share filters. **Save view** remembers one report selection in this browser.
+
+#### Analyst conversations
+
+Open **AI sales analyst** and select **Weekly sales**. On a phone, use **Chats** to see the list. Try the following questions in order in the local demo.
+
+| Ask | Check the result |
+| --- | --- |
+| `How many orders?` | The Nov 30 – Dec 6 sample report has 47 orders. |
+| `What about Retail?` | The same week has 19 retail orders. |
+| `And last week?` | The previous week has 17 retail orders. Follow **View contributing orders** to inspect them. |
+
+Each answer keeps its own evidence link. Choose a bar in the briefing to open that day's orders. You can also ask for the leading channel, average order value, best sales day or an exact order ID in the current selection.
+
+**New chat** starts a separate conversation for a week, channel and optional day. Give it a name or use the suggested one. Use the pencil beside its title to rename or delete it. Questions, answers and unfinished drafts stay in the current browser on this origin. Switch chats or reload to resume. **Stop** interrupts an answer and **Retry** reuses its question.
+
+From **Sales report**, choose **Explain this chart** and start a question. **Full page** opens the same conversation with your draft intact. Use **Search** to find a chat by its name or a submitted question. Unsent drafts stay out of search.
+
+#### Optional model connection
+
+For a local preview using OpenAI, set `OPENAI_API_KEY` and `OPENAI_MODEL` in the server environment, choosing a model available to your account that supports Chat Completions. Build the site and start the opt-in preview:
+
+```sh
+npm run build
+npm run preview -- --analyst
+```
+
+Open the loopback address printed by the server. Each request sends the current question and report aggregates to the model. The adapter does not send prior turns or unsent drafts. The follow-up examples above use the local demo. The adapter computes the figures from the selected sample orders on the server. The initial briefing is computed locally in both modes. Model requests use your provider account.
+
+For another backend, add `<meta name="adminator-analyst-endpoint" content="/api/sales-analyst">` to the pages that host the analyst (dashboard, report, and analyst). The client posts JSON with `question`, `filters` (period, channel, day), and a numeric `summary`, and expects `{"answer":"plain text"}`. Use a same-origin route on your authenticated backend and compute its report from data the caller can access. The included [adapter](scripts/sales-analyst.mjs) is for loopback development.
+
+## Page templates and API adapters
+
+### Generate a page
+
+Open [**Developers → Page templates**](screenshots/adminator-2026-templates.png). Choose **Order overview**, **Task tracker** or **Team directory**. Search and filter the preview to see the totals change. **Manager** can download every matching row as CSV, including rows on other pages. **Viewer** hides the export button.
+
+Select **Use template**, enter a title and slug, then copy the command into a terminal at the project root. For example, this creates a read-only directory using HTTP data.
+
+```sh
+npm run create:page -- team-health --template members --source http --role viewer --title "Team health"
+```
+
+The generator writes `src/team-health.html` and registers it in [src/custom-pages.json](src/custom-pages.json). Restart `npm start` or rebuild. Open `team-health.html` from the sidebar or search for **Team health** with **⌘K** or **Ctrl+K**. The generator refuses to overwrite an existing file or registration.
+
+- **Defaults** are `--template orders`, `--source workspace` and `--role manager`. The slug supplies the title when you omit `--title`. Run `npm run create:page -- --help` for the available options.
+- **Manual setup** works with **Download HTML** or **Copy HTML**. Save the source file under `src/`, append the displayed object to the array in `src/custom-pages.json` and rebuild. The downloaded file uses the Adminator build for styles and scripts. It contains no sample records.
+- **Removal** requires deleting the generated HTML file and its matching manifest entry, then restarting the dev server or rebuilding.
+
+### Connect your data
+
+In [**Developers → API adapters**](screenshots/adminator-2026-api-adapters.png), choose a resource and source. **Workspace** reads the current sales report, project and personal tasks, or member directory. **HTTP JSON** fetches sample files from [src/api/](src/api/). Both adapters expose `list(resource, { signal })` and resolve to an array of validated records. The inspector shows the normalized response and a JavaScript example for the selection. **Loading**, **Empty**, **Server error** and **Access denied** simulate states without a request. **Run request** returns to live data.
+
+On a generated page, set `data-source="http"` and change `data-base-url="./api/"` to your same-origin directory. For example, this mount requests `GET /service/v1/tasks.json` when the page loads or the user selects **Refresh**.
+
+```html
+<div data-resource-page data-resource="tasks" data-source="http"
+     data-base-url="/service/v1/" data-role="viewer"></div>
+```
+
+Return an object with an `items` array. Use `{"items":[]}` for an empty result. Every record needs a unique nonempty string `id` and the fields below. The adapters discard extra fields and reject invalid records. Filtering, pagination and totals use the full list in the browser.
+
+| Example | Fields in addition to `id` |
+| --- | --- |
+| [orders.json](src/api/orders.json) | `customer`, `product`, `channel`, `date` (YYYY-MM-DD), `amountCents` (nonnegative integer, USD) |
+| [tasks.json](src/api/tasks.json) | `title`, `project`, `assignee`, `stage` (`todo`, `doing`, `review`, `done`), `dueDate` (YYYY-MM-DD or an empty string) |
+| [members.json](src/api/members.json) | `name`, `email`, `department` (may be empty), `role` (`owner`, `admin`, `editor`, `viewer`), `status` (`active`, `pending`, `suspended`) |
+
+You can also use the [adapters](src/assets/scripts/2026/resource-adapters.js) directly in a module in `src/assets/scripts/2026/`.
+
+```js
+import { createHttpAdapter, createWorkspaceAdapter } from './resource-adapters.js';
+
+const remote = createHttpAdapter({ baseUrl: '/service/v1/', timeoutMs: 10000 });
+const local = createWorkspaceAdapter();
+
+export function loadTasks(useApi, signal) {
+  return (useApi ? remote : local).list('tasks', { signal });
+}
+```
+
+The HTTP adapter allows same-origin GET requests and rejects redirects, credentials in URLs, query strings and fragments. The default timeout is ten seconds. Changing selections or refreshing cancels the previous request. A 401 or 403 shows **Access denied**. Other failures offer a retry. **Enforce permissions on the server.** The role controls example buttons only. Anyone who receives the response can read its contents. Keep credentials and private records out of the bundled JSON files.
 
 ## Architecture
 
@@ -283,26 +536,50 @@ The full architecture is documented in [CLAUDE.md](CLAUDE.md). The short version
 
 ```text
 src/
-├── *.html                       # 18 pages, ~500 lines each
+├── *.html                       # Page templates
+├── custom-pages.json            # generated page registrations
+├── api/                         # public example responses
 └── assets/
-    ├── scripts/2026/            # The only JS — 6 modules
+    ├── scripts/2026/            # Runtime modules
     │   ├── index.js             # entry: imports SCSS, mounts shell, runs init
     │   ├── Shell.js             # NAV manifest + sidebar/topbar/footer renderers
     │   ├── init.js              # theme toggle, dropdowns, accordions, tabs, etc.
+    │   ├── i18n.js             # dictionary loading and message lookup
+    │   ├── locales/             # Spanish and Arabic translations
+    │   ├── locale-format.mjs    # locale-aware dates, amounts and numbers
+    │   ├── appearance.mjs       # first paint, theme settings and persistence
+    │   ├── theme-customizer.js  # live controls and JSON import/export
+    │   ├── developer-tools.js   # template gallery and adapter inspector
+    │   ├── page-templates.mjs   # shared browser and CLI source generator
+    │   ├── resource-adapters.js # workspace and HTTP reads
+    │   ├── resource-controller.js # loading, cancellation and retry
+    │   ├── resource-view.js     # filtered metrics, tables and CSV
+    │   ├── billing.js           # plan comparison and invoice history
+    │   ├── billing-store.js     # usage limits and demo subscription changes
+    │   ├── billing-invoice.js   # printable offline invoice
+    │   ├── sales-data.mjs        # shared orders and report totals
+    │   ├── sales-report.js      # filters, chart drill-down and CSV
+    │   ├── analyst.js           # sales analyst page and side panel
+    │   ├── analyst-store.js     # browser-local conversations and drafts
+    │   ├── member-views.js      # member view settings and share links
     │   ├── charts.js            # Chart.js seeds, theme-aware
+    │   ├── projects.js          # project picker, board and timeline
+    │   ├── task-store.js        # shared project and personal tasks
+    │   ├── message-actions.js   # inbox and chat task and event actions
     │   ├── calendar.js          # FullCalendar 7, theme-aware
-    │   └── maps.js              # jsvectormap, theme-aware
-    └── styles/2026/             # The only SCSS — 18 partials
-        ├── index.scss           # entry, @use's everything below
+    │   ├── office-map.js        # office directory and Google Maps links
+    │   └── maps.js              # city sessions, region filters and SVG export
+    └── styles/2026/             # SCSS for the shell, pages and widgets
+        ├── index.scss           # standalone entry for base styles
         ├── _tokens.scss         # CSS variables (light + dark)
         ├── _shell.scss          # sidebar, topbar, footer chrome
         ├── _components.scss     # buttons, cards, hero, table, tag
         ├── _ui.scss             # alerts, badges, progress, tabs, modal
         ├── _forms.scss          # inputs, select, switch, check, radio
         ├── _auth.scss / _error.scss / _chat.scss / _data.scss / _charts.scss
-        ├── _dashboard.scss / _email.scss / _calendar.scss
+        ├── _dashboard.scss / _email.scss / _calendar.scss / _projects.scss
         ├── _fullcalendar.scss   # FullCalendar 7 token bridge
-        └── _responsive.scss     # all media queries in one place
+        └── _responsive.scss     # shared responsive rules
 ```
 
 Every shell page follows the same anatomy:
@@ -326,14 +603,64 @@ Every shell page follows the same anatomy:
 
 ### Adding a new page
 
-1. Create `src/foo.html` with the body anatomy above.
-2. Add `'foo': 'Adminator · Foo'` to the `titles` map in `webpack/plugins/htmlPlugin.js`.
-3. Add a sidebar entry to `NAV` in `src/assets/scripts/2026/Shell.js`.
-4. Restart the dev server.
+For orders, tasks or members, [generate a page](#generate-a-page) to register it automatically. For a custom layout, follow these steps.
+
+1. Open `blank.html`, name your dashboard, and add metric, note or checklist sections. Edit and reorder them to suit your page. The draft stays in this browser when you reload.
+2. Select **Download HTML** and place the downloaded `page-*.html` in `src/`. The template contains your content and the shared sidebar, topbar and footer mount points. You can also write a template using the body anatomy above.
+3. Register the filename without `.html` in the `titles` map in `webpack/plugins/htmlPlugin.js`. For example, use `'page-weekly-review': 'Adminator · Weekly review'` for `page-weekly-review.html`.
+4. To show the new page in the sidebar, add an entry to `NAV` in `src/assets/scripts/2026/Shell.js` with the same `key` as the template’s `data-active` and its filename as the `href`.
+5. Restart the dev server or rebuild. Webpack adds the dashboard assets to the registered template.
+
+## Language and RTL support
+
+Choose the [globe in the top bar](screenshots/adminator-2026-language-picker.png) to preview dates, numbers, currency and reading direction. Save your edits first. **Apply language** reloads the current page and saves the choice for future visits in this browser. **Cancel** or Escape leaves the page unchanged. The picker also appears on sign-in, sign-up and error pages.
+
+| Language | Direction | Local preview after `npm start` |
+| --- | --- | --- |
+| English (US), default | Left to right | [Dashboard](http://localhost:4000/index.html?lang=en) |
+| Español (España) | Left to right | [Informe de ventas](http://localhost:4000/sales.html?lang=es) |
+| العربية (مصر) | Right to left | [لوحة التحكم](http://localhost:4000/index.html?lang=ar) |
+
+A link with `?lang=es`, `?lang=ar` or `?lang=en` previews that language in the current tab. The preview follows navigation via `sessionStorage` and leaves the saved browser preference alone. Applying a choice in the picker clears the tab override. English is the fallback for an unknown message or unavailable translation pack.
+
+[Arabic dashboard](screenshots/adminator-2026-dashboard-ar.png) · [Spanish sales report](screenshots/adminator-2026-sales-es.png)
+
+The document sets `lang` and `dir` before first paint. The sidebar, drawer, menu placement, table alignment and directional controls follow the reading direction. Code samples, identifiers and map coordinates keep their own orientation. Dates and amounts use browser `Intl` formatters. Currency stays in USD. Names, messages, drafts, saved records, external API data and some sample content retain their original wording. Some less common notices may use English fallback.
+
+### Translate a page
+
+The English interface text is the lookup key. Add matching entries to the [Spanish and Arabic catalogs](src/assets/scripts/2026/locales/) in the same group. Use `pages` for page content, `ui` for shared controls and `format` for specialized messages. Keep named placeholders identical across languages. Only the chosen translation pack loads.
+
+Static text, placeholders, tooltips and accessible labels are translated when the page starts. Use `translate="no"` around verbatim content. For a dynamic component, translate the empty template first, then insert data. This example assumes a new component with a `[data-sales-total]` field.
+
+```js
+import { localize, t } from './i18n.js';
+import { formatNumber } from './locale-format.mjs';
+
+export function renderSummary(panel, count) {
+  localize(panel);
+  const label = count === 1 ? '{count} order' : '{count} orders';
+  panel.querySelector('[data-sales-total]').textContent = t(label, {
+    count: formatNumber(count),
+  });
+}
+```
+
+Keep IDs, input values, ISO dates and amounts in storage independent of display text. Use CSS logical properties such as `margin-inline-start` and `text-align: end`. Check the result at both [desktop and mobile widths](scripts/language-smoke.mjs) with `npm run test:browser` after rebuilding.
 
 ## Theming
 
-Every visual decision is a CSS variable in `src/assets/styles/2026/_tokens.scss`. Change one, the whole template updates.
+Try a palette on the [dashboard](http://localhost:4000/index.html?accent=0F766E&mode=dark). A six-digit hex `accent` without the hash and a `mode` of `light` or `dark` preview a theme on that dashboard URL. Use **Save theme** to keep it across pages or **Discard** to return to the saved settings. Switching modes during the preview leaves the saved theme untouched.
+
+Open [**Workspace → Theme customizer**](screenshots/adminator-2026-theme.png) or choose **Theme customizer** in the account menu. Try a preset, enter a six-digit hex color or use the color picker. The preview uses the same weekly data as the sales report. Choose a week, then select a day or channel to open its report.
+
+Pick **System**, **Light** or **Dark** and adjust typography, sidebar and density. The topbar toggle selects light or dark explicitly. Select **System** to follow the device again. Colors adjust for contrast and the settings apply to other tabs on the same origin. The browser stores explicit mode in `dash26-theme` and other choices in `adminator-appearance-v1`.
+
+- **Export theme** downloads `adminator-theme.json`. Use **Import** in another browser to restore all five settings. Imports accept version 1 JSON files up to 16 KB.
+- **Copy CSS** copies the current mode’s color variables for your stylesheet. Switch modes to get the other set.
+- **Reset** restores the original styling and system mode without changing your layout, billing or workspace data. **Undo** reverses a reset or import.
+
+For a new default theme, edit the CSS variables in `src/assets/styles/2026/_tokens.scss`. The shared appearance function runs in the document head before the page renders. Keep it self-contained when extending the available choices.
 
 ```scss
 :root[data-theme="light"] {
@@ -347,8 +674,8 @@ Every visual decision is a CSS variable in `src/assets/styles/2026/_tokens.scss`
   --bg-hover:   #F8FAFC;
 
   --t-base:     #1E293B;   /* primary text */
-  --t-muted:    #64748B;
-  --t-light:    #94A3B8;
+  --t-muted:    #52637A;
+  --t-light:    #5F6F84;
 
   /* ... plus success / warning / danger / info / purple / pink / teal / orange */
 }
@@ -358,15 +685,15 @@ Every visual decision is a CSS variable in `src/assets/styles/2026/_tokens.scss`
 }
 ```
 
-Toggle theme programmatically:
+To change appearance from another module in `src/assets/scripts/2026/`, use the same validated settings as the customizer.
 
 ```js
-// Set
-document.documentElement.setAttribute('data-theme', 'dark');
-localStorage.setItem('dash26-theme', 'dark');
+import { preferences, setAppearance } from './appearance.mjs';
+
+setAppearance({ ...preferences.read(), mode: 'dark', accent: '#7C3AED', density: 'compact' });
 ```
 
-Charts/maps re-render automatically — they observe the `data-theme` attribute.
+Charts and maps update automatically when the theme changes.
 
 ## Tech Stack
 
@@ -375,15 +702,15 @@ Charts/maps re-render automatically — they observe the `data-theme` attribute.
 - [**Webpack 5**](https://webpack.js.org/) — bundler
 - [**Sass**](https://sass-lang.com/) (modern `@use` syntax) — preprocessor
 - [**PostCSS**](https://postcss.org/) — autoprefix + future-CSS
-- [**ESLint 10**](https://eslint.org/) (flat config) + [**Stylelint 17**](https://stylelint.io/) — linting
-- [**Vitest 4**](https://vitest.dev/) + jsdom — unit tests
+- [**ESLint 10**](https://eslint.org/) (flat config) + [**Stylelint 18**](https://stylelint.io/) — linting
+- [**Vitest 5**](https://vitest.dev/) + jsdom — unit tests
 - No transpiler. Webpack 5 parses ES modules natively and the browser targets
   (Chrome/Firefox 90+, Safari/iOS 15+) need no downlevelling, so Babel was
   removed in v4.2.0 after an A/B build proved it changed nothing.
 
 ### Runtime libraries
 
-- [**Chart.js 4.5**](https://www.chartjs.org/) — line/bar/doughnut/radar/area/stacked charts
+- [**Chart.js 4.6**](https://www.chartjs.org/) — line/bar/doughnut/radar/area/stacked charts
 - [**FullCalendar 7**](https://fullcalendar.io/) — Day/Week/Month/Agenda calendar views
 - [**jsvectormap 1.7**](https://github.com/themustafaomar/jsvectormap) — interactive world map
 
@@ -393,7 +720,7 @@ Charts/maps re-render automatically — they observe the `data-theme` attribute.
 - [**Inter Tight**](https://rsms.me/inter/) — display headings
 - [**JetBrains Mono**](https://www.jetbrains.com/lp/mono/) — numerics, code, eyebrows
 
-All fonts loaded from Google Fonts via a single `@import` at the top of `_base.scss`.
+Each HTML template links Google Fonts in its head so the browser can request the font stylesheet alongside the dashboard styles.
 
 ### Removed in v4.0
 
@@ -436,6 +763,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the full version history.
 
 ### Latest releases
 
+- **v4.5.0** (2026-12-14) — 28 pages, connected workflows, themes, three languages, reusable page templates and API adapters.
 - **v4.4.1** (2026-11-16) — Dependency refresh (zero audit advisories, Stylelint 18, jsdom 31) and a mobile overflow fix on the UI page.
 - **v4.4.0** (2026-10-13) — Dependency refresh, smaller production output, faster cached builds, theme-toggle fixes, and browser verification. See [release notes](https://adminator.colorlib.com/docs/changelog/).
 

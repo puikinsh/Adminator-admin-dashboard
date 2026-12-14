@@ -1,0 +1,97 @@
+@use 'calendar';
+@use 'fullcalendar';
+@use 'page-layout';
+
+[data-calendar-page] {
+  :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  h2 { margin: 0; }
+  [data-calendar-notice]:empty { display: none; }
+  [data-calendar-notice] { margin: 0 0 12px; color: var(--t-muted); }
+  .cal-shell {
+    grid-template-columns: clamp(13rem, 23%, 16rem) minmax(0, 1fr);
+    grid-template-areas: 'rail board' 'schedule board';
+    align-items: start;
+  }
+
+  .cal-rail { grid-area: rail; }
+  .cal-main { grid-area: board; min-width: 0; }
+  .cal-schedule { grid-area: schedule; min-width: 0; }
+  .cal-toolbar { flex-wrap: wrap; gap: 12px; }
+  .cal-toolbar-left { flex-wrap: wrap; gap: 10px; }
+  .cal-month { font-size: clamp(16px, 2vw, 22px); white-space: normal; }
+  [data-fc] { height: auto; min-width: 0; }
+  [data-fc]:empty { min-height: 60vh; }
+  .cal-search {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 12px;
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    font-size: 13px;
+    font-weight: 600;
+  }
+  .cal-search input { flex: 1 1 12rem; min-width: 0; }
+  .cal-search select { width: min(100%, 180px); min-width: 0; }
+  .cal-search [hidden] { display: none; }
+  .cal-agenda-title { white-space: normal; overflow-wrap: anywhere; }
+  .cal-list-count, .mini-cal-wd { color: var(--t-muted); }
+  .cal-list-item input { accent-color: var(--cal-color); inline-size: 15px; block-size: 15px; }
+  .fc-cat-tasks {
+    --fc-classic-event: var(--teal-soft);
+    --fc-classic-event-contrast: color-mix(in srgb, var(--teal) 35%, var(--t-base));
+  }
+  .cal-color-tasks { --cal-color: var(--teal); }
+  .cal-task-done .upc-title { text-decoration: line-through; }
+  .upc-time { flex-wrap: wrap; }
+  .cal-color-work { --cal-color: var(--primary); }
+  .cal-color-personal { --cal-color: var(--purple); }
+  .cal-color-team { --cal-color: var(--success); }
+  .cal-color-travel { --cal-color: var(--info); }
+  .cal-color-finance { --cal-color: var(--warning); }
+  .cal-color-birthday { --cal-color: var(--pink); }
+  .upc-time .dot { background: var(--cal-color); }
+  .upc-list { max-height: 340px; overflow-y: auto; }
+  .upc-item { text-align: start; min-width: 0; width: 100%; }
+  .upc-item:hover { background: var(--bg-hover); }
+  .upc-title, .upc-date .day { display: block; }
+  .cal-empty { color: var(--t-muted); font-size: 13px; margin: 0; }
+  .btn--primary { color: var(--t-inverse); }
+}
+
+@container page (min-width: 82rem) {
+  [data-calendar-page] .cal-shell {
+    grid-template-columns: clamp(13rem, 17%, 17rem) minmax(0, 1fr) clamp(16rem, 21%, 24rem);
+    grid-template-areas: 'rail board schedule';
+  }
+  [data-calendar-page] .upc-list { max-height: clamp(22rem, 60vh, 42rem); }
+}
+
+@include page-layout.compact(54rem, 1000px) {
+  [data-calendar-page] {
+    .cal-shell { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'board' 'rail' 'schedule'; }
+    .cal-rail { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .upc-list { max-height: 420px; }
+  }
+}
+
+@media (max-width: 600px) {
+  [data-calendar-page] {
+    .cal-hero { flex-direction: row; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .cal-toolbar { padding: 12px; }
+    .cal-search { padding: 10px 12px; }
+    .cal-search input { flex-basis: 100%; font-size: 16px; }
+    .cal-search select { flex: 1; font-size: 16px; }
+    .cal-toolbar-left { width: 100%; justify-content: space-between; }
+    .cal-nav-btn { width: 34px; height: 36px; }
+    .cal-today-btn, .cal-view-tab { min-height: 36px; }
+    .cal-rail { grid-template-columns: minmax(0, 1fr); }
+    .cal-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .mini-cal-grid { display: none; }
+    [data-fc] { font-size: 11px; }
+    .cal-agenda-time { width: 7em; max-width: 32%; white-space: normal; }
+    .upc-title { white-space: normal; overflow-wrap: anywhere; }
+  }
+}
+
+[data-theme='dark'] [data-calendar-page] input:is([type='date'], [type='time']) { color-scheme: dark; }

@@ -1,14 +1,14 @@
 /* ============ SHELL ============ */
-.shell { display: grid; grid-template-columns: 248px 1fr; min-height: 100vh; }
+.shell { display: grid; grid-template-columns: 248px minmax(0, 1fr); min-height: 100vh; }
 
 /* ============ SIDEBAR ============ */
 .d-sidebar {
   background: var(--bg-sidebar);
-  border-right: 1px solid var(--border);
+  border-inline-end: 1px solid var(--border);
   padding: 22px 16px 18px;
   position: sticky; top: 0;
   height: 100vh;
-  display: flex; flex-direction: column; gap: 22px;
+  display: flex; flex-direction: column; gap: var(--section-gap, 22px);
   overflow-y: auto;
 }
 .d-sidebar::-webkit-scrollbar { width: 4px; }
@@ -27,9 +27,10 @@
   box-shadow: 0 4px 10px -2px color-mix(in oklab, var(--primary) 40%, transparent);
 }
 .brand-logo svg { width: 18px; height: 18px; }
+.brand-logo path { fill: var(--t-inverse); }
 .brand-text { line-height: 1.1; }
 .brand-name {
-  font-family: 'Inter Tight', 'Inter', sans-serif;
+  font-family: var(--font-display);
   font-weight: 700;
   font-size: 15.5px;
   color: var(--t-base);
@@ -54,7 +55,7 @@
 
 .nav-link {
   display: flex; align-items: center; gap: 12px;
-  padding: 9px 12px;
+  padding: var(--nav-padding, 9px) 12px;
   border-radius: 8px;
   color: var(--t-muted);
   font-size: 13px;
@@ -75,13 +76,13 @@
 .nav-link.is-active {
   color: var(--primary);
   background: var(--primary-soft);
-  box-shadow: inset 3px 0 0 var(--primary);
+  box-shadow: inset var(--active-edge, 3px) 0 0 var(--primary);
 }
 
 .nav-badge {
   flex: 0 0 auto;
-  margin-left: auto;
-  font-family: 'Inter', sans-serif;
+  margin-inline-start: auto;
+  font-family: var(--font-body);
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -89,28 +90,31 @@
   line-height: 1.4;
   border-radius: 999px;
 }
-.nav-badge.pro { background: var(--primary); color: #fff; }
+.nav-badge.pro { background: var(--primary); color: var(--t-inverse); }
 .nav-badge.hot { background: var(--danger-soft); color: var(--danger); }
 .nav-badge.new { background: var(--success-soft); color: var(--success); }
 
 /* Dropdown nav items */
+button.nav-link { width: 100%; text-align: start; }
+.nav-item-group:not(.is-open) .nav-submenu { visibility: hidden; }
 .nav-item-group .nav-link .chev {
-  width: 11px; height: 11px; margin-left: auto;
+  width: 11px; height: 11px; margin-inline-start: auto;
   transition: transform 200ms ease;
 }
+:root[dir="rtl"] :is(.nav-link .chev, .crumbs .sep) { scale: -1 1; }
 .nav-item-group.is-open .nav-link .chev { transform: rotate(90deg); }
 .nav-submenu {
   overflow: hidden;
   max-height: 0;
-  margin-left: 20px;
-  padding-left: 14px;
+  margin-inline-start: 20px;
+  padding-inline-start: 14px;
   position: relative;
   transition: max-height 280ms cubic-bezier(.4,0,.2,1);
 }
 .nav-submenu::before {
   content: '';
   position: absolute;
-  left: 0; top: 6px; bottom: 6px;
+  inset-inline-start: 0; top: 6px; bottom: 6px;
   width: 1px;
   background: var(--border);
 }
@@ -121,12 +125,12 @@
   font-size: 12.5px;
   color: var(--t-muted);
   border-radius: 6px;
-  transition: color 160ms ease, background-color 160ms ease, padding-left 160ms ease;
+  transition: color 160ms ease, background-color 160ms ease, padding-inline-start 160ms ease;
 }
 .nav-submenu a:hover {
   color: var(--t-base);
   background: var(--bg-hover);
-  padding-left: 13px;
+  padding-inline-start: 13px;
 }
 .nav-submenu a.is-active {
   color: var(--primary);
@@ -157,12 +161,17 @@
   flex-shrink: 0;
 }
 .workspace-text { line-height: 1.2; min-width: 0; }
-.workspace-name { font-size: 13px; color: var(--t-base); font-weight: 600; }
+.workspace-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--t-base); font-weight: 600; }
 .workspace-role { font-size: 11px; color: var(--t-light); }
-.workspace-chev { margin-left: auto; color: var(--t-light); }
+.workspace-chev { margin-inline-start: auto; color: var(--t-light); }
 
 /* ============ MAIN ============ */
-.main { display: flex; flex-direction: column; min-width: 0; }
+.main {
+  --page-gutter: 32px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
 
 /* ============ HAMBURGER (mobile only — see _responsive.scss) ============ */
 .hamburger {
@@ -171,9 +180,10 @@
   align-items: center; justify-content: center;
   border-radius: 8px;
   color: var(--t-base);
-  margin-right: 4px;
+  margin-inline-end: 4px;
   transition: background 160ms;
 }
+.brand .hamburger { margin: 0; margin-inline-start: auto; }
 .hamburger:hover { background: var(--bg-hover); }
 .hamburger svg { width: 20px; height: 20px; }
 
@@ -196,7 +206,7 @@ body.has-drawer-open .drawer-backdrop {
 .d-topbar {
   height: 60px;
   display: flex; align-items: center; justify-content: space-between;
-  padding: 0 32px;
+  padding: 0 var(--page-gutter);
   border-bottom: 1px solid var(--border);
   position: sticky; top: 0; z-index: 10;
   backdrop-filter: saturate(140%) blur(10px);
@@ -215,18 +225,19 @@ body.has-drawer-open .drawer-backdrop {
 
 .cmd {
   display: inline-flex; align-items: center; gap: 10px;
-  padding: 7px 10px 7px 12px;
+  padding: 7px 10px;
+  padding-inline-start: 12px;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--bg-card);
   color: var(--t-light);
   font-size: 13px;
-  transition: all 200ms ease;
+  transition: border-color 200ms ease, color 200ms ease, box-shadow 200ms ease;
   min-width: 220px;
 }
 .cmd:hover { border-color: var(--primary); color: var(--t-muted); box-shadow: 0 0 0 3px var(--primary-soft); }
 .cmd svg { width: 14px; height: 14px; stroke: currentColor; stroke-width: 2; fill: none; }
-.cmd span { flex: 1; text-align: left; }
+.cmd span { flex: 1; text-align: start; }
 .kbd {
   font-family: 'JetBrains Mono', monospace;
   font-size: 10px;
@@ -249,7 +260,7 @@ body.has-drawer-open .drawer-backdrop {
 .icon-btn > svg { width: 17px; height: 17px; stroke: currentColor; stroke-width: 1.8; fill: none; }
 .icon-btn .count {
   position: absolute;
-  top: 5px; right: 5px;
+  top: 5px; inset-inline-end: 5px;
   min-width: 16px; height: 16px;
   padding: 0 4px;
   border-radius: 999px;
@@ -270,7 +281,7 @@ body.has-drawer-open .drawer-backdrop {
   display: grid; place-items: center;
   font-weight: 600;
   font-size: 13px;
-  margin-left: 6px;
+  margin-inline-start: 6px;
   border: 2px solid var(--bg-card);
   box-shadow: var(--shadow-sm);
   cursor: pointer;
@@ -278,7 +289,8 @@ body.has-drawer-open .drawer-backdrop {
 
 /* ============ FOOTER ============ */
 .d-footer {
-  padding: 24px 32px 28px;
+  margin-top: auto;
+  padding: 24px var(--page-gutter) 28px;
   display: flex;
   justify-content: space-between;
   align-items: center;

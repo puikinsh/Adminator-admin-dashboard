@@ -1,51 +1,57 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Inter+Tight:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
-    <title>Dashboard · 2026 Redesign Preview</title>
-    <script>
-      (function () {
-        try {
-          var saved = localStorage.getItem('dash26-theme');
-          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-          document.documentElement.setAttribute('data-theme', saved || (prefersDark ? 'dark' : 'light'));
-        } catch (e) {
-          document.documentElement.setAttribute('data-theme', 'light');
-        }
-      })();
-    </script>
+    <title>Dashboard · Adminator</title>
+    <script>(<%= require('./assets/scripts/2026/appearance.mjs').appearance %>)().apply()</script>
   </head>
   <body data-active="dashboard" data-crumbs="Workspace | Dashboard">
     <div class="shell">
       <div data-shell-sidebar></div>
       <div class="main">
         <div data-shell-topbar></div>
-        <main class="content">
+        <main class="content" data-dashboard-insights>
+          <section class="palette-preview" data-palette-preview hidden>
+            <strong>Theme preview</strong>
+            <bdi dir="ltr"></bdi>
+            <button type="button" class="btn btn--ghost" data-revert-palette>Discard</button>
+            <button type="button" class="btn btn--primary" data-save-palette>Save theme</button>
+          </section>
+          <div role="status" data-palette-result></div>
         <!-- HERO -->
         <section class="hero">
           <div class="hero-text">
-            <span class="eyebrow" id="heroDate">Thursday · April 23 · 2026</span>
-            <h1 class="hero-title">Welcome back, <span class="accent">John</span></h1>
-            <p class="hero-sub">Total visits are <strong>+10%</strong> week over week, unique visitors steady, and bounce rate holding at 33%. Two new regions came online overnight.</p>
+            <div class="dash-meta">
+              <span class="eyebrow" id="heroDate">Thursday · April 23 · 2026</span>
+              <select class="select" aria-label="Dashboard layout" data-layout-switch hidden></select>
+            </div>
+            <h1 class="hero-title">Welcome back, <span class="accent" data-account-greeting>John</span></h1>
+            <p class="hero-sub">Visits rose <strong>10.7%</strong> this week while page views fell 7.1%. The bounce rate held at 33%.</p>
           </div>
           <div class="hero-actions">
-            <button class="btn btn--ghost">
-              <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5 5 5-5"/><path d="M12 15V3"/></svg>
-              Export
+            <button type="button" class="btn btn--ghost" data-layout-edit aria-haspopup="dialog" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3m4 0h11M3 17h11m4 0h3"/><circle cx="8" cy="7" r="2.5"/><circle cx="16" cy="17" r="2.5"/></svg>
+              Customize
             </button>
-            <button class="btn btn--primary">
-              <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-              New report
-            </button>
+            <a class="btn btn--ghost" href="analyst.html" data-analyst-open>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H9l-5 4v-4H3zM7 13v-3m5 3V7m5 6V9"/></svg>
+              Ask sales analyst
+            </a>
+            <a class="btn btn--primary" href="sales.html">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v17h18M7 15l4-5 4 2 6-7"/></svg>
+              Sales report
+            </a>
           </div>
         </section>
 
+        <p data-layout-notice role="status"></p>
+        <div class="grid" data-widget-grid>
         <!-- KPI CARDS — Total Visits / Page Views / Unique Visitors / Bounce Rate -->
-        <section class="kpi-grid" aria-label="Key metrics">
+        <section class="kpi-grid col-12" data-widget="metrics" aria-label="Key metrics">
           <article class="kpi-card c-success">
             <div class="kpi-top">
               <div class="kpi-identity">
@@ -56,13 +62,13 @@
               </div>
               <span class="kpi-pill up">
                 <svg viewBox="0 0 24 24"><path d="M7 17l10-10M7 7h10v10"/></svg>
-                +10%
+                +10.7%
               </span>
             </div>
             <div class="kpi-value">1.24<sup>M</sup></div>
             <div class="kpi-compare">
               <svg class="up" viewBox="0 0 24 24"><path d="M7 17l10-10M7 7h10v10"/></svg>
-              up from <strong>1.12M</strong> <span class="sep">·</span> last week
+              Last week <strong>1.12M</strong>
             </div>
           </article>
 
@@ -76,13 +82,13 @@
               </div>
               <span class="kpi-pill down">
                 <svg viewBox="0 0 24 24"><path d="M7 7l10 10M7 17h10V7"/></svg>
-                −7%
+                −7.1%
               </span>
             </div>
             <div class="kpi-value">4.08<sup>M</sup></div>
             <div class="kpi-compare">
               <svg class="down" viewBox="0 0 24 24"><path d="M7 7l10 10M7 17h10V7"/></svg>
-              down from <strong>4.39M</strong> <span class="sep">·</span> last week
+              Last week <strong>4.39M</strong>
             </div>
           </article>
 
@@ -95,14 +101,14 @@
                 <div class="kpi-label">Unique visitors</div>
               </div>
               <span class="kpi-pill flat">
-                <svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg>
-                ~12%
+                <svg viewBox="0 0 24 24"><path d="M7 17l10-10M7 7h10v10"/></svg>
+                +0.8%
               </span>
             </div>
             <div class="kpi-value">842<sup>K</sup></div>
             <div class="kpi-compare">
-              <svg class="flat" viewBox="0 0 24 24"><path d="M5 12h14"/></svg>
-              holding around <strong>835K</strong> <span class="sep">·</span> last week
+              <svg class="flat" viewBox="0 0 24 24"><path d="M7 17l10-10M7 7h10v10"/></svg>
+              Last week <strong>835K</strong>
             </div>
           </article>
 
@@ -122,66 +128,63 @@
             <div class="kpi-value">33<sup>%</sup></div>
             <div class="kpi-compare">
               <svg class="info" viewBox="0 0 24 24"><path d="M5 12h14"/></svg>
-              matching <strong>33%</strong> <span class="sep">·</span> last week
+              Last week <strong>33%</strong>
             </div>
           </article>
         </section>
 
-        <!-- ============ PANEL GRID ============ -->
-        <div class="grid">
-
-          <!-- SITE VISITS — redesigned: 4 region stats + 3 radial KPIs, no fake map -->
-          <section class="col-12 card">
+          <!-- SITE VISITS -->
+          <section class="col-12 card" id="site-visits" data-widget="visits" aria-labelledby="site-visits-title">
             <div class="card-head">
               <div class="card-title-wrap">
                 <span class="eyebrow">Geography</span>
-                <h2 class="card-title">Site visits</h2>
+                <h2 class="card-title" id="site-visits-title">Site visits</h2>
+                <p class="insight-caption">2,184 active sessions across 10 cities</p>
               </div>
-              <a class="card-action" href="#">
-                View report
+              <a class="card-action" href="vector-maps.html">
+                Explore map
                 <svg viewBox="0 0 24 24"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
               </a>
             </div>
 
-            <!-- Regional breakdown -->
             <div class="sv-regions">
-              <div class="sv-region">
+              <a class="sv-region" href="vector-maps.html?region=europe">
                 <div class="sv-region-head">
                   <span class="marker" style="background: var(--purple);"></span>
-                  United States
-                </div>
-                <div class="sv-region-value">100K<span class="pct">50%</span></div>
-                <div class="sv-region-bar"><div class="sv-region-bar-fill" style="width: 50%; background: var(--purple);"></div></div>
-              </div>
-              <div class="sv-region">
-                <div class="sv-region-head">
-                  <span class="marker" style="background: var(--success);"></span>
                   Europe
                 </div>
-                <div class="sv-region-value">1M<span class="pct">80%</span></div>
-                <div class="sv-region-bar"><div class="sv-region-bar-fill" style="width: 80%; background: var(--success);"></div></div>
-              </div>
-              <div class="sv-region">
+                <div class="sv-region-value">1,214<span class="pct">55.6%</span></div>
+                <div class="sv-region-bar" aria-hidden="true"><div class="sv-region-bar-fill" style="width: 55.6%; background: var(--purple);"></div></div>
+              </a>
+              <a class="sv-region" href="vector-maps.html?region=americas">
+                <div class="sv-region-head">
+                  <span class="marker" style="background: var(--success);"></span>
+                  Americas
+                </div>
+                <div class="sv-region-value">612<span class="pct">28%</span></div>
+                <div class="sv-region-bar" aria-hidden="true"><div class="sv-region-bar-fill" style="width: 28%; background: var(--success);"></div></div>
+              </a>
+              <a class="sv-region" href="vector-maps.html?region=asia-pacific">
                 <div class="sv-region-head">
                   <span class="marker" style="background: var(--info);"></span>
-                  Australia
+                  Asia-Pacific
                 </div>
-                <div class="sv-region-value">450K<span class="pct">40%</span></div>
-                <div class="sv-region-bar"><div class="sv-region-bar-fill" style="width: 40%; background: var(--info);"></div></div>
-              </div>
-              <div class="sv-region">
+                <div class="sv-region-value">328<span class="pct">15%</span></div>
+                <div class="sv-region-bar" aria-hidden="true"><div class="sv-region-bar-fill" style="width: 15%; background: var(--info);"></div></div>
+              </a>
+              <a class="sv-region" href="vector-maps.html?region=africa-middle-east">
                 <div class="sv-region-head">
-                  <span class="marker" style="background: #64748B;"></span>
-                  India
+                  <span class="marker" style="background: var(--warning);"></span>
+                  Africa &amp; Middle East
                 </div>
-                <div class="sv-region-value">1B<span class="pct">90%</span></div>
-                <div class="sv-region-bar"><div class="sv-region-bar-fill" style="width: 90%; background: #64748B;"></div></div>
-              </div>
+                <div class="sv-region-value">30<span class="pct">1.4%</span></div>
+                <div class="sv-region-bar" aria-hidden="true"><div class="sv-region-bar-fill" style="width: 1.4%; background: var(--warning);"></div></div>
+              </a>
             </div>
 
             <div class="sv-divider"></div>
 
-            <!-- 3 radial KPIs: New Users 75% (red) / New Purchases 50% (blue) / Bounce Rate 90% (orange) -->
+            <!-- Visitor metrics -->
             <div class="sv-radials">
               <div class="sv-radial">
                 <div class="sv-radial-chart">
@@ -216,108 +219,78 @@
                   <svg viewBox="0 0 80 80">
                     <circle class="radial-track" cx="40" cy="40" r="32"/>
                     <circle class="radial-fill warning" cx="40" cy="40" r="32"
-                      stroke-dasharray="201.06" stroke-dashoffset="20.11"/>
+                      stroke-dasharray="201.06" stroke-dashoffset="134.71"/>
                   </svg>
-                  <span class="pct">90%</span>
+                  <span class="pct">33%</span>
                 </div>
                 <div class="sv-radial-text">
                   <div class="sv-radial-name">Bounce rate</div>
-                  <div class="sv-radial-caption">avg engagement</div>
+                  <div class="sv-radial-caption">single-page visits</div>
                 </div>
               </div>
             </div>
           </section>
 
           <!-- MONTHLY STATS -->
-          <section class="col-6 card">
+          <section class="col-6 card" id="monthly-stats" data-widget="monthly" aria-labelledby="monthly-stats-title">
             <div class="card-head">
               <div class="card-title-wrap">
                 <span class="eyebrow">Performance</span>
-                <h2 class="card-title">Monthly stats</h2>
+                <h2 class="card-title" id="monthly-stats-title">Monthly stats</h2>
               </div>
-              <span class="card-action">April 2026</span>
+              <select class="select insight-select" data-report-month aria-label="Reporting month" disabled>
+                <option value="0">January 2026</option>
+                <option value="1">February 2026</option>
+                <option value="2">March 2026</option>
+                <option value="3" selected>April 2026</option>
+                <option value="4">May 2026</option>
+                <option value="5">June 2026</option>
+                <option value="6">July 2026</option>
+                <option value="7">August 2026</option>
+                <option value="8">September 2026</option>
+                <option value="9">October 2026</option>
+                <option value="10">November 2026</option>
+                <option value="11">December 2026</option>
+              </select>
             </div>
-
-            <div class="chart-canvas-wrap" style="height: 240px;">
-              <canvas data-chart-key="dashboard-monthly"></canvas>
+            <div class="chart-canvas-wrap monthly-chart">
+              <canvas data-chart-key="dashboard-monthly" role="img" aria-label="Monthly revenue through April, comparing 2026 and 2025"></canvas>
             </div>
-
-            <div class="monthly-footer">
-              <div class="stat-cell">
-                <div class="stat-cell-label">Sales growth</div>
-                <div class="stat-cell-value">54%
-                  <svg class="trend-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17l10-10M7 7h10v10"/></svg>
-                </div>
-              </div>
-              <div class="stat-cell">
-                <div class="stat-cell-label">Dec sales</div>
-                <div class="stat-cell-value">$185K
-                  <svg class="trend-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17l10-10M7 7h10v10"/></svg>
-                </div>
-              </div>
-              <div class="stat-cell">
-                <div class="stat-cell-label">Profit growth</div>
-                <div class="stat-cell-value">60%
-                  <svg class="trend-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17l10-10M7 7h10v10"/></svg>
-                </div>
-              </div>
-              <div class="stat-cell">
-                <div class="stat-cell-label">Dec profit</div>
-                <div class="stat-cell-value">$72K
-                  <svg class="trend-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17l10-10M7 7h10v10"/></svg>
-                </div>
-              </div>
-            </div>
+            <p class="insight-caption" data-month-chart-notice hidden>Chart unavailable. The monthly figures are shown below.</p>
+            <dl class="monthly-footer" aria-live="polite" aria-atomic="true">
+              <div class="stat-cell"><dt class="stat-cell-label">Revenue</dt><dd class="stat-cell-value" data-month-revenue>$78,000</dd></div>
+              <div class="stat-cell"><dt class="stat-cell-label">Prior year</dt><dd class="stat-cell-value" data-month-previous>$60,000</dd></div>
+              <div class="stat-cell"><dt class="stat-cell-label">Year-over-year</dt><dd class="stat-cell-value" data-month-change>+30%</dd></div>
+              <div class="stat-cell"><dt class="stat-cell-label">Year to date</dt><dd class="stat-cell-value" data-month-ytd>$226,000</dd></div>
+            </dl>
           </section>
 
-          <!-- TODO LIST -->
-          <section class="col-6 card">
+          <section class="col-6 card" id="tasks" data-widget="tasks" data-dashboard-tasks aria-labelledby="dashboard-tasks-title">
             <div class="card-head">
               <div class="card-title-wrap">
-                <span class="eyebrow">Personal</span>
-                <h2 class="card-title">Todo list</h2>
+                <h2 class="card-title" id="dashboard-tasks-title">Tasks</h2>
+                <span class="dashboard-task-summary" data-task-summary></span>
               </div>
-              <a class="card-action" href="#">
+              <button type="button" class="card-action" data-task-add disabled>
                 Add task
-                <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-              </a>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              </button>
             </div>
-            <ul class="todo-list">
-              <li class="todo-item">
-                <input type="checkbox" class="todo-check" id="td1">
-                <label for="td1" class="todo-text">Call John for dinner</label>
-                <span class="todo-badge low">ANYTIME</span>
-              </li>
-              <li class="todo-item">
-                <input type="checkbox" class="todo-check" id="td2">
-                <label for="td2" class="todo-text">Book boss flight</label>
-                <span class="todo-badge upcoming">2 DAYS</span>
-              </li>
-              <li class="todo-item">
-                <input type="checkbox" class="todo-check" id="td3">
-                <label for="td3" class="todo-text">Hit the gym</label>
-                <span class="todo-badge urgent">3 MIN</span>
-              </li>
-              <li class="todo-item">
-                <input type="checkbox" class="todo-check" id="td4">
-                <label for="td4" class="todo-text">Give purchase report</label>
-                <span class="todo-badge warn">LOW PRIORITY</span>
-              </li>
-              <li class="todo-item">
-                <input type="checkbox" class="todo-check" id="td5">
-                <label for="td5" class="todo-text">Watch Foundation S03E04</label>
-                <span class="todo-badge upcoming">TOMORROW</span>
-              </li>
-              <li class="todo-item is-done">
-                <input type="checkbox" class="todo-check" id="td6" checked>
-                <label for="td6" class="todo-text">Give purchase report</label>
-                <span class="todo-badge done">DONE</span>
-              </li>
-            </ul>
+            <div class="dashboard-task-scope">
+              <select aria-label="Show tasks for" class="input" data-task-project></select>
+              <a class="card-action" data-task-board href="projects.html">Projects</a>
+            </div>
+            <ul data-task-list></ul>
+            <p class="dashboard-task-notice" data-task-notice role="status"></p>
+            <noscript>Enable JavaScript to manage tasks.</noscript>
           </section>
 
           <!-- SALES REPORT -->
-          <section class="col-6 card">
+          <% const { getReport, formatMoney, salesUrl } = require('./assets/scripts/2026/sales-data.mjs');
+             const sales = getReport();
+             const weekLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
+               .formatRange(new Date(sales.start), new Date(sales.end)); %>
+          <section class="col-6 card" data-widget="sales">
             <div class="card-head">
               <div class="card-title-wrap">
                 <span class="eyebrow">Commerce</span>
@@ -327,45 +300,47 @@
 
             <div class="sales-summary">
               <div class="sales-summary-label">
-                <span class="eyebrow">Period</span>
-                <h4>April 2026</h4>
+                <span class="eyebrow">Weekly revenue</span>
+                <h4 data-period-start="<%- sales.start %>" data-period-end="<%- sales.end %>"><%- weekLabel %></h4>
               </div>
-              <div class="sales-summary-total"><sup>$</sup>6,000</div>
+              <div class="sales-summary-total" data-cents="<%- sales.revenueCents %>"><%- formatMoney(sales.revenueCents) %></div>
             </div>
 
             <table class="table">
               <thead>
                 <tr>
-                  <th>Name</th>
-                  <th>Status</th>
-                  <th>Date</th>
-                  <th style="text-align:right">Price</th>
+                  <th scope="col">Channel</th>
+                  <th scope="col">Previous week</th>
+                  <th scope="col" style="text-align:end">Revenue</th>
                 </tr>
               </thead>
               <tbody>
-                <tr><td class="cell-name">Item #1</td><td><span class="tag t-unavail">Unavailable</span></td><td class="cell-date">Apr 18</td><td class="cell-price pos">$12</td></tr>
-                <tr><td class="cell-name">Item #2</td><td><span class="tag t-new">New</span></td><td class="cell-date">Apr 19</td><td class="cell-price pos">$34</td></tr>
-                <tr><td class="cell-name">Item #3</td><td><span class="tag t-new">New</span></td><td class="cell-date">Apr 20</td><td class="cell-price neg">−$45</td></tr>
-                <tr><td class="cell-name">Item #4</td><td><span class="tag t-unavail">Unavailable</span></td><td class="cell-date">Apr 21</td><td class="cell-price pos">$65</td></tr>
-                <tr><td class="cell-name">Item #5</td><td><span class="tag t-used">Used</span></td><td class="cell-date">Apr 22</td><td class="cell-price pos">$78</td></tr>
-                <tr><td class="cell-name">Item #6</td><td><span class="tag t-used">Used</span></td><td class="cell-date">Apr 23</td><td class="cell-price neg">−$88</td></tr>
-                <tr><td class="cell-name">Item #7</td><td><span class="tag t-old">Old</span></td><td class="cell-date">Apr 22</td><td class="cell-price pos">$56</td></tr>
+                <% for (const channel of sales.channels) { %>
+                  <tr>
+                    <td class="cell-name"><a class="card-action" href="<%- salesUrl('sales.html', { channel: channel.key }) %>"><%- channel.label %></a></td>
+                    <td class="cell-date" data-cents="<%- channel.previousRevenueCents %>"><%- formatMoney(channel.previousRevenueCents) %></td>
+                    <td class="cell-price" data-cents="<%- channel.revenueCents %>"><%- formatMoney(channel.revenueCents) %></td>
+                  </tr>
+                <% } %>
               </tbody>
             </table>
 
             <div class="sales-all">
-              <a href="#">Check all sales <svg viewBox="0 0 24 24"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a>
+              <a href="sales.html#orders">Check all sales <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg></a>
             </div>
           </section>
 
           <!-- WEATHER -->
-          <section class="col-6 card">
+          <section class="col-6 card" id="weather" data-widget="weather" aria-labelledby="weather-title">
             <div class="card-head">
               <div class="card-title-wrap">
-                <span class="eyebrow">Today</span>
-                <h2 class="card-title">Weather</h2>
+                <span class="eyebrow">Sample forecast</span>
+                <h2 class="card-title" id="weather-title">Weather in Rīga</h2>
               </div>
-              <span class="card-action">Rīga, LV</span>
+              <select class="select insight-select" data-weather-unit aria-label="Temperature unit" disabled>
+                <option value="F">°F</option>
+                <option value="C">°C</option>
+              </select>
             </div>
 
             <div class="wx-hero">
@@ -378,7 +353,7 @@
                   </svg>
                 </div>
                 <div>
-                  <div class="wx-temp">32<sup>°F</sup></div>
+                  <div class="wx-temp"><span data-weather-value>32</span><sup data-weather-symbol>°F</sup></div>
                   <div class="wx-condition">Partly <strong>cloudy</strong> · light breeze</div>
                 </div>
               </div>
@@ -407,81 +382,78 @@
               <div class="wx-day is-today">
                 <div class="wx-day-name">THU</div>
                 <div class="wx-day-icon"><svg viewBox="0 0 24 24"><path d="M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 20 11.5 4.5 4.5 0 0 1 19 20.5"/></svg></div>
-                <div class="wx-day-temp">32°</div>
+                <div class="wx-day-temp"><span data-weather-value>32</span>°</div>
               </div>
               <div class="wx-day">
                 <div class="wx-day-name">FRI</div>
                 <div class="wx-day-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></div>
-                <div class="wx-day-temp">30°</div>
+                <div class="wx-day-temp"><span data-weather-value>30</span>°</div>
               </div>
               <div class="wx-day">
                 <div class="wx-day-name">SAT</div>
                 <div class="wx-day-icon"><svg viewBox="0 0 24 24"><path d="M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 20 11.5 4.5 4.5 0 0 1 19 20.5"/></svg></div>
-                <div class="wx-day-temp">28°</div>
+                <div class="wx-day-temp"><span data-weather-value>28</span>°</div>
               </div>
               <div class="wx-day">
                 <div class="wx-day-name">SUN</div>
                 <div class="wx-day-icon"><svg viewBox="0 0 24 24"><path d="M18 10a6 6 0 0 0-12 0 5 5 0 0 0 0 10h12a5 5 0 0 0 0-10"/></svg></div>
-                <div class="wx-day-temp">32°</div>
+                <div class="wx-day-temp"><span data-weather-value>32</span>°</div>
               </div>
               <div class="wx-day">
                 <div class="wx-day-name">MON</div>
                 <div class="wx-day-icon"><svg viewBox="0 0 24 24"><path d="M8 19v-9M8 14l3 3M8 14l-3 3M16 19v-9M16 14l3 3M16 14l-3 3M20 6a6 6 0 0 0-12 0 5 5 0 0 0 0 10"/></svg></div>
-                <div class="wx-day-temp">24°</div>
+                <div class="wx-day-temp"><span data-weather-value>24</span>°</div>
               </div>
               <div class="wx-day">
                 <div class="wx-day-name">TUE</div>
                 <div class="wx-day-icon"><svg viewBox="0 0 24 24"><path d="M17.7 7.7a6 6 0 1 0-9.1 7.3M3 12h4M15 8h5M18 16h-6M9.5 20h7"/></svg></div>
-                <div class="wx-day-temp">28°</div>
+                <div class="wx-day-temp"><span data-weather-value>28</span>°</div>
               </div>
               <div class="wx-day">
                 <div class="wx-day-name">WED</div>
                 <div class="wx-day-icon"><svg viewBox="0 0 24 24"><path d="M7 18a5 5 0 1 1 1-9.9A6 6 0 0 1 20 11.5 4.5 4.5 0 0 1 19 20.5"/></svg></div>
-                <div class="wx-day-temp">32°</div>
+                <div class="wx-day-temp"><span data-weather-value>32</span>°</div>
               </div>
             </div>
           </section>
 
-          <!-- QUICK CHAT — full-width to avoid orphan half-column -->
-          <section class="col-12 card">
+          <section class="col-12 card" data-widget="chat" data-quick-chat>
             <div class="card-head">
               <div class="card-title-wrap">
-                <span class="eyebrow">Conversations</span>
                 <h2 class="card-title">Quick chat</h2>
+                <span data-quick-chat-name></span>
               </div>
-              <a class="card-action" href="#">
+              <a class="card-action" href="chat.html" data-quick-chat-open>
                 Open chat
-                <svg viewBox="0 0 24 24"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
               </a>
             </div>
-
-            <div class="chat-frame">
-              <div class="chat-messages">
-                <div class="chat-row">
-                  <div class="chat-avatar">LK</div>
-                  <div class="chat-stack">
-                    <div class="chat-bubble">Morning — just pushed the dependency bump to master.</div>
-                    <div class="chat-bubble">All 10 stale Dependabot PRs are closed 🎉</div>
-                    <div class="chat-ts">10:04 AM</div>
-                  </div>
-                </div>
-                <div class="chat-row me">
-                  <div class="chat-avatar me">JD</div>
-                  <div class="chat-stack">
-                    <div class="chat-bubble">Nice work. Any breaking changes?</div>
-                    <div class="chat-ts">10:06 AM</div>
-                  </div>
-                </div>
-              </div>
-              <div class="chat-input-row">
-                <input class="chat-input" type="text" placeholder="Reply to Leo…">
-                <button class="chat-send" aria-label="Send">
-                  <svg viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg>
-                </button>
-              </div>
+            <div class="chat-frame" data-quick-chat-frame hidden>
+              <div class="chat-messages" data-quick-chat-messages></div>
             </div>
           </section>
 
+          <section class="col-6 card" data-widget="budget" aria-labelledby="dash-budget-title" hidden>
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <span class="eyebrow">Month to date</span>
+                <h2 class="card-title" id="dash-budget-title">AI spending</h2>
+              </div>
+              <a class="card-action" href="usage.html?period=month">View usage ↗</a>
+            </div>
+            <div data-budget-summary></div>
+          </section>
+
+          <section class="col-6 card" data-widget="inbox" aria-labelledby="dash-inbox-title" hidden>
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <span class="eyebrow">Inbox</span>
+                <h2 class="card-title" id="dash-inbox-title">Unread mail</h2>
+              </div>
+              <a class="card-action" href="email.html?unread=1">View unread ↗</a>
+            </div>
+            <div data-unread-list></div>
+          </section>
         </div>
         </main>
         <div data-shell-footer></div>

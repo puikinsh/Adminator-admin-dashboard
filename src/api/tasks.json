@@ -1,0 +1,60 @@
+{
+  "items": [
+    {
+      "id": "task-kickoff",
+      "title": "Share the kickoff notes",
+      "project": "Client portal",
+      "assignee": "Amara Reid",
+      "stage": "done",
+      "dueDate": "2026-12-09"
+    },
+    {
+      "id": "task-interviews",
+      "title": "Interview support agents",
+      "project": "Support center",
+      "assignee": "Noah Vogel",
+      "stage": "done",
+      "dueDate": "2026-12-11"
+    },
+    {
+      "id": "task-audit",
+      "title": "Audit the help articles",
+      "project": "Support center",
+      "assignee": "Anita Bērziņa",
+      "stage": "review",
+      "dueDate": "2026-12-14"
+    },
+    {
+      "id": "task-wireframe",
+      "title": "Design the account overview",
+      "project": "Client portal",
+      "assignee": "Wei Lin",
+      "stage": "doing",
+      "dueDate": "2026-12-16"
+    },
+    {
+      "id": "task-login",
+      "title": "Build the login form",
+      "project": "Client portal",
+      "assignee": "Elena Rossi",
+      "stage": "doing",
+      "dueDate": "2026-12-17"
+    },
+    {
+      "id": "task-testing",
+      "title": "Schedule usability sessions",
+      "project": "Client portal",
+      "assignee": "Amara Reid",
+      "stage": "todo",
+      "dueDate": "2026-12-21"
+    },
+    {
+      "id": "task-redirect",
+      "title": "Update links to the old help site",
+      "project": "Support center",
+      "assignee": "Unassigned",
+      "stage": "todo",
+      "dueDate": ""
+    }
+  ]
+}

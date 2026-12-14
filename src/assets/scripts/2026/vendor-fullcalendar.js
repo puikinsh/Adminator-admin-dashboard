@@ -14,6 +14,8 @@
  */
 
 import { Calendar } from 'fullcalendar';
+import arabic from 'fullcalendar/locales/ar';
+import spanish from 'fullcalendar/locales/es';
 import dayGridPlugin from 'fullcalendar/daygrid';
 import timeGridPlugin from 'fullcalendar/timegrid';
 import listPlugin from 'fullcalendar/list';
@@ -29,4 +31,5 @@ import 'fullcalendar/skeleton.css';
 import 'fullcalendar/themes/classic/theme.css';
 
 export { Calendar };
+export const locales = [arabic, spanish];
 export const plugins = [dayGridPlugin, timeGridPlugin, listPlugin, interactionPlugin, classicTheme];

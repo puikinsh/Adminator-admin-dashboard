@@ -1,0 +1,68 @@
+.message-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+[data-message-action] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 34px;
+  min-width: 34px;
+  padding-inline: 8px;
+  color: var(--t-muted);
+  font-size: 12px;
+  font-weight: 600;
+  border-radius: 7px;
+}
+
+[data-message-action] svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+a[data-message-action] { color: var(--primary); background: var(--primary-soft); }
+
+[data-message-action]:hover, [data-message-action]:focus-visible {
+  color: var(--primary);
+  background: var(--bg-hover);
+}
+
+[data-message-action]:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.reader-card .message-actions { padding: 6px 8px; border-top: 1px solid var(--border-soft); }
+.chat-msg.me .message-actions { justify-content: flex-end; }
+.chat-msg .message-actions { max-width: 100%; gap: 2px; }
+.chat-msg [data-message-action] { min-height: 28px; min-width: 30px; padding-inline: 5px; font-size: 11px; }
+.chat-msg button[data-message-action] span { text-transform: capitalize; }
+.chat-msg .chat-bub { width: fit-content; }
+.reader-card.is-source, .chat-msg.is-source .chat-bub {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-ring);
+}
+[data-message-id] { scroll-margin-block: 80px 20px; }
+
+.message-announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+@media (max-width: 720px), (pointer: coarse) {
+  [data-message-action], .chat-msg [data-message-action] { min-width: 44px; min-height: 44px; }
+  [data-message-action] svg { width: 17px; height: 17px; }
+  .reader-card .message-actions { justify-content: space-evenly; padding-inline: 0; gap: 2px; }
+}
+
+@media (max-width: 360px) {
+  .chat-msg button[data-message-action] span { display: none; }
+}

@@ -1,12 +1,4 @@
 /* ============ EMAIL — 3-pane layout ============ */
-.mail-hero {
-  display: flex; justify-content: space-between; align-items: flex-end;
-  gap: 24px; margin-bottom: 20px;
-  animation: rise-in 600ms cubic-bezier(.2,.7,.2,1) both;
-}
-.mail-hero .hero-title { font-size: clamp(24px, 2.4vw, 28px); margin-bottom: 6px; }
-.mail-hero .hero-sub { font-size: 13.5px; }
-
 .mail-shell {
   display: grid;
   grid-template-columns: 220px minmax(320px, 1fr) minmax(0, 1.4fr);
@@ -17,7 +9,8 @@
   box-shadow: var(--shadow-card);
   overflow: hidden;
   height: calc(100vh - 240px);
-  min-height: 560px;
+  height: calc(100dvh - 240px);
+  min-height: 340px;
   animation: rise-in 600ms cubic-bezier(.2,.7,.2,1) both;
   animation-delay: 80ms;
 }
@@ -26,7 +19,7 @@
 .mail-rail {
   display: flex; flex-direction: column;
   padding: 18px 14px;
-  border-right: 1px solid var(--border-soft);
+  border-inline-end: 1px solid var(--border-soft);
   background: var(--bg-card);
   overflow-y: auto;
   gap: 18px;
@@ -127,7 +120,7 @@
   background: linear-gradient(90deg, var(--primary), var(--purple));
   border-radius: 99px;
   animation: bar-in 900ms cubic-bezier(.2,.7,.2,1) 300ms both;
-  transform-origin: left;
+  transform-origin: var(--inline-start, left);
 }
 .mail-storage-foot {
   font-size: 11px;
@@ -139,7 +132,7 @@
 /* ---- Message list ---- */
 .mail-list {
   display: flex; flex-direction: column;
-  border-right: 1px solid var(--border-soft);
+  border-inline-end: 1px solid var(--border-soft);
   background: var(--bg-card);
   min-width: 0;
   overflow: hidden;
@@ -154,7 +147,7 @@
   gap: 10px;
 }
 .mail-list-title {
-  font-family: 'Inter Tight', sans-serif;
+  font-family: var(--font-display);
   font-weight: 700;
   font-size: 15px;
   color: var(--t-base);
@@ -165,7 +158,7 @@
   font-size: 10.5px;
   color: var(--t-light);
   font-weight: 500;
-  margin-left: 8px;
+  margin-inline-start: 8px;
   letter-spacing: 0.04em;
 }
 .mail-list-tools { display: flex; gap: 2px; }
@@ -184,7 +177,8 @@
 }
 .mail-search input {
   width: 100%;
-  padding: 8px 10px 8px 32px;
+  padding: 8px 10px;
+  padding-inline-start: 32px;
   border: 1px solid var(--border);
   border-radius: 8px;
   background: var(--bg-muted);
@@ -201,7 +195,7 @@
 }
 .mail-search svg {
   position: absolute;
-  left: 10px; top: 50%; transform: translateY(-50%);
+  inset-inline-start: 10px; top: 50%; transform: translateY(-50%);
   width: 13px; height: 13px;
   stroke: var(--t-light); stroke-width: 2; fill: none;
   pointer-events: none;
@@ -216,7 +210,7 @@
 }
 .mail-tab {
   padding: 10px 4px;
-  margin-right: 14px;
+  margin-inline-end: 14px;
   font-size: 12px;
   color: var(--t-muted);
   font-weight: 500;
@@ -235,7 +229,7 @@
   font-family: 'JetBrains Mono', monospace;
   font-size: 10px;
   color: var(--t-light);
-  margin-left: 4px;
+  margin-inline-start: 4px;
   letter-spacing: 0.04em;
 }
 .mail-tab.is-active .num { color: var(--primary); }
@@ -261,12 +255,12 @@
 .mail-row:hover { background: var(--bg-hover); }
 .mail-row.is-active {
   background: var(--primary-soft);
-  box-shadow: inset 3px 0 0 var(--primary);
+  box-shadow: inset var(--active-edge, 3px) 0 0 var(--primary);
 }
 .mail-row.is-unread::before {
   content: '';
   position: absolute;
-  left: 8px; top: 18px;
+  inset-inline-start: 8px; top: 18px;
   width: 5px; height: 5px;
   border-radius: 50%;
   background: var(--primary);
@@ -281,12 +275,6 @@
   font-size: 12px;
   flex-shrink: 0;
 }
-.ma-1 { background: linear-gradient(135deg, var(--primary), var(--purple)); }
-.ma-2 { background: linear-gradient(135deg, var(--success), var(--teal)); }
-.ma-3 { background: linear-gradient(135deg, var(--danger), var(--warning)); }
-.ma-4 { background: linear-gradient(135deg, var(--info), var(--primary-light)); }
-.ma-5 { background: linear-gradient(135deg, var(--orange), var(--pink)); }
-.ma-6 { background: linear-gradient(135deg, var(--purple), var(--pink)); }
 
 .mail-row-body { min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .mail-row-top {
@@ -354,7 +342,7 @@
 
 .mail-star {
   position: absolute;
-  right: 16px; bottom: 12px;
+  inset-inline-end: 16px; bottom: 12px;
   color: var(--t-light);
   cursor: pointer;
   transition: color 160ms;
@@ -394,7 +382,7 @@
 
 .reader-head { margin-bottom: 18px; }
 .reader-subject {
-  font-family: 'Inter Tight', sans-serif;
+  font-family: var(--font-display);
   font-weight: 700;
   font-size: 22px;
   line-height: 1.25;
@@ -446,7 +434,7 @@
   margin-top: 4px;
 }
 .reader-time-block {
-  text-align: right;
+  text-align: end;
   font-size: 11.5px;
   color: var(--t-muted);
   flex-shrink: 0;
@@ -459,7 +447,7 @@
   display: block;
   margin-top: 2px;
 }
-.reader-actions { display: flex; gap: 4px; margin-left: 4px; }
+.reader-actions { display: flex; gap: 4px; margin-inline-start: 4px; }
 
 .reader-body {
   padding: 18px 16px;
@@ -473,15 +461,16 @@
 .reader-body strong { color: var(--t-base); font-weight: 600; }
 .reader-body a { color: var(--primary); font-weight: 500; }
 .reader-body ul {
-  margin: 0 0 12px; padding-left: 18px; list-style: disc;
+  margin: 0 0 12px; padding-inline-start: 18px; list-style: disc;
 }
 .reader-body li { margin: 4px 0; }
 .reader-quote {
   margin: 14px 0 4px;
   padding: 12px 14px;
-  border-left: 2px solid var(--border);
+  border-inline-start: 2px solid var(--border);
   background: var(--bg-muted);
-  border-radius: 0 8px 8px 0;
+  border-start-end-radius: 8px;
+  border-end-end-radius: 8px;
   font-size: 12.5px;
   color: var(--t-muted);
 }
@@ -596,4 +585,3 @@
 }
 .reader-replybar .reply-send:hover { background: var(--primary-dark); }
 .reader-replybar .reply-send svg { width: 14px; height: 14px; stroke: currentColor; stroke-width: 2; fill: none; }
-

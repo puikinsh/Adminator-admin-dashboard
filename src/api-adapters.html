@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Inter+Tight:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+    <title>API adapters · Adminator</title>
+    <script>(<%= require('./assets/scripts/2026/appearance.mjs').appearance %>)().apply()</script>
+  </head>
+  <body data-active="api-adapters" data-crumbs="Developers | API adapters">
+    <div class="shell">
+      <div data-shell-sidebar></div>
+      <div class="main">
+        <div data-shell-topbar></div>
+        <main class="content" data-developer-page="api-adapters">
+          <header class="hero">
+            <div class="hero-text">
+              <h1 class="hero-title">API adapters</h1>
+              <p class="hero-sub">Run the same page against workspace records or a JSON endpoint.</p>
+            </div>
+            <div class="hero-actions">
+              <a class="btn btn--primary" href="templates.html" data-dev-link>Open template <span aria-hidden="true">→</span></a>
+            </div>
+          </header>
+          <div class="dev-workbench">
+            <section class="card dev-config" aria-label="Request settings">
+              <h2 class="card-title">Request settings</h2>
+              <div class="dev-fields">
+                <label class="field-label">Resource <select class="select" data-dev-resource>
+                  <option value="orders">Orders</option>
+                  <option value="tasks">Tasks</option>
+                  <option value="members">Members</option>
+                </select></label>
+                <label class="field-label">Data source <select class="select" data-dev-source>
+                  <option value="workspace">Workspace</option>
+                  <option value="http">HTTP JSON</option>
+                </select></label>
+              </div>
+              <div class="dev-endpoint"><span data-dev-method></span><code data-dev-path></code></div>
+              <div class="dev-fields">
+                <label class="field-label">Preview as <select class="select" data-dev-role>
+                  <option value="manager">Manager</option>
+                  <option value="viewer">Viewer</option>
+                </select></label>
+                <label class="field-label">Response state <select class="select" data-dev-scenario>
+                  <option value="live">Live data</option>
+                  <option value="loading">Loading</option>
+                  <option value="empty">Empty</option>
+                  <option value="error">Server error</option>
+                  <option value="denied">Access denied</option>
+                </select></label>
+              </div>
+              <p class="dev-hint" data-dev-hint></p>
+              <button class="btn btn--primary" type="button" data-dev-run>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l13-8Z"/></svg>Run request
+              </button>
+            </section>
+            <section class="card dev-inspector" aria-label="Adapter inspector">
+              <div class="dev-row">
+                <div class="dev-tabs" role="group" aria-label="Inspect data or code">
+                  <button type="button" data-dev-tab="json" aria-pressed="true">Response</button>
+                  <button type="button" data-dev-tab="js" aria-pressed="false">JavaScript</button>
+                </div>
+                <button class="card-action" type="button" data-dev-copy>
+                  <svg aria-hidden="true" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M15 6V3H3v12h3"/></svg><span>Copy JSON</span>
+                </button>
+              </div>
+              <pre class="dev-code" tabindex="0" aria-label="Adapter output"><code data-dev-code></code></pre>
+              <div class="dev-row dev-meta">
+                <span data-dev-status role="status"></span>
+                <span class="dev-feedback" role="status" data-dev-feedback></span>
+              </div>
+            </section>
+          </div>
+          <div class="dev-preview-header">
+            <h2 class="card-title">Page preview</h2>
+            <span class="dev-hint" data-dev-caption></span>
+          </div>
+          <div class="dev-view" data-dev-view></div>
+          <noscript>Enable JavaScript to preview a working page.</noscript>
+        </main>
+        <div data-shell-footer></div>
+      </div>
+    </div>
+  </body>
+</html>

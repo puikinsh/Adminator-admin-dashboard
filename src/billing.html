@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Inter+Tight:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+    <title>Billing · Adminator</title>
+    <script>(<%= require('./assets/scripts/2026/appearance.mjs').appearance %>)().apply()</script>
+  </head>
+  <body data-active="billing" data-crumbs="Operations | Billing">
+    <div class="shell">
+      <div data-shell-sidebar></div>
+      <div class="main">
+        <div data-shell-topbar></div>
+        <main class="content" data-billing-page>
+          <header class="hero billing-hero">
+            <div class="hero-text">
+              <h1 class="hero-title">Plans &amp; billing</h1>
+              <div class="hero-sub"><span data-billing-workspace></span> · Demo as of <span data-billing-date></span> · No real charges</div>
+            </div>
+            <div class="hero-actions">
+              <button type="button" class="btn btn--primary" data-billing-change>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16l-4-4M20 17H4l4 4"/></svg>Change plan
+              </button>
+              <button type="button" class="btn btn--primary" data-billing-resume hidden>Resume subscription</button>
+            </div>
+          </header>
+          <p role="status" class="billing-notice" data-billing-notice></p>
+          <div class="billing-overview">
+            <section class="card billing-summary billing-current" aria-labelledby="billing-plan">
+              <h2 class="card-title" id="billing-plan">
+                <span><span data-billing-plan>Current</span> plan</span>
+                <span class="billing-badge" data-billing-status></span>
+              </h2>
+              <div class="billing-stat">
+                <div class="billing-value"><strong data-billing-price>—</strong><span data-billing-period></span></div>
+                <p data-billing-renewal></p>
+                <p data-billing-credit hidden></p>
+              </div>
+              <svg class="billing-layers" viewBox="0 0 104 96" aria-hidden="true">
+                <path d="M6 62Q3 64 6 66L49 89Q52 91 55 89L98 66Q101 64 98 62L55 39Q52 37 49 39Z" opacity=".22"/>
+                <path d="M6 46Q3 48 6 50L49 73Q52 75 55 73L98 50Q101 48 98 46L55 23Q52 21 49 23Z" opacity=".5"/>
+                <path d="M6 30Q3 32 6 34L49 57Q52 59 55 57L98 34Q101 32 98 30L55 7Q52 5 49 7Z"/>
+                <path d="m38 32 9 6 19-12" fill="none" stroke="var(--t-inverse)" stroke-width="4"/>
+              </svg>
+              <button type="button" class="card-action" data-billing-cancel>Cancel subscription</button>
+              <span class="billing-paused" data-billing-paused hidden>Renewal canceled</span>
+            </section>
+            <section class="card billing-summary billing-seats" data-billing-seats aria-labelledby="billing-seats">
+              <h2 class="card-title" id="billing-seats">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="7" r="4"/><path d="M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2m1-18a4 4 0 0 1 0 8m1 3a5 5 0 0 1 4 5v2"/></svg>Workspace seats
+              </h2>
+              <div class="billing-stat">
+                <div class="billing-value"><strong>—</strong><span></span></div>
+                <p></p>
+              </div>
+              <div class="billing-ring" aria-hidden="true">
+                <svg viewBox="0 0 100 100">
+                  <circle cx="50" cy="50" r="44"/>
+                  <circle cx="50" cy="50" r="44" pathLength="100" stroke-dasharray="0 100"/>
+                </svg>
+                <strong></strong>
+              </div>
+              <a class="card-action" href="workspace.html#members">Manage members
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+              </a>
+            </section>
+            <section class="card billing-summary billing-requests" data-billing-requests aria-labelledby="billing-requests">
+              <h2 class="card-title" id="billing-requests">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4c1 6 2 7 8 8-6 1-7 2-8 9-1-7-2-8-8-9 6-1 7-2 8-8ZM19 2v6m-3-3h6m-2 12v4m-2-2h4"/></svg>AI requests
+              </h2>
+              <div class="billing-stat">
+                <div class="billing-value"><strong>—</strong><span></span></div>
+                <p></p>
+              </div>
+              <div class="billing-ring" aria-hidden="true">
+                <svg viewBox="0 0 100 100">
+                  <circle cx="50" cy="50" r="44"/>
+                  <circle cx="50" cy="50" r="44" pathLength="100" stroke-dasharray="0 100"/>
+                </svg>
+                <strong></strong>
+              </div>
+              <a class="card-action" href="usage.html?period=month">View AI usage
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+              </a>
+            </section>
+          </div>
+          <section class="card billing-history" aria-labelledby="billing-history">
+            <header>
+              <h2 class="card-title" id="billing-history">Invoice history</h2>
+              <div class="billing-filters">
+                <label>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+                  <input type="search" class="input" placeholder="Search invoices" aria-label="Search invoices" data-billing-search>
+                </label>
+                <select class="input" aria-label="Filter by year" data-billing-year></select>
+              </div>
+            </header>
+            <table class="table" aria-labelledby="billing-history">
+              <thead>
+                <tr>
+                  <th scope="col">Invoice</th>
+                  <th scope="col">Date</th>
+                  <th scope="col">Plan</th>
+                  <th scope="col">Status</th>
+                  <th scope="col">Amount (USD)</th>
+                  <th scope="col" aria-label="Download"></th>
+                </tr>
+              </thead>
+              <tbody data-billing-rows></tbody>
+            </table>
+            <template data-billing-row>
+              <tr>
+                <td>
+                  <button type="button" class="billing-invoice" data-billing-invoice>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H5v20h14V7zm0 0v5h5m-10 5h6m-6 4h4"/></svg>
+                    <span></span>
+                  </button>
+                </td>
+                <td class="billing-issued"></td>
+                <td class="billing-description"></td>
+                <td><span class="billing-badge">Paid</span></td>
+                <td class="cell-price"></td>
+                <td>
+                  <button type="button" class="billing-icon" data-billing-download>
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>
+                  </button>
+                </td>
+              </tr>
+            </template>
+            <div class="billing-empty" data-billing-empty hidden>
+              No matching invoices
+              <button type="button" class="card-action" data-billing-clear>Clear filters</button>
+            </div>
+            <footer>
+              <span role="status" data-billing-count></span>
+              <button type="button" class="billing-icon" aria-label="Previous invoices" data-billing-prev>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg>
+              </button>
+              <button type="button" class="billing-icon" aria-label="Next invoices" data-billing-next>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+              </button>
+            </footer>
+          </section>
+          <noscript>Enable JavaScript to manage billing.</noscript>
+          <dialog class="billing-dialog" aria-labelledby="billing-title" data-billing-dialog>
+            <header>
+              <h2 id="billing-title" tabindex="-1" data-billing-title></h2>
+              <button type="button" class="billing-icon" aria-label="Close dialog" data-billing-close>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+              </button>
+            </header>
+            <div data-billing-compare>
+              <div class="billing-options">
+                <div role="group" aria-label="Billing cycle">
+                  <button type="button" data-billing-cycle="monthly">Monthly</button>
+                  <button type="button" data-billing-cycle="annual">Annual</button>
+                </div>
+                <span>Save two months with annual billing</span>
+              </div>
+              <div class="billing-choices" data-billing-choices></div>
+              <template data-billing-option>
+                <section>
+                  <h3></h3>
+                  <div class="billing-value"><strong></strong><span></span></div>
+                  <ul><li></li><li></li></ul>
+                  <p></p>
+                  <button type="button" class="btn" data-billing-choose></button>
+                </section>
+              </template>
+            </div>
+            <dl data-billing-details></dl>
+            <p data-billing-note></p>
+            <p role="alert"></p>
+            <footer>
+              <button type="button" class="btn btn--ghost" data-billing-back>Back</button>
+              <button type="button" class="btn btn--primary" data-billing-confirm></button>
+              <button type="button" class="btn btn--primary" data-billing-save>Download invoice</button>
+            </footer>
+          </dialog>
+        </main>
+        <div data-shell-footer></div>
+      </div>
+    </div>
+  </body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Inter+Tight:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+    <title>Page templates · Adminator</title>
+    <script>(<%= require('./assets/scripts/2026/appearance.mjs').appearance %>)().apply()</script>
+  </head>
+  <body data-active="templates" data-crumbs="Developers | Page templates">
+    <div class="shell">
+      <div data-shell-sidebar></div>
+      <div class="main">
+        <div data-shell-topbar></div>
+        <main class="content" data-developer-page="templates">
+          <header class="hero">
+            <div class="hero-text">
+              <h1 class="hero-title">Page templates</h1>
+              <p class="hero-sub">Choose a working page and customize its data source and permissions.</p>
+            </div>
+            <div class="hero-actions">
+              <a class="btn btn--ghost" href="blank.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14"/></svg>Start from scratch</a>
+              <button type="button" class="btn btn--primary" data-dev-open disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 6-6 6 6 6M16 6l6 6-6 6M14 4l-4 16"/></svg>Use template</button>
+            </div>
+          </header>
+          <div class="dev-gallery" role="group" aria-label="Choose a page template">
+            <label>
+              <input type="radio" name="resource" value="orders" aria-label="Order overview" checked>
+              <span class="dev-choice">
+                <svg class="dev-thumb" viewBox="0 0 88 72" aria-hidden="true">
+                  <rect x="10" y="12" width="68" height="48" rx="6"/>
+                  <path d="M10 23h68" opacity=".25"/><path d="M18 18h5" stroke-width="3"/>
+                  <path d="M21 49V38m11 11V33m12 16v-8m12 8V30m11 19V35" stroke-width="6"/>
+                </svg>
+                <span><strong>Order overview</strong><small>Revenue and sales channels</small></span>
+                <i aria-hidden="true"></i>
+              </span>
+            </label>
+            <label>
+              <input type="radio" name="resource" value="tasks" aria-label="Task tracker">
+              <span class="dev-choice">
+                <svg class="dev-thumb" viewBox="0 0 88 72" aria-hidden="true">
+                  <rect x="10" y="12" width="68" height="48" rx="6"/>
+                  <path d="M10 23h68" opacity=".25"/><path d="M18 18h5" stroke-width="3"/>
+                  <path d="m19 34 3 3 5-6m-8 15 3 3 5-6" stroke-width="2.6"/><path d="M35 34h32M35 46h21" stroke-width="4" opacity=".6"/>
+                </svg>
+                <span><strong>Task tracker</strong><small>Workload and deadlines</small></span>
+                <i aria-hidden="true"></i>
+              </span>
+            </label>
+            <label>
+              <input type="radio" name="resource" value="members" aria-label="Team directory">
+              <span class="dev-choice">
+                <svg class="dev-thumb" viewBox="0 0 88 72" aria-hidden="true">
+                  <rect x="10" y="12" width="68" height="48" rx="6"/>
+                  <path d="M10 23h68" opacity=".25"/><path d="M18 18h5" stroke-width="3"/>
+                  <path d="M24 33h.1M24 47h.1" stroke-width="9"/><path d="M37 33h29M37 47h23" stroke-width="4" opacity=".6"/>
+                </svg>
+                <span><strong>Team directory</strong><small>Member roles and access</small></span>
+                <i aria-hidden="true"></i>
+              </span>
+            </label>
+          </div>
+          <div class="dev-preview-header">
+            <h2 class="card-title">Live preview</h2>
+            <div class="dev-options">
+              <label>Data source <select class="select" data-dev-source>
+                  <option value="workspace">Workspace</option>
+                  <option value="http">HTTP JSON</option>
+                </select></label>
+              <label>Preview as <select class="select" data-dev-role>
+                  <option value="manager">Manager</option>
+                  <option value="viewer">Viewer</option>
+                </select></label>
+              <a class="card-action" data-dev-link href="api-adapters.html">API adapters <span aria-hidden="true">→</span></a>
+            </div>
+          </div>
+          <dialog class="dev-dialog" aria-labelledby="create-title" data-dev-dialog>
+            <div class="dev-row">
+              <h2 id="create-title">Use template</h2>
+              <button type="button" class="icon-btn" data-dev-close aria-label="Close template setup">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg>
+              </button>
+            </div>
+            <p data-dev-summary></p>
+            <div class="dev-fields">
+              <label class="field-label">Page title<input type="text" class="input" maxlength="64" required data-dev-title></label>
+              <label class="field-label">Page slug<input type="text" class="input mono" maxlength="60" autocomplete="off" spellcheck="false" aria-describedby="dev-validation" required data-dev-slug></label>
+            </div>
+            <p id="dev-validation" role="alert" data-dev-error></p>
+            <h3 class="card-title">Generate and register</h3>
+            <p>Run this command in Bash or Zsh from the project root. Restart your dev server to see the new page in the sidebar and search.</p>
+            <div class="dev-command">
+              <code data-dev-command></code>
+              <button type="button" class="btn btn--ghost" data-dev-copy-command>Copy command</button>
+            </div>
+            <h3 class="card-title">Install manually</h3>
+            <p>Save the HTML in <code>src/</code> and add this entry to <code>src/custom-pages.json</code> before rebuilding.</p>
+            <pre class="dev-manifest" data-dev-manifest></pre>
+            <p class="dev-feedback" role="status" data-dev-feedback></p>
+            <div class="dev-dialog-actions">
+              <button type="button" class="btn btn--ghost" data-dev-copy-html>Copy HTML</button>
+              <button type="button" class="btn btn--primary" data-dev-download>Download HTML</button>
+            </div>
+          </dialog>
+          <div class="dev-view" data-dev-view></div>
+          <noscript>Enable JavaScript to preview a working page.</noscript>
+        </main>
+        <div data-shell-footer></div>
+      </div>
+    </div>
+  </body>
+</html>

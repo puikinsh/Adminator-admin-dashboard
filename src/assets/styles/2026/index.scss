@@ -1,23 +1,8 @@
-/* ============================================
-   2026 Design System — Entry
-   ============================================ */
-
-@use 'tokens';
-@use 'base';
-@use 'animations';
-@use 'shell';
-@use 'dropdowns';
-@use 'components';
-@use 'forms';
-@use 'ui';
+/* Standalone Sass entry for consumers of the template's base component styles.
+   The webpack app loads the page-specific groups only on pages that use them. */
+@use 'shared';
 @use 'auth';
-@use 'error';
 @use 'chat';
-@use 'data';
-@use 'charts';
-@use 'dashboard';
 @use 'email';
 @use 'calendar';
 @use 'fullcalendar';
-@use 'palette';
-@use 'responsive';

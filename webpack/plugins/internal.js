@@ -1,9 +1,24 @@
-/**
- * Internal webpack plugins.
- *
- * Intentionally empty: HotModuleReplacementPlugin used to be registered here
- * for development, but `devServer.hot: true` (see webpack/devServer.js) already
- * adds it. Registering both makes webpack-dev-server warn about a duplicate
- * HMR plugin and wires the runtime twice.
- */
-module.exports = [];
+const { readFile } = require('node:fs/promises');
+const path = require('node:path');
+const { paths } = require('../manifest');
+
+// Stable relative URLs also work when the demo is served from a subdirectory.
+const sampleApi = {
+  apply(compiler) {
+    compiler.hooks.thisCompilation.tap('SampleApi', compilation => {
+      compilation.hooks.processAssets.tapPromise({
+        name: 'SampleApi',
+        stage: compiler.webpack.Compilation.PROCESS_ASSETS_STAGE_ADDITIONAL,
+      }, async () => {
+        for (const resource of ['orders', 'tasks', 'members']) {
+          const name = `api/${resource}.json`;
+          const file = path.join(paths.src, name);
+          compilation.fileDependencies.add(file);
+          compilation.emitAsset(name, new compiler.webpack.sources.RawSource(await readFile(file)));
+        }
+      });
+    });
+  },
+};
+
+module.exports = [sampleApi];

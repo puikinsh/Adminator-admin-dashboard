@@ -1,0 +1,35 @@
+@use 'resource-view';
+
+.resource-state {
+  align-items: center;
+  text-align: center;
+  min-height: 240px;
+  justify-content: center;
+  gap: 12px;
+  p { color: var(--t-muted); margin: 0; font-size: 13px; }
+  p:empty { display: none; }
+}
+
+.resource-loading {
+  width: min(100%, 560px);
+  display: grid;
+  gap: 12px;
+  padding-block: 12px;
+  i { height: 14px; border-radius: 6px; background: var(--bg-muted); }
+  i:nth-child(2) { width: 75%; }
+  i:last-child { width: 88%; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .resource-loading { animation: resource-pulse 1s ease-in-out infinite alternate; }
+}
+
+@keyframes resource-pulse {
+  to { opacity: .46; }
+}
+
+main:has([data-resource-page]) .hero {
+  flex-wrap: wrap;
+  gap: 16px;
+  .hero-sub { margin: 0; }
+}

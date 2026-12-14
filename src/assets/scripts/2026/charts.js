@@ -13,6 +13,9 @@
  * when the page has no [data-chart-key] canvas.
  */
 
+import { getLocale, formatNumber } from './locale-format.mjs';
+import { t as translate } from './i18n.js';
+
 let Chart = null;
 
 async function loadChartJs() {
@@ -44,7 +47,13 @@ function tokens() {
 }
 
 function applyDefaults(t) {
-  Chart.defaults.font.family = "'Inter', system-ui, sans-serif";
+  const rtl = document.documentElement.dir === 'rtl';
+  Chart.defaults.locale = getLocale();
+  Chart.defaults.plugins.legend.rtl = rtl;
+  Chart.defaults.plugins.legend.textDirection = rtl ? 'rtl' : 'ltr';
+  Chart.defaults.plugins.tooltip.rtl = rtl;
+  Chart.defaults.plugins.tooltip.textDirection = rtl ? 'rtl' : 'ltr';
+  Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
   Chart.defaults.font.size = 12;
   Chart.defaults.color = t.muted;
   Chart.defaults.borderColor = t.soft;
@@ -61,15 +70,32 @@ function applyDefaults(t) {
   Chart.defaults.plugins.tooltip.displayColors = false;
 }
 
+// The sample series use thousands of US dollars.
+const month = new Intl.DateTimeFormat(getLocale(), { month: 'short', timeZone: 'UTC' });
+const year = new Intl.DateTimeFormat(getLocale(), { year: 'numeric', timeZone: 'UTC' });
+const compact = new Intl.NumberFormat(getLocale(), { notation: 'compact', style: 'currency', currency: 'USD' });
+export const monthlyRevenue = [
+  [42, 38], [56, 44], [50, 46], [78, 60], [88, 70], [96, 74],
+  [110, 82], [124, 90], [118, 92], [142, 102], [158, 110], [184, 118],
+].map((values, i) => [month.format(Date.UTC(2026, i, 1)), ...values]);
+
+export function quarterLabel(number) {
+  return translate('Q{number}', { number: formatNumber(number) });
+}
+
+export const dailySessions = [120, 132, 110, 145, 162, 158, 175, 188, 172, 195, 210, 224, 218, 240, 256, 248, 272, 290, 282, 308, 322, 318, 340, 358, 352, 376, 392, 388, 410, 432];
+
+export const channelVisitors = { Direct: 124, Search: 88, Social: 72, Email: 54, Affiliate: 36, Display: 28, Other: 18 };
+
 export const SEEDS = {
   'revenue-line': (t) => ({
     type: 'line',
     data: {
-      labels: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
+      labels: monthlyRevenue.map(row => row[0]),
       datasets: [
         {
-          label: '2026',
-          data: [42, 56, 50, 78, 88, 96, 110, 124, 118, 142, 158, 184],
+          label: year.format(Date.UTC(2026, 0, 1)),
+          data: monthlyRevenue.map(row => row[1]),
           borderColor: t.primary,
           backgroundColor: `${t.primary}20`,
           tension: 0.35,
@@ -79,8 +105,8 @@ export const SEEDS = {
           borderWidth: 2.5,
         },
         {
-          label: '2025',
-          data: [38, 44, 46, 60, 70, 74, 82, 90, 92, 102, 110, 118],
+          label: year.format(Date.UTC(2025, 0, 1)),
+          data: monthlyRevenue.map(row => row[2]),
           borderColor: t.muted,
           backgroundColor: 'transparent',
           tension: 0.35,
@@ -104,10 +130,10 @@ export const SEEDS = {
   'channels-bar': (t) => ({
     type: 'bar',
     data: {
-      labels: ['Direct','Search','Social','Email','Affiliate','Display','Other'],
+      labels: Object.keys(channelVisitors).map(label => translate(label)),
       datasets: [{
-        label: 'Visitors',
-        data: [124, 88, 72, 54, 36, 28, 18],
+        label: translate('Visitors'),
+        data: Object.values(channelVisitors),
         backgroundColor: [t.primary, t.success, t.purple, t.info, t.warning, t.pink, t.muted],
         borderRadius: 6, borderSkipped: false,
       }],
@@ -125,7 +151,7 @@ export const SEEDS = {
   'devices-doughnut': (t) => ({
     type: 'doughnut',
     data: {
-      labels: ['Desktop','Mobile','Tablet'],
+      labels: ['Desktop', 'Mobile', 'Tablet'].map(label => translate(label)),
       datasets: [{
         data: [62, 30, 8],
         backgroundColor: [t.primary, t.purple, t.info],
@@ -136,14 +162,14 @@ export const SEEDS = {
     options: {
       responsive: true, maintainAspectRatio: false,
       cutout: '68%',
-      plugins: { legend: { position: 'right' } },
+      plugins: { legend: { position: document.documentElement.dir === 'rtl' ? 'left' : 'right' } },
     },
   }),
 
   'sources-radar': (t) => ({
     type: 'radar',
     data: {
-      labels: ['Speed','UX','Reliability','Pricing','Support','Features'],
+      labels: ['Speed', 'UX', 'Reliability', 'Pricing', 'Support', 'Features'].map(label => translate(label)),
       datasets: [
         {
           label: 'Adminator',
@@ -153,7 +179,7 @@ export const SEEDS = {
           pointBackgroundColor: t.primary,
         },
         {
-          label: 'Competitor',
+          label: translate('Competitor'),
           data: [70, 65, 75, 82, 60, 70],
           borderColor: t.muted,
           backgroundColor: `${t.muted}20`,
@@ -172,7 +198,7 @@ export const SEEDS = {
   'mrr-stacked': (t) => ({
     type: 'bar',
     data: {
-      labels: ['Q1','Q2','Q3','Q4'],
+      labels: [1, 2, 3, 4].map(quarterLabel),
       datasets: [
         { label: 'Starter', data: [12, 18, 22, 28], backgroundColor: t.info,    borderRadius: 4, stack: 'a' },
         { label: 'Pro',     data: [38, 48, 56, 64], backgroundColor: t.primary, borderRadius: 4, stack: 'a' },
@@ -188,42 +214,29 @@ export const SEEDS = {
     },
   }),
 
-  'dashboard-monthly': (t) => ({
-    type: 'line',
-    data: {
-      labels: ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],
-      datasets: [{
-        label: 'Revenue',
-        data: [42, 38, 56, 50, 78, 70, 96, 88, 118, 102, 144, 168],
-        borderColor: t.primary,
-        backgroundColor: `${t.primary}24`,
-        tension: 0.4,
-        fill: true,
-        pointRadius: 0,
-        pointHoverRadius: 5,
-        pointHoverBackgroundColor: t.primary,
-        pointHoverBorderColor: t.bg,
-        pointHoverBorderWidth: 3,
-        borderWidth: 2.5,
-      }],
-    },
-    options: {
-      responsive: true, maintainAspectRatio: false,
-      plugins: { legend: { display: false } },
-      scales: {
-        y: { grid: { color: t.soft, drawBorder: false }, ticks: { color: t.light, maxTicksLimit: 4 } },
-        x: { grid: { display: false }, ticks: { color: t.light, font: { size: 10 } } },
-      },
-    },
-  }),
+  'dashboard-monthly': (t, lastMonth = monthlyRevenue.length - 1) => {
+    const config = SEEDS['revenue-line'](t);
+    config.data.labels = config.data.labels.slice(0, lastMonth + 1);
+    for (const dataset of config.data.datasets) {
+      dataset.data = dataset.data.slice(0, lastMonth + 1);
+      dataset.pointRadius = lastMonth === 0 ? 4 : 0;
+    }
+    config.options.animation = false;
+    config.options.scales.y.beginAtZero = true;
+    config.options.scales.y.ticks.callback = value => compact.format(value * 1000);
+    config.options.plugins = { tooltip: { callbacks: {
+      label: item => `${item.dataset.label}: ${compact.format(item.parsed.y * 1000)}`,
+    } } };
+    return config;
+  },
 
   'sessions-area': (t) => ({
     type: 'line',
     data: {
-      labels: Array.from({length: 30}, (_, i) => `${i + 1}`),
+      labels: Array.from({ length: 30 }, (_, i) => formatNumber(i + 1)),
       datasets: [{
-        label: 'Sessions',
-        data: [120, 132, 110, 145, 162, 158, 175, 188, 172, 195, 210, 224, 218, 240, 256, 248, 272, 290, 282, 308, 322, 318, 340, 358, 352, 376, 392, 388, 410, 432],
+        label: translate('Sessions'),
+        data: [...dailySessions],
         borderColor: t.success,
         backgroundColor: `${t.success}24`,
         tension: 0.4,
@@ -243,34 +256,56 @@ export const SEEDS = {
   }),
 };
 
-const instances = new Map();
+const instances = new WeakMap();
 
-async function buildAll() {
+export async function initCharts(overrides = {}) {
+  const canvases = [...document.querySelectorAll('canvas[data-chart-key]')];
+  if (!canvases.length) return;
   await loadChartJs();
-  const t = tokens();
-  applyDefaults(t);
-  document.querySelectorAll('canvas[data-chart-key]').forEach((canvas) => {
-    const key = canvas.getAttribute('data-chart-key');
-    const seed = SEEDS[key];
-    if (!seed) return;
-    const existing = instances.get(canvas);
-    const config = seed(t);
-    if (existing) {
-      existing.data.datasets.forEach((dataset, i) => Object.assign(dataset, config.data.datasets[i]));
-      existing.options = config.options;
-      existing.update('none');
-    } else {
-      instances.set(canvas, new Chart(canvas, config));
-    }
-  });
-}
 
-export function initCharts() {
-  if (!document.querySelector('canvas[data-chart-key]')) return;
-  buildAll();
-  // Re-render charts whenever the theme changes.
-  const observer = new MutationObserver((records) => {
-    if (records.some((r) => r.attributeName === 'data-theme')) buildAll();
-  });
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  function refresh(canvas, palette = tokens()) {
+    const key = canvas.dataset.chartKey;
+    const seed = overrides[key] || SEEDS[key];
+    if (!seed) return;
+    const config = seed(palette);
+    const scales = config.options.scales;
+    if (document.documentElement.dir === 'rtl' && scales?.x && scales.y) {
+      scales.x.reverse = true;
+      scales.y.position = 'right';
+    }
+    const existing = instances.get(canvas);
+    if (existing) {
+      existing.data.labels = config.data.labels;
+      existing.data.datasets.forEach((dataset, i) => Object.assign(dataset, config.data.datasets[i]));
+      // A regular update refreshes shared bar and point colors. Disable animations
+      // explicitly so switching themes or periods paints the new data immediately.
+      existing.options = { ...config.options, animation: false };
+      existing.update();
+      return existing;
+    }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) config.options.animation = false;
+    const chart = new Chart(canvas, config);
+    instances.set(canvas, chart);
+    return chart;
+  }
+
+  function renderAll() {
+    const palette = tokens();
+    applyDefaults(palette);
+    canvases.forEach(canvas => refresh(canvas, palette));
+  }
+
+  renderAll();
+  const observer = new MutationObserver(renderAll);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-font', 'data-accent'] });
+  return {
+    refresh,
+    destroy() {
+      observer.disconnect();
+      for (const canvas of canvases) {
+        instances.get(canvas)?.destroy();
+        instances.delete(canvas);
+      }
+    },
+  };
 }

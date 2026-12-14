@@ -1,0 +1,60 @@
+{
+  "items": [
+    {
+      "id": "USR-2049",
+      "name": "Amara Reid",
+      "email": "amara@example.org",
+      "department": "Product",
+      "role": "owner",
+      "status": "active"
+    },
+    {
+      "id": "USR-2048",
+      "name": "Noah Vogel",
+      "email": "noah@example.org",
+      "department": "Support",
+      "role": "admin",
+      "status": "active"
+    },
+    {
+      "id": "USR-2047",
+      "name": "Anita Bērziņa",
+      "email": "anita@example.org",
+      "department": "Support",
+      "role": "editor",
+      "status": "active"
+    },
+    {
+      "id": "USR-2046",
+      "name": "Wei Lin",
+      "email": "wei@example.org",
+      "department": "Design",
+      "role": "editor",
+      "status": "active"
+    },
+    {
+      "id": "USR-2045",
+      "name": "Elena Rossi",
+      "email": "elena@example.org",
+      "department": "Engineering",
+      "role": "admin",
+      "status": "active"
+    },
+    {
+      "id": "USR-2044",
+      "name": "Leo Dubois",
+      "email": "leo@example.org",
+      "department": "Finance",
+      "role": "viewer",
+      "status": "pending"
+    },
+    {
+      "id": "USR-2043",
+      "name": "Hana Sato",
+      "email": "hana@example.org",
+      "department": "Design",
+      "role": "editor",
+      "status": "suspended"
+    }
+  ]
+}

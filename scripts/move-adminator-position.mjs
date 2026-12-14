@@ -21,8 +21,10 @@
  *   node scripts/move-adminator-position.mjs --post 322 --publish
  */
 
-const adminlteAuth = 'Basic ' + Buffer.from('aigarssilkalns:5iBm 8D0X y3Ha Zner gfKU 7urZ').toString('base64');
+import { wordpressAuth } from './wordpress-auth.mjs';
+
 const BASE = 'https://adminlte.io';
+const adminlteAuth = wordpressAuth(BASE);
 
 const MOVES = [
   { id: 322,  fromN: 32, toN: 10, label: 'free-dashboard-templates' },

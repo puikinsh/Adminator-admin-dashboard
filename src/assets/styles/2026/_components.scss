@@ -1,5 +1,12 @@
 /* ============ CONTENT + COMMON COMPONENTS ============ */
-.content { padding: 32px 32px 24px; width: 100%; }
+.content {
+  container: page / inline-size;
+  width: 100%;
+  padding: 32px var(--page-gutter) 24px;
+}
+
+// Reserve the topbar while the deferred shell script starts.
+[data-shell-topbar] { height: 60px; }
 
 /* Hero */
 .hero {
@@ -9,7 +16,7 @@
 }
 .hero-text .eyebrow { display: block; margin-bottom: 10px; }
 .hero-title {
-  font-family: 'Inter Tight', 'Inter', sans-serif;
+  font-family: var(--font-display);
   font-weight: 700;
   font-size: clamp(28px, 3.2vw, 36px);
   line-height: 1.15;
@@ -36,7 +43,7 @@
 .btn svg { width: 14px; height: 14px; stroke: currentColor; stroke-width: 2; fill: none; }
 .btn--ghost { color: var(--t-base); border-color: var(--border); background: var(--bg-card); }
 .btn--ghost:hover { border-color: var(--t-light); box-shadow: var(--shadow-sm); }
-.btn--primary { background: var(--primary); color: #fff; box-shadow: 0 1px 2px var(--primary-ring); }
+.btn--primary { background: var(--primary); color: var(--t-inverse); box-shadow: 0 1px 2px var(--primary-ring); }
 .btn--primary:hover { background: var(--primary-dark); }
 
 /* Card */
@@ -44,7 +51,7 @@
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: 14px;
-  padding: 22px;
+  padding: var(--panel-padding, 22px);
   box-shadow: var(--shadow-card);
   display: flex;
   flex-direction: column;
@@ -57,11 +64,11 @@
   border-bottom: 1px solid var(--border-soft);
   gap: 16px;
 }
-.card-head > :last-child { flex-shrink: 0; padding-bottom: 2px; }
+.card-head > :last-child { max-width: 100%; flex-shrink: 0; padding-bottom: 2px; }
 .card-title-wrap { min-width: 0; }
 .card-title-wrap .eyebrow { display: block; margin-bottom: 4px; }
 .card-title {
-  font-family: 'Inter Tight', 'Inter', sans-serif;
+  font-family: var(--font-display);
   font-weight: 700;
   font-size: 16px;
   letter-spacing: -0.02em;
@@ -82,12 +89,11 @@
 .grid {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: 20px;
+  gap: var(--panel-gap, 20px);
   animation: rise-in 600ms cubic-bezier(.2,.7,.2,1) both;
-  animation-delay: 260ms;
 }
 .grid > * { min-width: 0; }
-.col-6  { grid-column: span 6; }
+.col-6 { grid-column: span 6; }
 .col-12 { grid-column: span 12; }
 
 /* Horizontal-scroll wrapper for tables that overflow on narrow viewports */
@@ -98,7 +104,7 @@
 /* Generic table */
 .table { width: 100%; border-collapse: collapse; }
 .table thead th {
-  text-align: left;
+  text-align: start;
   padding: 10px 0 12px;
   font-family: 'JetBrains Mono', monospace;
   font-size: 10px;
@@ -109,7 +115,7 @@
   border-bottom: 1px solid var(--border);
 }
 .table tbody td {
-  padding: 11px 0;
+  padding: var(--row-padding, 11px) 0;
   font-size: 13px;
   border-bottom: 1px solid var(--border-soft);
 }
@@ -118,7 +124,7 @@
 .table tbody tr:hover td { background: var(--bg-hover); }
 .table .cell-name { color: var(--t-base); font-weight: 600; }
 .table .cell-date { color: var(--t-muted); font-size: 12px; }
-.table .cell-price { font-weight: 600; color: var(--t-base); text-align: right; }
+.table .cell-price { font-weight: 600; color: var(--t-base); text-align: end; }
 .table .cell-price.pos { color: var(--success); }
 .table .cell-price.neg { color: var(--danger); }
 
@@ -138,3 +144,19 @@
 .tag.t-unavail   { background: var(--danger-soft);  color: var(--danger); }
 .tag.t-active    { background: var(--success-soft); color: var(--success); }
 .tag.t-info      { background: var(--info-soft);    color: var(--info); }
+
+/* Shared by Mail, Chat and the avatar examples. */
+.mail-hero {
+  display: flex; justify-content: space-between; align-items: flex-end;
+  gap: 24px; margin-bottom: 20px;
+  animation: rise-in 600ms cubic-bezier(.2,.7,.2,1) both;
+}
+.mail-hero .hero-title { font-size: clamp(24px, 2.4vw, 28px); margin-bottom: 6px; }
+.mail-hero .hero-sub { font-size: 13.5px; }
+
+.ma-1 { background: linear-gradient(135deg, var(--primary), var(--purple)); }
+.ma-2 { background: linear-gradient(135deg, var(--success), var(--teal)); }
+.ma-3 { background: linear-gradient(135deg, var(--danger), var(--warning)); }
+.ma-4 { background: linear-gradient(135deg, var(--info), var(--primary-light)); }
+.ma-5 { background: linear-gradient(135deg, var(--orange), var(--pink)); }
+.ma-6 { background: linear-gradient(135deg, var(--purple), var(--pink)); }

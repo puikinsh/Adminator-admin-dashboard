@@ -1,6 +1,8 @@
 /* ============ DESIGN TOKENS — 2026 ============ */
 
 :root[data-theme="light"] {
+  color-scheme: light;
+
   /* Surfaces */
   --bg-body:       #F0F4F8;
   --bg-card:       #FFFFFF;
@@ -10,9 +12,10 @@
 
   /* Text */
   --t-base:        #1E293B;
-  --t-muted:       #64748B;
-  --t-light:       #94A3B8;
+  --t-muted:       #52637A;
+  --t-light:       #5F6F84;
   --t-inverse:     #FFFFFF;
+  --button-on-bright: #0B1120;
 
   /* Borders */
   --border:        #E4E8EF;
@@ -49,15 +52,18 @@
 }
 
 :root[data-theme="dark"] {
+  color-scheme: dark;
+
   --bg-body:       #0B1120;
   --bg-card:       #141B2D;
   --bg-sidebar:    #141B2D;
   --bg-hover:      #1C2438;
   --bg-muted:      #1A2237;
   --t-base:        #F1F5F9;
-  --t-muted:       #94A3B8;
-  --t-light:       #64748B;
+  --t-muted:       #B1BFD2;
+  --t-light:       #93A4BD;
   --t-inverse:     #0B1120;
+  --button-on-bright: var(--t-inverse);
   --border:        #222C42;
   --border-soft:   #1A2237;
   --primary:       #60A5FA;
@@ -77,4 +83,79 @@
   --shadow-card: 0 1px 3px 0 rgb(0 0 0 / 0.3), 0 1px 2px -1px rgb(0 0 0 / 0.25);
   --shadow-lg:   0 10px 15px -3px rgb(0 0 0 / 0.5), 0 4px 6px -4px rgb(0 0 0 / 0.4);
   --overlay: rgba(11, 17, 32, 0.72);
+}
+
+// Shared typography and spacing keep the default layout intact.
+:root {
+  --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Inter Tight', 'Inter', sans-serif;
+  --code-bg: #10192C;
+  --code-text: #E4ECFC;
+  --code-key: #9DC5FF;
+  --code-string: #89E2C3;
+  --code-number: #FFD58B;
+}
+
+:root[data-font="system"] {
+  --font-body: system-ui, 'Segoe UI', sans-serif;
+  --font-display: var(--font-body);
+}
+
+:root[data-font="serif"] {
+  --font-body: Georgia, 'Times New Roman', serif;
+  --font-display: var(--font-body);
+}
+
+:root[data-accent] {
+  --primary: var(--accent-day);
+  --primary-light: color-mix(in srgb, var(--primary), white 22%);
+  --primary-dark: color-mix(in srgb, var(--primary), black 15%);
+  --primary-soft: color-mix(in srgb, var(--primary) 8%, var(--bg-card));
+  --primary-ring: color-mix(in srgb, var(--primary) 25%, transparent);
+}
+
+:root[data-accent][data-theme="dark"] {
+  --primary: var(--accent-night);
+  --primary-dark: color-mix(in srgb, var(--primary), black 10%);
+  --primary-soft: color-mix(in srgb, var(--primary) 14%, var(--bg-card));
+}
+
+:root[data-sidebar="tinted"] .d-sidebar {
+  --bg-sidebar: color-mix(in srgb, var(--primary) 6%, var(--bg-card));
+  --bg-hover: var(--bg-card);
+  --primary-soft: color-mix(in srgb, var(--primary) 14%, var(--bg-card));
+}
+
+:root[data-sidebar="ink"] .d-sidebar {
+  color-scheme: dark;
+
+  --bg-sidebar: #0B1120;
+  --bg-card: #141B2D;
+  --bg-hover: #1C2438;
+  --border: #2E3A51;
+  --border-soft: var(--border);
+  --t-base: #F1F5F9;
+  --t-muted: #B1BFD2;
+  --t-light: #93A4BD;
+  --t-inverse: #0B1120;
+  --success: #34D399;
+  --success-soft: #0F2A20;
+  --primary: var(--accent-night, #60A5FA);
+  --primary-soft: color-mix(in srgb, var(--primary) 14%, var(--bg-sidebar));
+}
+
+:root[data-density="compact"] {
+  --panel-padding: 14px;
+  --panel-gap: 12px;
+  --row-padding: 7px;
+  --nav-padding: 6px;
+  --section-gap: 14px;
+}
+
+:root[data-density="relaxed"] {
+  --panel-padding: clamp(20px, 2vw, 30px);
+  --panel-gap: 26px;
+  --row-padding: 16px;
+  --nav-padding: 13px;
+  --section-gap: 30px;
 }

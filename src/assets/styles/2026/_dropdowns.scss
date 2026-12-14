@@ -4,7 +4,7 @@
 .dd-menu {
   position: absolute;
   top: calc(100% + 10px);
-  right: 0;
+  inset-inline-end: 0;
   min-width: 340px;
   background: var(--bg-card);
   border: 1px solid var(--border);
@@ -14,7 +14,10 @@
   visibility: hidden;
   transform: translateY(-4px);
   transition: opacity 180ms ease, transform 180ms ease, visibility 180ms;
-  overflow: hidden;
+  max-height: calc(100vh - 74px);
+  max-height: calc(100dvh - 74px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   z-index: 100;
 }
 .dd-wrap.is-open .dd-menu {
@@ -34,7 +37,7 @@
 }
 .dd-head svg { width: 14px; height: 14px; stroke: currentColor; stroke-width: 1.8; fill: none; color: var(--t-muted); }
 
-.dd-list { max-height: 320px; overflow-y: auto; }
+.dd-list { max-height: min(320px, max(100px, 100dvh - 175px)); overflow-y: auto; }
 .dd-list::-webkit-scrollbar { width: 4px; }
 .dd-list::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
 
@@ -66,6 +69,7 @@
   color: var(--t-muted);
   line-height: 1.4;
   margin-bottom: 3px;
+  overflow-wrap: anywhere;
 }
 .dd-text strong { color: var(--t-base); font-weight: 600; }
 .dd-text em { color: var(--primary); font-style: normal; }
@@ -106,7 +110,12 @@
 .dd-footer:hover { color: var(--primary-dark); background: var(--bg-hover); }
 
 /* Profile menu variant */
-.dd-menu.dd-profile { min-width: 220px; }
+.dd-menu.dd-profile { min-width: 220px; max-width: min(320px, calc(100vw - 24px)); }
+.dd-profile [hidden] { display: none; }
+.dd-profile-head { overflow-wrap: anywhere; }
+.dd-profile-workspace { margin-top: 4px; font-size: 12px; color: var(--t-muted); }
+.dd-profile button.dd-menu-item { width: 100%; text-align: start; }
+.dd-auth-error { margin: 0; padding: 8px 18px; font-size: 12px; color: var(--t-base); }
 .dd-menu-item {
   display: flex; align-items: center; gap: 12px;
   padding: 10px 18px;

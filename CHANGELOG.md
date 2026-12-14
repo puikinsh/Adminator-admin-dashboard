@@ -1,5 +1,22 @@
 # Changelog
 
+## [4.5.0] - 2026-12-14
+
+### Dashboard and workspace
+
+- Save dashboard layouts, add widgets, pin pages and search across orders, mail, projects and people. The dashboard now has 28 pages.
+- Explore sales by period and channel, open contributing orders and save analyst conversations. The local analyst works without a key. An optional server adapter connects to a model.
+- Manage members, track AI usage, configure automation rules and preview plan changes and invoices using sample data.
+- Move between project boards, timelines, tasks and calendar events. Turn messages into tasks or events, resume reply drafts on mobile and check Sent after reloading. Account, mail and billing actions are simulated.
+
+### Customization and development
+
+- Preview and export themes, try an accent from the palette tool and switch between English, Spanish and Arabic with right-to-left layouts.
+- Generate order, task and member pages with `npm run create:page`. Load records from the browser workspace or a same-origin HTTP endpoint.
+- Start a custom layout from the Blank page. Explore interactive tables, charts, forms, buttons, maps, sign-in and recovery pages.
+- Update jsvectormap to 1.7.1, PostCSS to 8.5.35, ESLint to 10.17.0, jsdom to 31.3.0 and Playwright to 1.66.0.
+- Check responsive layouts across ten widths and verify both themes on desktop and mobile. The production build checks each page against the initial JS and CSS limits of 140 KiB raw and 35 KiB gzip.
+
 ## [4.4.1] - 2026-11-16
 
 - Refresh all dependencies to current stable releases, including FullCalendar 7.1.5, Chart.js 4.6.1, webpack 5.112.2, Sass 1.108.2, Vitest 5.1.0, ESLint 10.15.0, and Playwright 1.65.1. Resolve the full dependency audit to zero advisories (body-parser, fast-uri, launch-editor, qs) with lockfile updates only.
