@@ -81,13 +81,13 @@
     "cross-env": "^10.1.0",
     "css-loader": "^7.1.5",
     "css-minimizer-webpack-plugin": "^8.0.0",
-    "eslint": "^10.16.0",
+    "eslint": "^10.17.0",
     "globals": "^17.15.0",
     "html-webpack-plugin": "^5.6.8",
-    "jsdom": "^31.1.0",
+    "jsdom": "^31.3.0",
     "mini-css-extract-plugin": "^2.10.2",
-    "playwright": "^1.65.2",
-    "postcss": "^8.5.34",
+    "playwright": "^1.66.0",
+    "postcss": "^8.5.35",
     "postcss-loader": "^8.2.2",
     "postcss-preset-env": "^11.6.3",
     "sass": "^1.109.0",
@@ -105,7 +105,7 @@
   "dependencies": {
     "chart.js": "^4.6.3",
     "fullcalendar": "^7.1.5",
-    "jsvectormap": "^1.7.0"
+    "jsvectormap": "^1.7.1"
   },
   "overrides": {
     "css-what": "^8.1.0"

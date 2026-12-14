@@ -14,6 +14,7 @@
 - Preview and export themes, try an accent from the palette tool and switch between English, Spanish and Arabic with right-to-left layouts.
 - Generate order, task and member pages with `npm run create:page`. Load records from the browser workspace or a same-origin HTTP endpoint.
 - Start a custom layout from the Blank page. Explore interactive tables, charts, forms, buttons, maps, sign-in and recovery pages.
+- Update jsvectormap to 1.7.1, PostCSS to 8.5.35, ESLint to 10.17.0, jsdom to 31.3.0 and Playwright to 1.66.0.
 - Check responsive layouts across ten widths and verify both themes on desktop and mobile. The production build checks each page against the initial JS and CSS limits of 140 KiB raw and 35 KiB gzip.
 
 ## [4.4.1] - 2026-11-16
