@@ -4,9 +4,13 @@ Finish the planned features and agree on the final UI before recording video, re
 
 ## Verify the release candidate
 
+- [ ] Compare the candidate with the open feature branches. Check the version in both package files, run `node scripts/release-notes.mjs` and confirm the tag is available. Merging a new version to `master` triggers GitHub publication.
+- [ ] Run `npm ci`, `npm audit` and `npm audit --omit=dev`. Review GitHub security alerts and scan the candidate and built files for secrets. For leaked credentials, confirm revocation with the provider and review usage. Record the evidence privately in each alert before closing it. A clean build cannot establish revocation.
 - [ ] Run `npm run check` and `npm run test:browser`. Start `npm run preview` and repeat the walkthrough on the production build at `http://127.0.0.1:3001/index.html#customize` in a fresh browser profile. Check light and dark themes, keyboard navigation and a narrow phone layout.
 - [ ] Verify the final page count against the built HTML files and check any size claims against the same build. Distinguish initial downloads from all lazy chunks. Preserve historical changelog figures.
 - [ ] Update [Getting started](https://adminator.colorlib.com/docs/getting-started/), architecture, feature guides and the landing page in `ColorlibHQ/tailwind-templates/templates/adminator-landing/`. The [local docs directory](../docs/README.md) only redirects visitors. Document where browser data lives, which actions are simulated and how the optional server connection works.
+- [ ] Try the [tutorials](https://adminator.colorlib.com/tutorials/) against the candidate. Verify a standalone HTML export, a JSON round trip, a palette preview and `npm run create:page -- team-directory --template members` in a fresh source copy. Check video playback, captions and chapters on a phone.
+- [ ] Confirm the GitHub release, then update the demo and both ZIP keys before deploying the matching site and docs. Verify npm separately. Check that the site build uses the public demo URL.
 - [ ] Check that the [public demo](https://preview.colorlib.com/theme/adminator/index.html), [download](https://downloads.colorlib.com/theme/adminator.zip), documentation and release notes match the same release before sending visitors there.
 
 ## Record after the UI settles

@@ -215,13 +215,13 @@ npx vitest run -t 'renders the sidebar'    # one test by name
 
 `.github/workflows/merge.yml` runs lint, tests, `npm audit --omit=dev --audit-level=high`, and a build on PRs to `master`, across Node 22.x and 24.x. `release.yml` runs on push to `master`, builds both zips, verifies the archive structure, and cuts a GitHub release tagged `v<package.json version>`.
 
-Routine PRs do not require version bumps. For a release, bump `version` in `package.json`. `release.yml` checks for an existing tag before installation, validates every push, and builds archives only for unreleased versions. Both workflows audit production dependencies and enforce minified bundle budgets; Chromium checks cover all pages, both themes, and desktop/mobile viewports.
+Routine PRs do not require version bumps. For a release, update both package files with `npm version <version> --no-git-tag-version`, add a dated entry to `CHANGELOG.md` and verify `node scripts/release-notes.mjs`. `release.yml` checks for an existing tag before installation, validates every push, and builds archives only for unreleased versions. Both workflows audit production dependencies and enforce minified bundle budgets; Chromium checks cover all pages, both themes, and desktop/mobile viewports.
 
-The shell reads its brand/footer version from `package.json`; bump that single field for a release.
+The shell reads its brand/footer version from `package.json`.
 
 Release zips are built with `(cd dist && zip -r ../name.zip .)`. Do not switch to `zip -j`: it flattens any nested emitted assets into the archive root.
 
-**Node baseline is >= 22.22.2** (`engines`, `.nvmrc` pins 24) — jsdom 30 and webpack-dev-server 6 both refuse to run below that.
+**Node baseline is >= 22.22.2** (`engines`, `.nvmrc` pins 24) — jsdom 31 and webpack-dev-server 6 both refuse to run below that.
 
 ## Conventions
 
@@ -230,4 +230,4 @@ Release zips are built with `(cd dist && zip -r ../name.zip .)`. Do not switch t
 - **`data-` attributes drive JS**, never `id`s except for `themeToggle` and `heroDate`.
 - **Inline `<svg>` icons** (24×24 viewBox, `stroke-width: 1.75–2`, `fill: none`). Avoid icon-font dependencies.
 - **`'Inter'` for body, `'Inter Tight'` for display, `'JetBrains Mono'` for numerics/eyebrows.** Loaded via per-page `<head>` links, using preconnect and `display=swap`.
-- **Guard clauses everywhere.** Every init function returns early when its host element is missing, and `localStorage` access is always wrapped in `try/catch` — the bundle is shared by all 18 pages and must not throw on any of them.
+- **Guard clauses everywhere.** Every init function returns early when its host element is missing, and `localStorage` access is always wrapped in `try/catch` — the bundle is shared across all dashboard pages.

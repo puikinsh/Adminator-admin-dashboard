@@ -9,11 +9,23 @@
 [![No jQuery](https://img.shields.io/badge/jQuery-free-success.svg)](#tech-stack)
 [![Dark mode](https://img.shields.io/badge/dark%20mode-ready-5a0fc8.svg)](#theming)
 
-**Adminator 4** is a vanilla-JS dashboard template with 28 pages in English, Spanish and Arabic. Arabic switches the dashboard to a right-to-left layout. Generate pages from workspace or HTTP data, customize the theme, manage subscriptions and projects, turn messages into tasks and events, and explore sales with a built-in analyst. The demos run locally without an API key.
+**Adminator 4.5** is a vanilla-JS dashboard template with 28 pages in English, Spanish and Arabic. Arabic switches the dashboard to a right-to-left layout. Generate pages from workspace or HTTP data, customize the theme, manage subscriptions and projects, turn messages into tasks and events, and explore sales with a built-in analyst. The demos run locally without an API key.
 
-> **Heads up — v4.0.0 is a ground-up rewrite.** New design system, new shell architecture, Bootstrap removed. If you prefer the previous design, the v3 codebase lives on the [`legacy-v3`](https://github.com/puikinsh/Adminator-admin-dashboard/tree/legacy-v3) branch and will continue to receive security updates.
+[Live demo](https://preview.colorlib.com/theme/adminator/) · [Quick start](#quick-start) · [Documentation](https://adminator.colorlib.com/docs/getting-started/) · [Video tutorials](https://adminator.colorlib.com/tutorials/) · [Dashboard builder](https://adminator.colorlib.com/tools/dashboard-builder/)
 
-**[adminator.colorlib.com →](https://adminator.colorlib.com/)** · **[Try the dashboard →](#try-the-dashboard)** · **[Live Demo →](https://preview.colorlib.com/theme/adminator/index.html)** · **[Documentation →](https://adminator.colorlib.com/docs/)** · **[Looking for premium templates? Visit DashboardPack →](https://dashboardpack.com/)**
+### Choose a starting point
+
+| Goal | Start here | What you get |
+| --- | --- | --- |
+| Explore the template | [Try the dashboard](#try-the-dashboard) | A sample workspace with layouts, orders, tasks and mail saved in your browser. |
+| Serve the dashboard | [Download the static ZIP](https://downloads.colorlib.com/theme/adminator.zip) | Extract and serve the entire directory over HTTP. Keep the hashed assets and `api/` folder together. |
+| Build a custom page | [Clone the source](#install-and-run) and [generate a page](#generate-a-page) | A webpack project with a page generator, reusable templates and sample HTTP responses. |
+| Design visually | [Watch the builder lesson](https://adminator.colorlib.com/tutorials/#builder) | Export standalone HTML for viewing and save JSON to continue editing in the builder. |
+| Adapt an example | [Templates](https://adminator.colorlib.com/templates/) · [Components](https://adminator.colorlib.com/components/) · [Color palettes](https://adminator.colorlib.com/tools/dashboard-color-palette/) | Download examples or preview a palette in the dashboard and save the theme. |
+
+Use sample data in the demo. Account actions, mail delivery and billing run in your browser. Clearing site data removes local changes. Connect your own backend for authentication, permissions, delivery and payments. The [optional model connection](#optional-model-connection) keeps the API key on the server.
+
+For the Bootstrap edition, see [legacy v3](https://github.com/puikinsh/Adminator-admin-dashboard/tree/legacy-v3).
 
 ## Preview
 
@@ -113,7 +125,7 @@ Need advanced features, dedicated support, and production-ready code? Explore ou
 
 ## Table of Contents
 
-- [What's New in v4.0.0](#whats-new-in-v400)
+- [What's New in v4.5.0](#whats-new-in-v450)
 - [Quick Start](#quick-start)
 - [Pages Included](#pages-included)
 - [Page templates and API adapters](#page-templates-and-api-adapters)
@@ -128,24 +140,18 @@ Need advanced features, dedicated support, and production-ready code? Explore ou
 - [Authors](#authors)
 - [License](#license)
 
-## What's New in v4.0.0
+## What's New in v4.5.0
 
-A ground-up redesign and rewrite. The whole template is built around a single CSS-variable token system, with a JS shell that renders the sidebar, topbar, and footer once for all 18 pages. **Bootstrap is gone.** Production JS dropped from ~4.5 MB to ~700 KB — an **85% reduction**.
-
-### Highlights
-
-- **Token-driven design system.** All colors, typography, spacing, and shadows live in `_tokens.scss` as CSS variables with light + dark variants. Edit one variable, every component updates.
-- **Real dark mode.** The `data-theme` attribute on `<html>` updates the entire UI, including Chart.js, FullCalendar and the vector map. Changing themes preserves the map’s selection and zoom.
-- **Zero framework CSS.** No Bootstrap. No utility-class soup. Every UI primitive (buttons, dropdowns, alerts, badges, modals, tabs, accordions, switches, progress bars) is custom-built and theme-aware.
-- **Single JS shell.** Sidebar/topbar/footer render from a single `NAV` manifest in `Shell.js`. Pages declare `<body data-active="..." data-crumbs="...">` and three placeholders. Add a nav item by editing one array.
-- **Real, themed library integrations.** Chart.js (6 chart types), FullCalendar (all four views, 24 seed events), jsvectormap (world map with 10 markers). All three use the active theme colors.
-- **All 18 pages redesigned**: Dashboard, Email, Calendar, Chat, Compose, Charts, Forms, UI Elements, Buttons, Basic Table, Data Table, Google Maps, Vector Maps, Blank, Sign In, Sign Up, 404, 500.
+- **Build a workspace.** Save [dashboard layouts](#dashboard-layouts), pin pages and use [workspace search](#workspace-search-and-pinned-pages) to jump to people, messages or orders.
+- **Follow work across pages.** [Turn a message into a task](#from-a-message-to-a-task-or-event), check it on a [project timeline](#projects) or add a calendar event. [Resume drafts on mobile](#inbox-and-compose) and verify your reply in Sent.
+- **Explore the numbers.** Check [sales and contributing orders](#sales-report-and-analyst), ask the analyst a question and try [usage rules](#ai-usage-and-automations) or [plan changes](#plans-and-billing).
+- **Adapt the template.** [Customize and export a theme](https://adminator.colorlib.com/tutorials/#template), switch to [Spanish or Arabic](#language-and-rtl-support) or [build a team directory](https://adminator.colorlib.com/tutorials/#developer) from the source.
 
 ### Bundle size
 
 The current production build links shared styles and each page’s own stylesheet before first paint. The dashboard loads Chart.js when the monthly chart approaches the viewport. Run `npm run release:minified` to check each page against the initial JS and CSS budgets of 140 KiB raw and 35 KiB gzip.
 
-The following table shows the original releases through v4.2.0.
+In the 4.5.0 build, the dashboard’s initial JS and CSS total 30.9 KiB gzip. The largest initial payload is 33.7 KiB gzip. These figures exclude HTML, fonts, images and lazy chunks. The table below records earlier releases through v4.2.0.
 
 | Metric                              | v3.0.0  | v4.0.0  | v4.2.0                |
 | ----------------------------------- | ------- | ------- | --------------------- |
@@ -227,7 +233,7 @@ npm run clean
 
 The development server binds to `127.0.0.1` by default. For deliberate LAN testing, run `npx cross-env HOST=0.0.0.0 npm start`. webpack caches compilations in `node_modules/.cache/webpack/`; minified, unminified, and development builds use separate caches.
 
-PR checks test Node 22/24, enforce production bundle budgets, and exercise Chromium on Node 24. Routine PRs do not require a version bump. Bump `package.json` for a release; pushes to `master` validate every change and create archives only for an unreleased version. Dependabot checks npm and GitHub Actions weekly.
+PR checks test Node 22/24, enforce production bundle budgets, and exercise Chromium on Node 24. For a release, update the package and lockfile versions together and add a dated changelog entry. Pushes to `master` validate every change and create archives only for an unreleased version. Dependabot checks npm and GitHub Actions weekly.
 
 ### Release and publication
 
@@ -564,7 +570,7 @@ src/
     │   ├── office-map.js        # office directory and Google Maps links
     │   └── maps.js              # city sessions, region filters and SVG export
     └── styles/2026/             # SCSS for the shell, pages and widgets
-        ├── index.scss           # entry, @use's everything below
+        ├── index.scss           # standalone entry for base styles
         ├── _tokens.scss         # CSS variables (light + dark)
         ├── _shell.scss          # sidebar, topbar, footer chrome
         ├── _components.scss     # buttons, cards, hero, table, tag
@@ -573,7 +579,7 @@ src/
         ├── _auth.scss / _error.scss / _chat.scss / _data.scss / _charts.scss
         ├── _dashboard.scss / _email.scss / _calendar.scss / _projects.scss
         ├── _fullcalendar.scss   # FullCalendar 7 token bridge
-        └── _responsive.scss     # all media queries in one place
+        └── _responsive.scss     # shared responsive rules
 ```
 
 Every shell page follows the same anatomy:
@@ -696,15 +702,15 @@ Charts and maps update automatically when the theme changes.
 - [**Webpack 5**](https://webpack.js.org/) — bundler
 - [**Sass**](https://sass-lang.com/) (modern `@use` syntax) — preprocessor
 - [**PostCSS**](https://postcss.org/) — autoprefix + future-CSS
-- [**ESLint 10**](https://eslint.org/) (flat config) + [**Stylelint 17**](https://stylelint.io/) — linting
-- [**Vitest 4**](https://vitest.dev/) + jsdom — unit tests
+- [**ESLint 10**](https://eslint.org/) (flat config) + [**Stylelint 18**](https://stylelint.io/) — linting
+- [**Vitest 5**](https://vitest.dev/) + jsdom — unit tests
 - No transpiler. Webpack 5 parses ES modules natively and the browser targets
   (Chrome/Firefox 90+, Safari/iOS 15+) need no downlevelling, so Babel was
   removed in v4.2.0 after an A/B build proved it changed nothing.
 
 ### Runtime libraries
 
-- [**Chart.js 4.5**](https://www.chartjs.org/) — line/bar/doughnut/radar/area/stacked charts
+- [**Chart.js 4.6**](https://www.chartjs.org/) — line/bar/doughnut/radar/area/stacked charts
 - [**FullCalendar 7**](https://fullcalendar.io/) — Day/Week/Month/Agenda calendar views
 - [**jsvectormap 1.7**](https://github.com/themustafaomar/jsvectormap) — interactive world map
 
@@ -757,6 +763,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the full version history.
 
 ### Latest releases
 
+- **v4.5.0** (2026-12-14) — 28 pages, connected workflows, themes, three languages, reusable page templates and API adapters.
 - **v4.4.1** (2026-11-16) — Dependency refresh (zero audit advisories, Stylelint 18, jsdom 31) and a mobile overflow fix on the UI page.
 - **v4.4.0** (2026-10-13) — Dependency refresh, smaller production output, faster cached builds, theme-toggle fixes, and browser verification. See [release notes](https://adminator.colorlib.com/docs/changelog/).
 
