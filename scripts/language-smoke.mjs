@@ -70,6 +70,12 @@ export async function checkLanguages(browser, base, pages) {
       for (const file of pages) {
         await page.goto(`${base}/${file}?lang=${lang}`, { waitUntil: 'networkidle' });
         await ready(lang);
+        if (file === 'sales.html') {
+          const retail = page.locator('[data-sales-channel] option[value="retail"]');
+          assert.equal(await retail.textContent(), lang === 'es' ? 'Venta minorista' : 'البيع بالتجزئة');
+          const label = await page.locator('[data-sales-day]').first().getAttribute('aria-label');
+          assert.match(label, lang === 'es' ? /semana anterior/ : /الأسبوع السابق/);
+        }
         for (const width of [320, 900, 1920]) {
           await page.setViewportSize({ width, height: 900 });
           if (file === 'calendar.html') {

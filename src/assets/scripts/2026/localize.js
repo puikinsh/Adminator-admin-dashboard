@@ -44,6 +44,11 @@ function dashboard(root) {
   const number = new Intl.NumberFormat(locale);
   // Keep the compact visual hierarchy, but use the local unit and percent mark.
   if (locale === 'ar-EG') {
+    // Replace digits individually to preserve leading zeroes in sunrise times.
+    for (const stat of root.querySelectorAll('.wx-stat-value')) {
+      const value = stat.firstChild;
+      if (value?.nodeType === 3) value.data = value.data.replace(/\d/g, digit => number.format(digit));
+    }
     for (const el of root.querySelectorAll('.kpi-value sup, .kpi-compare strong')) {
       el.textContent = el.textContent.replace('M', ' مليون').replace('K', ' ألف').replace('%', '٪');
     }
@@ -57,6 +62,7 @@ function dashboard(root) {
   for (const el of root.querySelectorAll('.kpi-value, .kpi-pill, .kpi-compare strong, .sv-radial .pct, .sv-region-value, .sv-region-value .pct')) {
     for (const text of el.childNodes) {
       if (text.nodeType !== 3) continue;
+      if (locale === 'ar-EG') text.data = text.data.replace('%', '٪');
       text.data = text.data.replace(/\d[\d,]*(?:\.\d+)?/g, n => number.format(Number(n.replaceAll(',', ''))));
     }
   }
