@@ -1,4 +1,5 @@
 import '../../styles/2026/_chat-interactions.scss';
+import { initMessageActions } from './message-actions.js';
 import { CHAT_KEY, readChats, saveChatDraft, sendChatDraft } from './chat-store.js';
 import { canMessageMember, chatHref, memberThreadId } from './chat-members.js';
 import { readWorkspace, subscribeWorkspace } from './workspace-store.js';
@@ -63,17 +64,20 @@ function renderMessages(host, thread) {
     }
     const outgoing = message.outgoing;
     const line = el('article', outgoing ? 'chat-msg me' : 'chat-msg');
+    line.dataset.messageId = message.id;
     line.setAttribute('aria-label', outgoing ? 'You' : thread.name);
     const avatar = el('span', `chat-msg-av ${outgoing ? 'me' : `ma-${thread.color}`}`, outgoing ? 'JD' : thread.initials);
     avatar.setAttribute('aria-hidden', 'true');
     const stack = el('div', 'chat-msg-stack');
     const time = el('time', 'chat-msg-meta', clock.format(date));
     time.dateTime = message.at;
-    stack.append(el('div', 'chat-bub', message.body), time);
+    const actions = el('div', 'message-actions');
+    actions.append(time);
+    stack.append(el('div', 'chat-bub', message.body), actions);
     if (message.calendarEvent) {
       const invite = el('a', 'chat-invite-link', 'Open in calendar');
       invite.href = `calendar.html?${new URLSearchParams({ event: message.calendarEvent })}`;
-      stack.insertBefore(invite, time);
+      stack.insertBefore(invite, actions);
     }
     line.append(avatar, stack);
     records.append(line);
@@ -104,6 +108,7 @@ export function initChat() {
   const pickerSearch = find('member-search');
   const newMessage = find('new');
   const pending = new Map();
+  const actions = initMessageActions(root, 'chat');
   const splitView = window.matchMedia('(min-width: 721px)');
   let threads;
   let thread;
@@ -149,6 +154,7 @@ export function initChat() {
     find('avatar').className = `av ma-${thread.color}`;
     find('group').textContent = thread.group;
     renderMessages(historyPane, thread);
+    actions.render(thread);
     const unsaved = pending.get(thread.id);
     input.value = unsaved?.body ?? thread.draft?.body ?? '';
     input.placeholder = `Message ${thread.name.split(' ')[0]}…`;
@@ -208,6 +214,7 @@ export function initChat() {
   function onRoute() {
     const lastId = thread?.id;
     render();
+    if (actions.reveal()) return;
     if (root.dataset.view === 'thread') title.focus();
     else (list.querySelector(`[data-chat-id="${lastId}"]`) || newMessage).focus();
   }
@@ -282,6 +289,7 @@ export function initChat() {
 
   render();
   find('shell').hidden = false;
+  actions.reveal();
   const listeners = new window.AbortController();
   const options = { signal: listeners.signal };
   const unsubscribe = subscribeWorkspace(() => {
@@ -310,6 +318,7 @@ export function initChat() {
     if (picker.open) picker.close();
     unsubscribe();
     listeners.abort();
+    actions.destroy();
     delete root.dataset.ready;
   };
 }

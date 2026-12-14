@@ -16,7 +16,7 @@ export function readSchedule() {
 export function calendarEntry(entry) {
   if (!entry.task) return { ...entry, className: `fc-cat-${entry.category}` };
   const { task } = entry;
-  return { ...entry, title: (task.completed ? '✓ ' : '☐ ') + task.title,
+  return { ...entry, title: (task.completed ? '✓ ' : task.milestone ? '◇ ' : '☐ ') + task.title,
     className: 'fc-cat-tasks', durationEditable: false };
 }
 
@@ -25,7 +25,14 @@ export function moveCalendarEntry(original, info) {
   if (!original || !event.start || !event.end) throw new Error('Reopen the item to change its date.');
   if (original.task) {
     const previous = info.oldEvent.extendedProps.task;
-    saveTask(previous, { ...previous, dueDate: localDate(event.start) });
+    const dueDate = localDate(event.start);
+    const fields = { ...previous, dueDate };
+    if (previous.projectId) {
+      // Moving a deadline on the calendar shifts its whole timeline bar.
+      const offset = (Date.parse(dueDate) - Date.parse(previous.dueDate)) / 86400000;
+      fields.startDate = shiftDay(previous.startDate, offset);
+    }
+    saveTask(previous, fields);
     return 'Task rescheduled.';
   }
   writeEvent(original, { ...original, allDay: event.allDay,

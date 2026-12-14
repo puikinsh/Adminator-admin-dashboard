@@ -1,3 +1,5 @@
+import { sameSource, validSource } from './message-source.js';
+
 export const CALENDAR_KEY = 'adminator-calendar-v1:';
 export const SAMPLE_DATE = '2026-04-25';
 export const CATEGORIES = { work: 'Work', team: 'Team', personal: 'Personal', travel: 'Travel', finance: 'Finance', birthday: 'Birthdays' };
@@ -61,6 +63,7 @@ function checkEvent(event) {
       !event.title.trim() || typeof event.allDay !== 'boolean' || !Object.hasOwn(CATEGORIES, event.category)) {
     throw new Error('Enter a title and select a calendar.');
   }
+  if (event.source !== undefined && !validSource(event.source)) throw new Error('Invalid message link.');
   if (!validPoint(event.start, event.allDay) || !validPoint(event.end, event.allDay)) {
     throw new Error('Enter valid dates and times.');
   }
@@ -110,6 +113,9 @@ export function readEvents() {
 // Null is a tombstone for a deleted sample event.
 export function writeEvent(original, replacement) {
   if (replacement) checkEvent(replacement);
+  if (!original && replacement.source && readEvents().some(event => sameSource(event.source, replacement.source))) {
+    throw new Error('An event already exists for this message. Close the editor to open it.');
+  }
   const id = original?.id || replacement.id;
   const key = CALENDAR_KEY + id;
   let current;

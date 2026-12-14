@@ -42,6 +42,8 @@ export const NAV = [
   {
     label: 'Operations',
     items: [
+      { key: 'projects', text: 'Projects', href: 'projects.html',
+        icon: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 8v5m4-5v8m4-8v3"/>' },
       { key: 'usage', text: 'AI usage & costs', href: 'usage.html',
         icon: '<path d="M3 3v18h18M6 16l4-6 4 3 6-8"/><circle cx="20" cy="5" r="1"/>' },
       { key: 'automations', text: 'Automations', href: 'automations.html',

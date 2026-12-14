@@ -67,3 +67,94 @@ describe('shared task editor', () => {
     expect(readTasks()).toContainEqual(other);
   });
 });
+
+describe('project task editor', () => {
+  it('keeps an explicit start date visible for correction when the deadline moves earlier', () => {
+    const { trigger, open, saved, dialog, field, submit } = setupEditor();
+    open(null, trigger, '2026-12-20', { title: 'Release notes', projectId: 'project-mobile' });
+    field('start').value = '2026-12-19';
+    field('start').dispatchEvent(new Event('input'));
+    field('due').value = '2026-12-18';
+    field('due').dispatchEvent(new Event('change'));
+    submit();
+    expect(field('start').value).toBe('2026-12-19');
+    expect(dialog.querySelector('[role="alert"]').textContent).toMatch(/start date/);
+    expect(saved).not.toHaveBeenCalled();
+  });
+
+  it('turns a message into an assigned milestone and links back after reopening', () => {
+    const { trigger, open, saved, dialog, field, submit } = setupEditor();
+    const source = { kind: 'mail', threadId: 'pricing', messageId: 'request' };
+    open(null, trigger, '2026-12-20', { title: 'Check pricing', source });
+    expect(field('start').disabled).toBe(true);
+    field('project').value = 'project-website';
+    field('project').dispatchEvent(new Event('change'));
+    expect(field('start').disabled).toBe(false);
+    expect(field('completed').parentElement.hidden).toBe(true);
+    field('stage').value = 'review';
+    field('priority').value = 'high';
+    field('assignee').value = 'USR-1042';
+    field('milestone').click();
+    expect(field('start').disabled).toBe(true);
+    submit();
+    const [task] = saved.mock.calls[0];
+    expect(task).toMatchObject({
+      source, title: 'Check pricing', projectId: 'project-website', stage: 'review', priority: 'high',
+      assigneeId: 'USR-1042', startDate: '2026-12-20', dueDate: '2026-12-20', milestone: true,
+    });
+    open(task, trigger);
+    expect([...dialog.querySelectorAll('a')].map(link => link.getAttribute('href'))).toEqual([
+      'email.html?thread=pricing&message=request', `projects.html?project=project-website&task=${task.id}`,
+    ]);
+    field('cancel').click();
+    open(null, trigger);
+    expect(field('project').value).toBe('');
+    expect(field('completed').parentElement.hidden).toBe(false);
+    expect(dialog.querySelector('a')).toBeNull();
+  });
+
+  it('defaults to the selected column and member and requires confirmation before deleting', () => {
+    document.body.dataset.active = 'projects';
+    const { trigger, open, saved, dialog, field, submit } = setupEditor();
+    open(null, trigger, '2026-12-22', { title: 'Release', projectId: 'project-mobile', stage: 'done',
+      milestone: true, assigneeId: 'USR-1042' });
+    submit();
+    const [task] = saved.mock.calls[0];
+    expect(task).toMatchObject({ projectId: 'project-mobile', stage: 'done', completed: true, milestone: true, assigneeId: 'USR-1042' });
+    open(task, trigger);
+    expect(dialog.querySelector('a').getAttribute('href')).toBe(`calendar.html?task=${task.id}`);
+    field('remove').click();
+    expect(document.activeElement).toBe(field('keep'));
+    field('keep').click();
+    expect(readTasks()).toContainEqual(task);
+    field('remove').click();
+    field('confirm').click();
+    expect(saved).toHaveBeenLastCalledWith(null);
+    expect(readTasks()).not.toContainEqual(task);
+    expect(dialog.open).toBe(false);
+  });
+});
+
+describe('moving tasks to the dashboard', () => {
+  it('explains which project details are cleared and keeps completion, dates, notes and source', () => {
+    document.body.dataset.active = 'projects';
+    const { trigger, open, saved, dialog, field, submit } = setupEditor();
+    const source = { kind: 'chat', threadId: 'sara', messageId: 'sample-1' };
+    const task = saveTask(null, {
+      title: 'Release notes', projectId: 'project-mobile', assigneeId: 'USR-1042', notes: 'Keep changelog link.',
+      stage: 'done', milestone: true, source, dueDate: '2026-12-19', completed: true,
+    });
+    open(task, trigger);
+    expect(dialog.querySelector('[role="status"]').textContent).toBe('');
+    field('project').value = '';
+    field('project').dispatchEvent(new Event('change'));
+    expect(dialog.querySelector('[role="status"]').textContent).toMatch(/moves this task to the dashboard/i);
+    submit();
+    expect(saved).toHaveBeenLastCalledWith({
+      id: task.id, title: task.title, assigneeId: task.assigneeId, notes: task.notes, dueDate: task.dueDate, completed: true, source,
+    });
+    open(null, trigger, undefined, { projectId: 'project-mobile' });
+    expect(field('project').required).toBe(true);
+    expect(dialog.querySelector('[role="status"]').textContent).toBe('');
+  });
+});

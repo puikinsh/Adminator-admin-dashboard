@@ -6,6 +6,7 @@ const
 const titles = {
   'index': 'Adminator · Dashboard',
   'sales': 'Adminator · Sales report',
+  'projects': 'Adminator · Projects',
   'usage': 'Adminator · AI usage & costs',
   'automations': 'Adminator · Automations',
   'analyst': 'Adminator · Sales analyst',
@@ -52,6 +53,7 @@ if (manifest.MINIFY) {
 const pageStyles = {
   index: 'dashboard-tasks',
   sales: 'sales-report',
+  projects: 'projects',
   usage: 'ai-usage',
   automations: 'automations',
   analyst: 'sales-analyst',

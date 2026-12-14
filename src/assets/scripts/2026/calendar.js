@@ -2,6 +2,7 @@ import '../../styles/2026/_calendar-page.scss';
 import { CALENDAR_KEY, CATEGORIES, SAMPLE_DATE, localDate, overlaps, validDay } from './calendar-store.js';
 import { initEventEditor, selectionDefaults } from './calendar-editor.js';
 import { initTaskEditor } from './task-editor.js';
+import { PROJECT_KEY, readProjects } from './project-records.js';
 import { TASK_KEY } from './task-store.js';
 import { subscribeWorkspace } from './workspace-store.js';
 import { calendarEntry, moveCalendarEntry, readSchedule } from './calendar-schedule.js';
@@ -53,7 +54,7 @@ function agendaRow(event) {
   const dot = node('span', `dot cal-color-${event.category}`);
   const time = event.allDay ? 'All day' : date.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
   if (event.task) {
-    const status = event.task.completed ? 'Completed' : 'Task due';
+    const status = event.task.completed ? 'Completed' : event.task.milestone ? 'Milestone' : 'Task due';
     row.classList.toggle('cal-task-done', event.task.completed);
     row.setAttribute('aria-description', [status, event.assignee].join(' · '));
     details.append(dot, node('span', '', status), node('span', '', event.assignee));
@@ -95,11 +96,23 @@ export async function initCalendarPage() {
   search.value = params.get('q') || '';
   const taskButton = find('add-task');
   let events = readSchedule();
+  const project = find('project');
+  const board = find('board');
+
+  function projectOptions(id) {
+    project.replaceChildren(new Option('All events & tasks', ''));
+    for (const item of readProjects()) project.add(new Option(item.name, item.id));
+    project.value = id || '';
+    if (project.selectedIndex < 0) project.selectedIndex = 0;
+  }
+
   const linkedTask = params.get('task');
   const linkedId = params.get('event');
   const linked = linkedTask ? events.find(entry => entry.task?.id === linkedTask)
     : events.find(entry => !entry.task && entry.id === linkedId);
+  projectOptions(linked ? linked.task?.projectId : params.get('project'));
   function matchesSearch(event) {
+    if (project.value && event.task?.projectId !== project.value) return false;
     const query = search.value.trim().toLowerCase();
     return [event.title, calendarFilters[event.category], event.assignee]
       .some(value => value && value.toLowerCase().includes(query));
@@ -136,6 +149,11 @@ export async function initCalendarPage() {
     const url = new URL(location.href);
     url.searchParams.set('date', day);
     url.searchParams.set('view', view.type);
+    board.hidden = !project.value;
+    if (project.value) {
+      url.searchParams.set('project', project.value);
+      board.href = `projects.html?project=${project.value}`;
+    } else url.searchParams.delete('project');
     if (search.value.trim()) url.searchParams.set('q', search.value.trim());
     else url.searchParams.delete('q');
     if (url.href !== location.href) history.replaceState(history.state, '', url);
@@ -159,6 +177,7 @@ export async function initCalendarPage() {
 
   const open = initEventEditor(find('editor'), saved => {
     if (saved) {
+      project.value = '';
       filters.get(saved.category).checkbox.checked = true;
       calendar.gotoDate(saved.start.slice(0, 10));
     }
@@ -167,10 +186,13 @@ export async function initCalendarPage() {
   }, trigger => returnToCalendar(trigger, 'event', newButton));
 
   const openTask = initTaskEditor(root, saved => {
-    filters.get('tasks').checkbox.checked = true;
-    calendar.gotoDate(saved.dueDate);
+    if (saved) {
+      if (project.value) projectOptions(saved.projectId);
+      filters.get('tasks').checkbox.checked = true;
+      calendar.gotoDate(saved.dueDate);
+    }
     refresh();
-    notice.textContent = 'Task saved.';
+    notice.textContent = saved ? 'Task saved.' : 'Task deleted.';
   }, trigger => returnToCalendar(trigger, 'task', taskButton));
 
   function openNew(start, end, allDay, source) {
@@ -198,7 +220,9 @@ export async function initCalendarPage() {
   }
 
   const requested = params.get('date');
-  const initialDate = linked?.start.slice(0, 10) || (validDay(requested) ? requested : SAMPLE_DATE);
+  const firstDeadline = project.value && events.find(event => event.task?.projectId === project.value);
+  const fallback = firstDeadline?.start || SAMPLE_DATE;
+  const initialDate = linked?.start.slice(0, 10) || (validDay(requested) ? requested : fallback);
   const defaultView = window.matchMedia('(max-width: 600px)').matches ? 'listWeek' : 'dayGridMonth';
   const requestedView = params.get('view');
   const initialView = buttons.some(button => button.dataset.view === requestedView) ? requestedView : defaultView;
@@ -220,7 +244,7 @@ export async function initCalendarPage() {
       const { task, assignee } = event.extendedProps;
       if (task) {
         el.dataset.taskId = task.id;
-        el.setAttribute('aria-description', [task.completed ? 'Completed' : 'Task due', assignee].join(' · '));
+        el.setAttribute('aria-description', [task.completed ? 'Completed' : task.milestone ? 'Milestone' : 'Task due', assignee].join(' · '));
       }
       el.setAttribute('aria-label', entryLabel(task ? { task, title: task.title } : event));
     },
@@ -228,7 +252,16 @@ export async function initCalendarPage() {
   });
   calendar.render();
 
-  taskButton.addEventListener('click', () => openTask(null, taskButton, localDate(calendar.getDate())));
+  project.addEventListener('change', () => {
+    if (project.value) {
+      const tasks = events.filter(entry => entry.task?.projectId === project.value);
+      const first = tasks.find(entry => !entry.task.completed) || tasks[0];
+      filters.get('tasks').checkbox.checked = true;
+      if (first) calendar.gotoDate(first.start);
+    }
+    refresh();
+  });
+  taskButton.addEventListener('click', () => openTask(null, taskButton, localDate(calendar.getDate()), { projectId: project.value }));
   newButton.addEventListener('click', () => {
     const start = calendar.getDate();
     start.setHours(9, 0, 0, 0);
@@ -252,9 +285,17 @@ export async function initCalendarPage() {
     if (button) edit(button.dataset.event, button);
   });
   window.addEventListener('storage', event => {
-    if (event.key === null || event.key.startsWith(CALENDAR_KEY) || event.key.startsWith(TASK_KEY)) refresh();
+    if (event.key === null || event.key.startsWith(PROJECT_KEY)) {
+      projectOptions(project.value);
+      refresh();
+    } else if (event.key.startsWith(CALENDAR_KEY) || event.key.startsWith(TASK_KEY)) refresh();
   });
-  window.addEventListener('pageshow', event => { if (event.persisted) refresh(); });
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) {
+      projectOptions(project.value);
+      refresh();
+    }
+  });
   subscribeWorkspace(refresh);
   newButton.disabled = false;
   taskButton.disabled = false;

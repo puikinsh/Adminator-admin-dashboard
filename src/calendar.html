@@ -71,10 +71,12 @@
                   <button type="button" class="cal-view-tab" data-view="listWeek">Agenda</button>
                 </div>
               </div>
-              <label class="cal-search" for="cal-search">
-                <span>Search events and tasks</span>
+              <div class="cal-search">
+                <label for="cal-search">Search events and tasks</label>
                 <input class="input" type="search" id="cal-search" placeholder="Title, calendar or assignee" data-calendar-search disabled>
-              </label>
+                <select class="input" aria-label="Filter by project" data-calendar-project></select>
+                <a class="card-action" data-calendar-board hidden>Open board</a>
+              </div>
               <div data-fc></div>
             </section>
             <section class="cal-rail-card cal-schedule" aria-labelledby="cal-agenda-title">
@@ -85,39 +87,7 @@
               <div class="upc-list" data-calendar-agenda></div>
             </section>
           </section>
-          <dialog class="cal-editor" aria-labelledby="cal-editor-title" data-calendar-editor>
-            <form>
-              <h2 id="cal-editor-title">New event</h2>
-              <div class="cal-event-tools" data-calendar-tools hidden>
-                <button type="button" class="btn btn--ghost" data-calendar-duplicate>Duplicate event</button>
-                <button type="button" class="btn btn--ghost" data-calendar-export>Download saved .ics</button>
-              </div>
-              <div class="cal-edit-fields">
-                <label>Title<input class="input" name="title" maxlength="160" required autocomplete="off"></label>
-                <label>Calendar<select class="input" name="category"></select></label>
-                <label class="cal-check"><input type="checkbox" name="allDay">All day</label>
-                <div class="cal-edit-pair">
-                  <label>Start date<input class="input" type="date" name="startDate" required></label>
-                  <label>End date<input class="input" type="date" name="endDate" required></label>
-                </div>
-                <div class="cal-edit-pair" data-calendar-times>
-                  <label>Start time<input class="input" type="time" name="startTime"></label>
-                  <label>End time<input class="input" type="time" name="endTime"></label>
-                </div>
-              </div>
-              <p class="cal-form-error" role="alert" data-calendar-error></p>
-              <div class="cal-editor-actions">
-                <button type="button" class="btn btn--ghost cal-delete" data-calendar-delete hidden>Delete event</button>
-                <button type="button" class="btn btn--ghost" data-calendar-cancel>Cancel</button>
-                <button type="submit" class="btn btn--primary">Save event</button>
-              </div>
-              <div class="cal-confirm" data-calendar-confirm hidden>
-                <p data-calendar-confirm-label></p>
-                <button type="button" class="btn btn--ghost" data-calendar-keep>Keep event</button>
-                <button type="button" class="btn btn--primary" data-calendar-remove>Confirm delete</button>
-              </div>
-            </form>
-          </dialog>
+          <dialog class="cal-editor" aria-labelledby="cal-editor-title" data-calendar-editor></dialog>
         </main>
         <div data-shell-footer></div>
       </div>

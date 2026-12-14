@@ -1,4 +1,5 @@
 import '../../styles/2026/_inbox.scss';
+import { initMessageActions } from './message-actions.js';
 import { archiveSelected, listMail, MAIL_KEY, markRead, readMail, setArchived, setStarred } from './mail-store.js';
 
 const folders = { inbox: 'Inbox', starred: 'Starred', drafts: 'Drafts', sent: 'Sent', archive: 'Archive' };
@@ -124,12 +125,13 @@ function resultRow(row, page, draft, selecting) {
 
 function messageCard(message) {
   const article = el('article', 'reader-card');
+  article.dataset.messageId = message.id;
   const from = el('div', 'reader-from-block');
   from.append(el('div', 'reader-from-name', message.outgoing ? 'You' : message.fromName),
     el('div', 'reader-from-email', message.fromEmail), el('div', 'reader-from-meta', `To ${message.to}`));
   const header = el('header', 'reader-card-head');
   header.append(avatar(message.fromName, 'reader-avatar'), from, time(message.at, longDate, 'reader-time-block'));
-  article.append(header, el('div', 'reader-body', message.body));
+  article.append(header, el('div', 'reader-body', message.body), el('footer', 'message-actions'));
   return article;
 }
 
@@ -186,6 +188,7 @@ export function initInbox() {
   const selectAll = find('[data-mail-all]');
   const archiveSelectedButton = find('[data-mail-selected-archive]');
   const selected = new Set();
+  const actions = initMessageActions(root, 'mail');
   let selecting = false;
   let lastThread = '';
   let undoChange = null;
@@ -218,6 +221,16 @@ export function initInbox() {
     let state = readMail();
     const page = route();
     const thread = state.threads.find(item => item.id === page.thread);
+    const message = new URLSearchParams(location.search).get('message');
+    if (thread && message) {
+      // Resolve the current folder even when the thread has moved since linking.
+      const source = thread.messages.find(item => item.id === message);
+      if (source) {
+        page.folder = thread.archived ? 'archive' : source.outgoing ? 'sent' : 'inbox';
+        const url = `${mailUrl(page)}&message=${encodeURIComponent(message)}`;
+        if (new URL(url, location.href).href !== location.href) history.replaceState(history.state, '', url);
+      }
+    }
     if (open && thread?.unread) {
       try {
         markRead(thread.id);
@@ -257,6 +270,7 @@ export function initInbox() {
     root.dataset.view = thread ? 'thread' : 'list';
     if (thread) renderThread(reader, thread, state.drafts.find(item => item.threadId === thread.id), page);
     else reader.replaceChildren(el('p', 'inbox-reader-empty', page.folder === 'drafts' ? 'Open a draft to continue writing.' : 'Select a conversation to read it.'));
+    actions.render(thread);
     document.title = `${thread?.subject || folders[page.folder]} · Mail · Adminator`;
     return thread;
   }
@@ -378,6 +392,7 @@ export function initInbox() {
   function onBack() {
     notice();
     const thread = render({ open: true });
+    if (actions.reveal()) return;
     if (thread) reader.querySelector('h2').focus();
     else focusRow(lastThread);
   }
@@ -386,6 +401,7 @@ export function initInbox() {
     const active = document.activeElement;
     const area = reader.contains(active) ? reader : results.contains(active) ? results : null;
     render();
+    if (active?.classList.contains('is-source') && actions.reveal()) return;
     if (!area) return;
     let next;
     if (active.hasAttribute('href')) {
@@ -412,6 +428,7 @@ export function initInbox() {
     if (initial) history.replaceState(null, '', mailUrl({ ...route(), thread: initial.threadId }));
   }
   render({ open: true });
+  actions.reveal();
   root.addEventListener('click', onClick);
   root.addEventListener('change', changeSelection);
   search.addEventListener('input', onSearch);
@@ -420,6 +437,7 @@ export function initInbox() {
   window.addEventListener('storage', onStorage);
   root.dataset.ready = 'true';
   return () => {
+    actions.destroy();
     root.removeEventListener('click', onClick);
     root.removeEventListener('change', changeSelection);
     search.removeEventListener('input', onSearch);

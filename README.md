@@ -9,7 +9,7 @@
 [![No jQuery](https://img.shields.io/badge/jQuery-free-success.svg)](#tech-stack)
 [![Dark mode](https://img.shields.io/badge/dark%20mode-ready-5a0fc8.svg)](#theming)
 
-**Adminator 4** is a vanilla-JS dashboard template with 23 pages. Explore sales with a built-in analyst, manage workspace members, and track AI usage against a budget. The demos run locally without an API key.
+**Adminator 4** is a vanilla-JS dashboard template with 24 pages. Manage projects, turn messages into tasks and events, explore sales with a built-in analyst, and track AI usage against a budget. The demos run locally without an API key.
 
 > **Heads up — v4.0.0 is a ground-up rewrite.** New design system, new shell architecture, Bootstrap removed. If you prefer the previous design, the v3 codebase lives on the [`legacy-v3`](https://github.com/puikinsh/Adminator-admin-dashboard/tree/legacy-v3) branch and will continue to receive security updates.
 
@@ -278,6 +278,7 @@ Dashboard pages share a sidebar, topbar, footer, and theme. Authentication and e
 | Dashboard         | Named layouts with nine widgets including KPIs, tasks, AI spending and unread mail |
 | Sales report      | Compare weekly revenue, explore orders by day and channel, save a view, export filtered CSV |
 | AI sales analyst  | Keep report conversations and drafts, ask follow-ups and inspect supporting orders |
+| Projects          | Kanban boards, interactive timelines, assignments, milestone tracking and calendar deadlines |
 | Email             | Responsive thread reader with search, drafts, Sent, and archive    |
 | Calendar          | Create, edit, filter, and delete events in FullCalendar day, week, month, and agenda views           |
 | Chat              | Direct messages from the workspace directory, saved drafts, and conversation history              |
@@ -337,9 +338,28 @@ Under **Site visits**, select a region to open its cities in Vector Maps. Change
 
 ### Workspace search and pinned pages
 
-Use the [topbar Search button](screenshots/adminator-2026-workspace-search.png), **⌘K**, **Ctrl+K**, or **/** outside an input. Start typing to find pages and actions. Two or more characters also search workspace members, chat messages, analyst chat names and submitted questions, mail, calendar events, tasks, and current or prior week sales orders. Try `ORD-10522` to open an expanded order, `Sara Kim` for several kinds of results, or `Customize dashboard` to edit your layout from another page. Choose a result with the arrow keys and Enter or tap it directly. Escape returns to the previous control. Record results are limited to four per group and exclude drafts. Searches run locally.
+Use the [topbar Search button](screenshots/adminator-2026-workspace-search.png), **⌘K**, **Ctrl+K**, or **/** outside an input. Start typing to find pages and actions. Two or more characters also search workspace members, chat messages, analyst chat names and submitted questions, mail, projects, calendar events, tasks, and current or prior week sales orders. Try `ORD-10522` to open an expanded order, `Sara Kim` for several kinds of results, or `Customize dashboard` to edit your layout from another page. Choose a result with the arrow keys and Enter or tap it directly. Escape returns to the previous control. Record results are limited to four per group and exclude drafts. Searches run locally.
 
 Open Search from a dashboard page and choose **Pin this page**. Your pinned pages appear first when the search field is empty. Return to a pinned page and choose **Unpin this page** to remove it. Pins are saved in this browser.
+
+### Projects
+
+Open **Operations → Projects**. Select the project name to switch between **Website redesign** and **Mobile app**, or choose **New project** to start with an empty board. The pencil beside the name lets you rename the project. To delete a project you created, move or delete its tasks first.
+
+1. Choose **Add task** or use the plus on a board column. Set the assignee, priority, status, start date and due date. Add notes or check **Milestone** for a single date.
+2. Drag a card between columns or use the two arrows on the card to choose a status by touch or keyboard. **Done** updates the progress bar. Search tasks, filter by assignee or choose **Milestones** to focus on checkpoints.
+3. Switch to **Timeline** to see task durations and milestone diamonds. Select a row to edit it. **Calendar** opens the same project’s deadlines. Dragging a deadline shifts both dates by the same number of days.
+4. Open **Dashboard → Tasks** and select the project. Check off a task and follow **Open board** to find it under **Done**. Choosing **No project** in the task editor moves the task to **Personal tasks** and clears project-specific fields.
+
+[View the board](screenshots/adminator-2026-projects.png) · [View the timeline in dark mode](screenshots/adminator-2026-timeline.png)
+
+### From a message to a task or event
+
+In [Email inbox](screenshots/adminator-2026-email.png) or [Chat](screenshots/adminator-2026-chat-mobile.png), open a conversation. Use the checkbox icon on a message to **Create task** or the calendar icon to **Create event**. Review the suggested title and dates. For a task, select a project and assignee if needed, then save.
+
+The actions become **Open task** and **Open event** for that message. Each message can have one of each. Project tasks open on the board, while personal tasks and events open in Calendar. Choose **View original email** or **View original chat** to return to the exact message, even after archiving a thread. Existing drafts stay separate. Duplicating an event creates an independent copy. Deleting a linked task or event makes its creation button available again.
+
+Projects, tasks, messages and events use local storage in the same browser and origin. Links identify records by ID. Assignments and events in the demo send no invitations or notifications to other people.
 
 ### Dashboard tasks
 
@@ -450,6 +470,9 @@ src/
     │   ├── analyst-store.js     # browser-local conversations and drafts
     │   ├── member-views.js      # member view settings and share links
     │   ├── charts.js            # Chart.js seeds, theme-aware
+    │   ├── projects.js          # project picker, board and timeline
+    │   ├── task-store.js        # shared project and personal tasks
+    │   ├── message-actions.js   # inbox and chat task and event actions
     │   ├── calendar.js          # FullCalendar 7, theme-aware
     │   ├── office-map.js        # office directory and Google Maps links
     │   └── maps.js              # city sessions, region filters and SVG export
@@ -461,7 +484,7 @@ src/
         ├── _ui.scss             # alerts, badges, progress, tabs, modal
         ├── _forms.scss          # inputs, select, switch, check, radio
         ├── _auth.scss / _error.scss / _chat.scss / _data.scss / _charts.scss
-        ├── _dashboard.scss / _email.scss / _calendar.scss
+        ├── _dashboard.scss / _email.scss / _calendar.scss / _projects.scss
         ├── _fullcalendar.scss   # FullCalendar 7 token bridge
         └── _responsive.scss     # all media queries in one place
 ```

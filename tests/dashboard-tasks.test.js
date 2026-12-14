@@ -67,7 +67,7 @@ describe('dashboard tasks', () => {
     control(first.id, 'complete').focus();
     control(first.id, 'complete').click();
     expect(ids().slice(0, 2)).toEqual([second.id, later.id]);
-    const completedStart = readTasks().filter(task => !task.completed).length;
+    const completedStart = readTasks().filter(task => !task.projectId && !task.completed).length;
     expect(ids()[completedStart]).toBe(first.id);
     expect(document.activeElement).toBe(control(first.id, 'complete'));
   });
@@ -87,6 +87,32 @@ describe('dashboard tasks', () => {
     expect(document.activeElement).toBe(control(task.id, 'calendar'));
     expect(history.state.dashboardTaskReturn).toBeUndefined();
     expect(control(task.id, 'complete').checked).toBe(true);
+  });
+
+  it('deletes a personal task only after confirmation and refreshes the list', () => {
+    const form = mount();
+    control('task-flight', 'edit').click();
+    form.elements.namedItem('remove').click();
+    expect(findRow('task-flight')).toBeDefined();
+    form.elements.namedItem('confirm').click();
+    expect(findRow('task-flight')).toBeUndefined();
+    expect(readTasks().some(task => task.id === 'task-flight')).toBe(false);
+    expect(document.querySelector('[data-task-notice]').textContent).toBe('Task deleted.');
+  });
+
+  it('switches projects, updates board status and keeps personal tasks separate', () => {
+    mount();
+    const scope = document.querySelector('[data-task-project]');
+    expect(findRow('task-pricing')).toBeUndefined();
+    scope.value = 'project-website';
+    scope.dispatchEvent(new Event('change'));
+    control('task-pricing', 'complete').click();
+    expect(readTasks().find(item => item.id === 'task-pricing')).toMatchObject({ stage: 'done', completed: true });
+    expect(findRow('task-flight')).toBeUndefined();
+    expect(document.querySelector('[data-task-board]').getAttribute('href')).toBe('projects.html?project=project-website');
+    scope.value = '';
+    scope.dispatchEvent(new Event('change'));
+    expect(findRow('task-flight')).toBeDefined();
   });
 
   it('keeps a concurrently edited task when a stale checkbox is toggled', () => {

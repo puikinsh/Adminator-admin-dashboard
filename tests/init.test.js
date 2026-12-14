@@ -211,6 +211,8 @@ describe('init.js — initShellBehaviors', () => {
 
     it('auto-closes when a real nav-link inside the sidebar is clicked', () => {
       document.querySelector('[data-drawer-open]').click();
+      // Exercise drawer dismissal without asking jsdom to load a different page.
+      document.addEventListener('click', event => event.preventDefault(), { once: true });
       document.querySelector('.d-sidebar a[href="email.html"]').click();
       expect(document.body.classList.contains('has-drawer-open')).toBe(false);
     });

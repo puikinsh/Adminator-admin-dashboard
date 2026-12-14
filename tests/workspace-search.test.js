@@ -11,8 +11,10 @@ const links = query => searchWorkspace(query).map(result => result.href);
 describe('Workspace search', () => {
   it('groups matching profiles, conversations and mail, prioritizing an exact match', () => {
     const results = searchWorkspace('  sara   KIM');
-    expect(results.map(item => item.group)).toEqual(['Members', 'Chat', 'Mail', 'Mail']);
+    expect(results.map(item => item.group)).toEqual(['Members', 'Chat', 'Mail', 'Mail', 'Tasks']);
     expect(results[0]).toMatchObject({ label: 'Sara Kim', href: 'workspace.html#member-USR-1042' });
+    expect(results.at(-1)).toMatchObject({ label: 'Test mobile navigation', href: 'projects.html?project=project-website&task=task-navigation' });
+    expect(links('website redesign')[0]).toBe('projects.html?project=project-website');
     expect(links('usr-1042')).toEqual([results[0].href]);
     expect(links('Pricing sync')).toEqual(['calendar.html?event=pricing-sync', 'chat.html?thread=sara']);
     expect(links('q2 launch deck')).toEqual(['chat.html?thread=sara']);

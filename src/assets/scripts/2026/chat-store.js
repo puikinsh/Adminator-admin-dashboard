@@ -4,7 +4,8 @@ import { canMessageMember, memberThreadId } from './chat-members.js';
 export const CHAT_KEY = 'adminator-chat-v1:';
 
 function message(day, time, body, outgoing = false) {
-  return { at: `2026-04-${day}T${time}:00Z`, body, outgoing };
+  const id = `sample-202604${day}${time.replace(':', '')}`;
+  return { id, at: `2026-04-${day}T${time}:00Z`, body, outgoing };
 }
 
 const conversations = [

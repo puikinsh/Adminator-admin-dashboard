@@ -1,4 +1,5 @@
 import '../../styles/2026/_dashboard-tasks.scss';
+import { PROJECT_KEY, readProjects } from './project-records.js';
 import { TASK_KEY, readTasks, saveTask, taskAssigneeName } from './task-store.js';
 import { initTaskEditor } from './task-editor.js';
 import { readWorkspace, subscribeWorkspace } from './workspace-store.js';
@@ -60,6 +61,9 @@ export function initDashboardTasks() {
   const add = card.querySelector('[data-task-add]');
   const status = card.querySelector('[data-task-notice]');
   const summary = card.querySelector('[data-task-summary]');
+  const scope = card.querySelector('[data-task-project]');
+  const board = card.querySelector('[data-task-board]');
+  let projectId = history.state?.dashboardProject || '';
   let tasks = [];
 
   function restoreFocus(trigger) {
@@ -76,7 +80,17 @@ export function initDashboardTasks() {
 
   function render() {
     const focused = list.contains(document.activeElement) ? document.activeElement : null;
-    tasks = readTasks().sort((a, b) => Number(a.completed) - Number(b.completed) ||
+    scope.replaceChildren(new Option('Personal tasks', ''));
+    for (const item of readProjects()) scope.add(new Option(item.name, item.id));
+    scope.value = projectId;
+    if (scope.selectedIndex < 0) scope.selectedIndex = 0;
+    projectId = scope.value;
+    board.textContent = projectId ? 'Open board' : 'Projects';
+    board.href = projectId ? `projects.html?project=${projectId}` : 'projects.html';
+    if (projectId !== (history.state?.dashboardProject || '')) {
+      history.replaceState({ ...history.state, dashboardProject: projectId }, '');
+    }
+    tasks = readTasks().filter(task => (task.projectId || '') === projectId).sort((a, b) => Number(a.completed) - Number(b.completed) ||
       a.dueDate.localeCompare(b.dueDate) || a.title.localeCompare(b.title) || a.id.localeCompare(b.id));
     const members = readWorkspace().members;
     list.replaceChildren(...tasks.map(task => taskRow(task, members)));
@@ -96,12 +110,18 @@ export function initDashboardTasks() {
   }
 
   const open = initTaskEditor(card, task => {
+    if (task) projectId = task.projectId || '';
     render();
-    status.textContent = `Saved “${task.title}”.`;
+    status.textContent = task ? `Saved “${task.title}”.` : 'Task deleted.';
   }, restoreFocus);
   const controller = new AbortController();
   const options = { signal: controller.signal };
-  add.addEventListener('click', () => open(null, add), options);
+  scope.addEventListener('change', () => {
+    projectId = scope.value;
+    status.textContent = '';
+    render();
+  }, options);
+  add.addEventListener('click', () => open(null, add, undefined, { projectId }), options);
 
   list.addEventListener('click', event => {
     const link = event.target.closest('[data-task-control="calendar"]');
@@ -131,7 +151,7 @@ export function initDashboardTasks() {
 
   const unsubscribe = subscribeWorkspace(render);
   window.addEventListener('storage', event => {
-    if (event.key?.startsWith(TASK_KEY)) render();
+    if (event.key?.startsWith(TASK_KEY) || event.key?.startsWith(PROJECT_KEY)) render();
     // subscribeWorkspace also refreshes this list when storage is cleared.
   }, options);
   window.addEventListener('pageshow', event => {

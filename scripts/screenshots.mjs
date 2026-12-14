@@ -33,6 +33,8 @@ const SHOTS = [
   { slug: 'dashboard-dark',  path: '/index.html',     viewport: { width: 1440, height: 900 }, dark: true },
   { slug: 'usage',           path: '/usage.html',       viewport: { width: 1920, height: 1000 } },
   { slug: 'automations',     path: '/automations.html', viewport: { width: 1440, height: 900 }, dark: true },
+  { slug: 'projects',       path: '/projects.html', viewport: { width: 1440, height: 980 } },
+  { slug: 'timeline',       path: '/projects.html?view=timeline', viewport: { width: 1440, height: 1030 }, dark: true },
   { slug: 'workspace',       path: '/workspace.html', viewport: { width: 1440, height: 900 } },
   { slug: 'email',           path: '/email.html?thread=dependencies', viewport: { width: 1440, height: 900 } },
   { slug: 'compose-mobile', path: '/compose.html?reply=dependencies', viewport: { width: 390, height: 844 }, dark: true },
@@ -171,6 +173,9 @@ async function capture(browser, shot) {
   }
   if (shot.slug === 'chat-mobile') {
     await page.locator('[data-chat-page][data-ready="true"]').waitFor();
+  }
+  if (shot.slug === 'projects' || shot.slug === 'timeline') {
+    await page.locator('[data-projects-page][data-ready="true"]').waitFor();
   }
   if (shot.slug === 'calendar') {
     await page.locator('[data-calendar-page][data-ready="true"]').waitFor();

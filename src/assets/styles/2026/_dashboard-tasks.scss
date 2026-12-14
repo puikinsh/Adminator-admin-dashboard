@@ -6,6 +6,9 @@
 
   .card-head { align-items: flex-start; }
   .card-action { min-height: 36px; }
+  .dashboard-task-scope { display: flex; align-items: center; gap: 12px; justify-content: space-between; }
+  .dashboard-task-scope .input { min-width: 0; max-width: 230px; }
+  .dashboard-task-scope a { flex: none; }
   .dashboard-task-summary, .dashboard-task-member, .dashboard-task-notice { color: var(--t-muted); font-size: 12px; }
   .dashboard-task-summary { display: block; margin-top: 4px; }
   .todo-item { grid-template-columns: 30px minmax(0, 1fr) auto; gap: 8px; padding: 8px 0; }

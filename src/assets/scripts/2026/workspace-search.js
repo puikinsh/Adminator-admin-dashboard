@@ -3,6 +3,7 @@ import { CATEGORIES, readEvents } from './calendar-store.js';
 import { chatHref } from './chat-members.js';
 import { readChats } from './chat-store.js';
 import { readMail } from './mail-store.js';
+import { readProjects, STAGES } from './project-records.js';
 import { CHANNELS, formatMoney, getReport } from './sales-data.mjs';
 import { readTasks, taskAssigneeName } from './task-store.js';
 import { readWorkspace } from './workspace-store.js';
@@ -88,10 +89,17 @@ export function searchWorkspace(query) {
       }),
     });
   }
+  const projects = new Map(readProjects().map(item => [item.id, item.name]));
+  for (const [id, label] of projects) {
+    add('Projects', { label, detail: 'Project board', href: `projects.html?project=${id}` });
+  }
   for (const task of readTasks()) {
+    const project = projects.get(task.projectId);
+    const status = project ? `${project} · ${STAGES[task.stage]}` : task.completed ? 'Completed' : 'Due';
     add('Tasks', {
-      label: task.title, detail: `${task.completed ? 'Completed' : 'Due'} · ${task.dueDate} · ${taskAssigneeName(task.assigneeId, members)}`,
-      href: `calendar.html?task=${task.id}`,
+      label: task.title, detail: `${status} · ${task.dueDate} · ${taskAssigneeName(task.assigneeId, members)}`,
+      keywords: task.milestone ? 'milestone' : '',
+      href: project ? `projects.html?project=${task.projectId}&task=${task.id}` : `calendar.html?task=${task.id}`,
     });
   }
   for (const event of readEvents()) {

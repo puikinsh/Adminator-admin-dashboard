@@ -51,9 +51,9 @@ function mountEditor() {
   const dialog = document.querySelector('[data-calendar-editor]');
   dialog.showModal = () => { dialog.open = true; };
   dialog.close = () => { dialog.open = false; dialog.dispatchEvent(new Event('close')); };
-  const form = dialog.querySelector('form');
   const saved = vi.fn();
   const open = initEventEditor(dialog, saved, vi.fn());
+  const form = dialog.querySelector('form');
   return { dialog, open, saved, field: name => form.elements.namedItem(name),
     find: name => dialog.querySelector(`[data-calendar-${name}]`),
     submit: () => form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true })) };
@@ -99,6 +99,29 @@ describe('calendar editor', () => {
     expect(copy.id).not.toBe(source.id);
     expect(readEvents()).toContainEqual(source);
     expect(readEvents()).toContainEqual(copy);
+  });
+
+  it('preserves the source message on edit, rejects duplicates and lets a separate copy stand alone', () => {
+    const { open, saved, field, find, submit } = mountEditor();
+    const source = { kind: 'mail', threadId: 'launch', messageId: 'sample-launch' };
+    const event = { ...meeting, source };
+    writeEvent(null, event);
+    expect(() => writeEvent(null, { ...event, id: 'later' })).toThrow(/already exists/);
+    open(event, null, null);
+    expect(find('source').getAttribute('href')).toBe('email.html?thread=launch&message=sample-launch');
+    field('title').value = 'Revised meeting';
+    submit();
+    const [revised] = saved.mock.calls[0];
+    expect(revised).toMatchObject({ title: 'Revised meeting', source });
+    open(revised, null, null);
+    find('duplicate').click();
+    submit();
+    const [copy] = saved.mock.calls[1];
+    expect(copy.source).toBeUndefined();
+    open(copy, null, null);
+    expect(find('source').hidden).toBe(true);
+    expect(find('source').hasAttribute('href')).toBe(false);
+    expect(readEvents().filter(item => item.source)).toEqual([revised]);
   });
 
   it('keeps an event when deletion is cancelled and persists an explicit confirmation', () => {

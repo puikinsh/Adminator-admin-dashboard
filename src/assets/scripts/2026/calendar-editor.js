@@ -1,3 +1,5 @@
+import '../../styles/2026/_calendar-editor.scss';
+import { sourceHref } from './message-source.js';
 import { downloadCalendarEvent } from './calendar-export.js';
 import { CATEGORIES, localDate, shiftDay, writeEvent } from './calendar-store.js';
 
@@ -6,12 +8,47 @@ function newEventId() {
 }
 
 export function initEventEditor(dialog, onSaved, onReturn) {
+  dialog.innerHTML = `
+    <form>
+      <h2 id="cal-editor-title">New event</h2>
+      <div class="cal-event-tools" data-calendar-tools hidden>
+        <a class="btn btn--ghost" data-calendar-source hidden></a>
+        <button type="button" class="btn btn--ghost" data-calendar-duplicate>Duplicate event</button>
+        <button type="button" class="btn btn--ghost" data-calendar-export>Download saved .ics</button>
+      </div>
+      <div class="cal-edit-fields">
+        <label>Title<input class="input" name="title" maxlength="160" required autocomplete="off"></label>
+        <label>Calendar<select class="input" name="category"></select></label>
+        <label class="cal-check"><input type="checkbox" name="allDay">All day</label>
+        <div class="cal-edit-pair">
+          <label>Start date<input class="input" type="date" name="startDate" required></label>
+          <label>End date<input class="input" type="date" name="endDate" required></label>
+        </div>
+        <div class="cal-edit-pair" data-calendar-times>
+          <label>Start time<input class="input" type="time" name="startTime"></label>
+          <label>End time<input class="input" type="time" name="endTime"></label>
+        </div>
+      </div>
+      <p class="cal-form-error" role="alert" data-calendar-error></p>
+      <div class="cal-editor-actions">
+        <button type="button" class="btn btn--ghost cal-delete" data-calendar-delete hidden>Delete event</button>
+        <button type="button" class="btn btn--ghost" data-calendar-cancel>Cancel</button>
+        <button type="submit" class="btn btn--primary">Save event</button>
+      </div>
+      <div class="cal-confirm" data-calendar-confirm hidden>
+        <p data-calendar-confirm-label></p>
+        <button type="button" class="btn btn--ghost" data-calendar-keep>Keep event</button>
+        <button type="button" class="btn btn--primary" data-calendar-remove>Confirm delete</button>
+      </div>
+    </form>`;
   const form = dialog.querySelector('form');
   const field = name => form.elements.namedItem(name);
   const find = name => dialog.querySelector(`[data-calendar-${name}]`);
   const heading = dialog.querySelector('h2');
   const error = find('error');
   const confirm = find('confirm');
+  const backlink = find('source');
+  let messageSource;
   let original;
   let id;
   let trigger;
@@ -41,7 +78,15 @@ export function initEventEditor(dialog, onSaved, onReturn) {
     trigger = source;
     id = event?.id || newEventId();
     const data = event || defaults;
-    field('title').value = event?.title || '';
+    messageSource = data.source;
+    backlink.hidden = !event || !messageSource;
+    if (!backlink.hidden) {
+      backlink.href = sourceHref(messageSource);
+      backlink.textContent = messageSource.kind === 'mail' ? 'View original email' : 'View original chat';
+    } else {
+      backlink.removeAttribute('href');
+    }
+    field('title').value = data.title || '';
     field('category').value = data.category;
     field('allDay').checked = data.allDay;
     field('startDate').value = data.start.slice(0, 10);
@@ -70,6 +115,7 @@ export function initEventEditor(dialog, onSaved, onReturn) {
   find('duplicate').addEventListener('click', () => {
     if (!original) return;
     original = null;
+    messageSource = undefined;
     id = newEventId();
     heading.textContent = 'New event';
     const title = field('title');
@@ -89,11 +135,11 @@ export function initEventEditor(dialog, onSaved, onReturn) {
   });
   form.addEventListener('submit', event => {
     event.preventDefault();
-    if (!confirm.hidden) return;
+    if (!dialog.open || !confirm.hidden) return;
     const allDay = field('allDay').checked;
     const start = field('startDate').value;
     const end = field('endDate').value;
-    save({ id, title: field('title').value.trim(), category: field('category').value, allDay,
+    save({ id, ...(messageSource && { source: messageSource }), title: field('title').value.trim(), category: field('category').value, allDay,
       start: allDay ? start : `${start}T${field('startTime').value}`,
       end: allDay ? shiftDay(end, 1) : `${end}T${field('endTime').value}` });
   });

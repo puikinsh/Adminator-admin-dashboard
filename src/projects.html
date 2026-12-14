@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Inter+Tight:wght@500;600;700&amp;family=JetBrains+Mono:wght@400;500&amp;display=swap">
+    <title>Projects · Adminator</title>
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('dash26-theme');
+          var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          document.documentElement.setAttribute('data-theme', saved === 'dark' || saved === 'light' ? saved : (prefersDark ? 'dark' : 'light'));
+        } catch (e) {
+          document.documentElement.setAttribute('data-theme', 'light');
+        }
+      })();
+    </script>
+  </head>
+  <body data-active="projects" data-crumbs="Operations | Projects">
+    <div class="shell">
+      <div data-shell-sidebar></div>
+      <div class="main">
+        <div data-shell-topbar></div>
+        <main class="content" data-projects-page>
+          <header class="hero project-hero">
+            <div class="hero-text">
+              <div class="project-heading">
+                <h1 class="hero-title" aria-labelledby="project-name">
+                  <span id="project-name" data-project-name>Projects</span>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+                  <select data-project-picker aria-label="Switch project"></select>
+                </h1>
+                <button type="button" class="project-icon" aria-label="Edit project" title="Edit project" data-project-rename>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16 12-12a2.8 2.8 0 0 1 4 4L8 20l-5 1zM14 6l4 4"/></svg>
+                </button>
+              </div>
+              <div class="project-summary">
+                <progress data-project-progress aria-label="Project completion" value="0" max="1"></progress>
+                <span data-project-count></span>
+                <button type="button" data-project-next hidden>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4c5-5 9 4 15 0v11c-6 4-10-5-15 0"/></svg>
+                  <span></span>
+                </button>
+              </div>
+            </div>
+            <div class="hero-actions">
+              <button type="button" class="btn btn--ghost" data-project-new>New project</button>
+              <button type="button" class="btn btn--primary" data-project-add>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add task
+              </button>
+            </div>
+          </header>
+          <div class="project-toolbar">
+            <div class="project-views" role="group" aria-label="Project view">
+              <button type="button" data-project-view="board" aria-pressed="true">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="7" height="16" rx="1"/><rect x="14" y="4" width="7" height="10" rx="1"/></svg>
+                Board
+              </button>
+              <button type="button" data-project-view="timeline" aria-pressed="false">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h10m-5 7h12M4 19h8" stroke-width="3"/></svg>
+                Timeline
+              </button>
+              <a data-project-calendar href="calendar.html">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18"/></svg>
+                Calendar
+              </a>
+            </div>
+            <div class="project-filters">
+              <label class="project-search">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></svg>
+                <input type="search" class="input" placeholder="Search tasks" aria-label="Search tasks" data-project-search>
+              </label>
+              <select class="input" aria-label="Filter by assignee" data-project-assignee></select>
+              <button class="btn btn--ghost" type="button" aria-pressed="false" data-project-milestones>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 21 12 12 21 3 12z"/></svg>Milestones
+              </button>
+            </div>
+          </div>
+          <p role="status" class="project-notice" data-project-notice></p>
+          <div data-project-results></div>
+          <noscript>Enable JavaScript to manage projects.</noscript>
+          <dialog class="project-editor" aria-labelledby="project-editor-heading">
+            <form>
+              <h2 id="project-editor-heading">New project</h2>
+              <label class="field"><span class="field-label">Project name</span>
+                <input class="input" name="name" maxlength="80" autocomplete="off" required>
+              </label>
+              <p role="alert"></p>
+              <footer>
+                <button type="button" class="btn btn--ghost" data-project-remove hidden>Delete project</button>
+                <button type="button" class="btn btn--ghost" data-project-cancel>Cancel</button>
+                <button type="submit" class="btn btn--primary">Create project</button>
+              </footer>
+              <div data-project-confirm hidden>
+                <p></p>
+                <footer>
+                  <button type="button" class="btn btn--ghost" data-project-keep>Keep project</button>
+                  <button type="button" class="btn btn--primary" data-project-delete>Confirm delete</button>
+                </footer>
+              </div>
+            </form>
+          </dialog>
+        </main>
+        <div data-shell-footer></div>
+      </div>
+    </div>
+  </body>
+</html>

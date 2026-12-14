@@ -36,6 +36,19 @@ describe('calendar tasks', () => {
     expect(localStorage.getItem(CALENDAR_KEY + deadline.id)).toBeNull();
   });
 
+  it('shifts the whole project range across a year boundary and preserves single-day milestones', () => {
+    const schedule = readSchedule();
+    const card = schedule.find(entry => entry.task?.id === 'task-navigation');
+    moveCalendarEntry(card, drag(card.task, '2027-01-03'));
+    expect(readTasks().find(task => task.id === card.task.id)).toMatchObject({
+      startDate: '2026-12-30', dueDate: '2027-01-03', stage: 'todo', assigneeId: 'USR-1042',
+    });
+    const checkpoint = schedule.find(entry => entry.task?.milestone);
+    moveCalendarEntry(checkpoint, drag(checkpoint.task, '2026-11-28'));
+    expect(readTasks().find(task => task.id === checkpoint.task.id))
+      .toMatchObject({ startDate: '2026-11-28', dueDate: '2026-11-28', milestone: true });
+  });
+
   it('refuses a stale drag when the dashboard changed the task mid-gesture', () => {
     const [previous] = readTasks();
     const latest = saveTask(previous, { ...previous, completed: !previous.completed });

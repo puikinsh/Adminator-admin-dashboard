@@ -70,6 +70,12 @@ function initWorkspaceFeatures() {
       .then(({ initWorkspace }) => initWorkspace())
       .catch(() => showLoadError(workspace));
   }
+  const projects = document.querySelector('[data-projects-page]');
+  if (projects) {
+    import(/* webpackChunkName: "projects" */ './projects.js')
+      .then(({ initProjects }) => initProjects())
+      .catch(() => showLoadError(projects));
+  }
   const usage = document.querySelector('[data-usage-page]');
   if (usage) {
     import(/* webpackChunkName: "ai-usage" */ './usage.js')
