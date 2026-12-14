@@ -67,6 +67,21 @@ describe('Sales report', () => {
     expect(detail.hidden).toBe(true);
   });
 
+  it('reveals and focuses a linked order, then drops its link on close', () => {
+    mount('?period=prior&order=ORD-10522');
+    const order = find('order');
+    expect(order.dataset.salesOrder).toBe('ORD-10522');
+    expect(order.getAttribute('aria-expanded')).toBe('true');
+    expect(document.activeElement).toBe(order);
+    expect(document.getElementById(order.getAttribute('aria-controls')).hidden).toBe(false);
+    order.click();
+    expect(location.search).toBe('?period=prior');
+    mount('?order=ORD-10522');
+    expect(document.querySelector('[data-sales-order][aria-expanded=true]')).toBeNull();
+    mount('?order=%22%5D');
+    expect(document.querySelector('[data-sales-order][aria-expanded=true]')).toBeNull();
+  });
+
   it('displays the empty selection and keeps the full chart available', () => {
     mount('?channel=partner&day=2026-12-06');
     expect(find('rows').textContent).toContain('No orders match this view.');

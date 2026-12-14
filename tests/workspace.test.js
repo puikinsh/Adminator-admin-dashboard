@@ -61,6 +61,19 @@ describe('Workspace page', () => {
     expect(document.activeElement.hash).toBe('#members');
   });
 
+  it('opens linked profiles off the first page and returns to the members tab on close', () => {
+    mount('#member-USR-1028');
+    expect(find('dialog').open).toBe(true);
+    expect(find('dialog').textContent).toContain('Tom Park');
+    find('dialog [data-close]').click();
+    expect(window.location.hash).toBe('#members');
+    navigate('#member-USR-1042');
+    expect(find('dialog').textContent).toContain('Sara Kim');
+    navigate('#member-USR-999');
+    expect(find('dialog').open).toBe(false);
+    expect(visiblePanel()).toBe('members');
+  });
+
   it('saves the name and role, including after reload, and uses the new role when inviting', () => {
     mount('#settings');
     find('#ws-name').value = '  Finch Studio ';

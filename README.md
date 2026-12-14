@@ -262,7 +262,7 @@ Dashboard pages share a sidebar, topbar, footer, and theme. Authentication and e
 
 | Page              | Description                                                          |
 | ----------------- | -------------------------------------------------------------------- |
-| Dashboard         | KPIs, charts, regional stats, assigned tasks, and weather     |
+| Dashboard         | Named layouts with nine widgets including KPIs, tasks, AI spending and unread mail |
 | Sales report      | Compare weekly revenue, explore orders by day and channel, save a view, export filtered CSV |
 | AI sales analyst  | Ask about a report from its chart or the full-page analyst and open the contributing orders |
 | Email             | Responsive thread reader with search, drafts, Sent, and archive    |
@@ -314,9 +314,17 @@ On **Google Maps**, pick an office to see its address, get directions, or load i
 
 On **Vector Maps**, filter the sample sessions by region or select a city from the map or the ranked list. **Export SVG** downloads the current map. Use **View office** and **View city sessions** to move between the two pages for any of the five sample offices.
 
-### Dashboard widgets and pinned pages
+### Dashboard layouts
+
+Choose [**Customize**](screenshots/adminator-2026-dashboard-layout.png) on the dashboard to rearrange widgets with the drag handles or arrow buttons. Set a widget to **Full** to fill a row. Two adjacent **Half** widgets share a row on wide screens. On a phone, the same widgets stack in order. Remove widgets with the minus button or add them back from **Add widgets**. The optional **AI spending** and **Unread mail** widgets use the same local data as the usage report and Inbox.
+
+**Save layout** updates the current arrangement. To keep the original, check **Save as new layout**, enter a unique name and save. Switch layouts beside the date. **Restore defaults** resets the widgets in the editor and takes effect when you save. You can delete a layout when you have more than one. Layouts and the current selection are stored in this browser.
 
 Under **Site visits**, select a region to open its cities in Vector Maps. Change the **Reporting month** in **Monthly stats** to compare revenue with the previous year and see the year-to-date total. The sample Rīga forecast has a **Temperature unit** selector that remembers your choice across reloads.
+
+### Workspace search and pinned pages
+
+Use the [topbar Search button](screenshots/adminator-2026-workspace-search.png), **⌘K**, **Ctrl+K**, or **/** outside an input. Start typing to find pages and actions. Two or more characters also search workspace members, chat messages, mail, calendar events, tasks, and current or prior week sales orders. Try `ORD-10522` to open an expanded order, `Sara Kim` for several kinds of results, or `Customize dashboard` to edit your layout from another page. Choose a result with the arrow keys and Enter or tap it directly. Escape returns to the previous control. Record results are limited to four per group and exclude drafts. Searches run locally.
 
 Open Search from a dashboard page and choose **Pin this page**. Your pinned pages appear first when the search field is empty. Return to a pinned page and choose **Unpin this page** to remove it. Pins are saved in this browser.
 

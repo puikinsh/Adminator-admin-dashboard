@@ -2,6 +2,9 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { initPalette, open, close, isOpen } from '../src/assets/scripts/2026/palette.js';
 import { initShellBehaviors } from '../src/assets/scripts/2026/init.js';
 
+const searchWorkspace = vi.hoisted(() => vi.fn());
+vi.mock('../src/assets/scripts/2026/workspace-search.js', () => ({ searchWorkspace }));
+
 describe('palette.js', () => {
   beforeEach(() => {
     document.body.innerHTML = `
@@ -192,20 +195,104 @@ describe('palette.js', () => {
       expect(text).toContain('email');
     });
 
-    it('shows "No results" when nothing matches', () => {
-      open();
-      const input = document.querySelector('.palette-input');
-      input.value = 'zzzzznotinthemenu';
-      input.dispatchEvent(new Event('input'));
-      expect(document.querySelector('.palette-empty')).toBeTruthy();
-    });
-
     it('case-insensitive matching', () => {
       open();
       const input = document.querySelector('.palette-input');
       input.value = 'EMAIL';
       input.dispatchEvent(new Event('input'));
       expect(document.querySelectorAll('.palette-result').length).toBeGreaterThan(0);
+    });
+  });
+
+  describe('workspace results', () => {
+    const field = () => document.querySelector('.palette-input');
+    const list = () => document.querySelector('#palette-results');
+    const fill = value => {
+      field().value = value;
+      field().dispatchEvent(new Event('input'));
+    };
+    const settle = async () => {
+      await vi.advanceTimersByTimeAsync(150);
+      await vi.dynamicImportSettled();
+    };
+    const person = { group: 'Members', label: 'Sara Kim', detail: 'Engineering', href: 'workspace.html#member-USR-1042' };
+    const chat = { group: 'Chat', label: 'Sara Kim', detail: 'Q2 launch deck', href: 'chat.html?thread=sara' };
+
+    beforeEach(() => {
+      vi.useFakeTimers();
+      searchWorkspace.mockReset().mockReturnValue([person, chat]);
+      open();
+    });
+    afterEach(() => { vi.useRealTimers(); });
+
+    it('waits for two characters, coalesces rapid input and cancels dismissed queries', async () => {
+      fill(' s ');
+      await settle();
+      expect(searchWorkspace).not.toHaveBeenCalled();
+      fill('sa');
+      fill('  Sara Kim  ');
+      expect(list().getAttribute('aria-busy')).toBe('true');
+      await settle();
+      expect(searchWorkspace).toHaveBeenCalledExactlyOnceWith('Sara Kim');
+      expect(list().getAttribute('aria-busy')).toBe('false');
+      expect(list().querySelector('[data-group="Members"] .palette-result-detail').textContent).toBe('Engineering');
+      fill('something new');
+      close();
+      open();
+      await settle();
+      expect(searchWorkspace).toHaveBeenCalledTimes(1);
+      expect(list().querySelector('[data-group]')).toBeNull();
+    });
+
+    it('renders names and snippets as plain text and navigates records like pages', async () => {
+      searchWorkspace.mockReturnValueOnce([person, { ...chat, label: '<em>Sara</em>', detail: '<img src=x>' }]);
+      fill('Sara Kim');
+      await settle();
+      expect(list().querySelector('em, img')).toBeNull();
+      expect(list().querySelector('[data-group="Chat"]').textContent).toContain('<img src=x>');
+      const row = list().querySelector('[data-group="Chat"]');
+      field().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
+      expect(row.getAttribute('aria-selected')).toBe('true');
+      expect(field().getAttribute('aria-activedescendant')).toBe(row.id);
+      expect(list().querySelectorAll('[aria-selected="true"]')).toHaveLength(1);
+    });
+
+    it('preserves the current record and scroll position across updates in another tab', async () => {
+      fill('Sara Kim');
+      await settle();
+      field().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
+      list().scrollTop = 64;
+      searchWorkspace.mockReturnValueOnce([{ ...chat, detail: 'New message' }, person]);
+      window.dispatchEvent(new StorageEvent('storage', { key: 'adminator-chat-v1:sara' }));
+      await settle();
+      expect(list().scrollTop).toBe(64);
+      expect(list().querySelector('[aria-selected="true"]').textContent).toContain('New message');
+    });
+
+    it('retains keyboard selection while results are arriving and keeps page actions on errors', async () => {
+      fill('map');
+      field().dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
+      await settle();
+      expect(list().querySelector('[aria-selected="true"]').textContent).toContain('Vector Map');
+      searchWorkspace.mockImplementationOnce(() => { throw new Error('Offline'); });
+      fill('toggle theme');
+      await settle();
+      expect(document.querySelector('.palette-status').textContent).toContain('unavailable');
+      expect(list().querySelector('.palette-result-label').textContent).toContain('Toggle theme');
+      fill('Sara Kim');
+      await settle();
+      expect(document.querySelector('.palette-status').textContent).toBe('');
+      expect(list().querySelector('[data-group="Members"]')).toBeTruthy();
+    });
+
+    it('clears the active descendant if the query has no matches', async () => {
+      searchWorkspace.mockReturnValueOnce([]);
+      fill('no matching records');
+      await settle();
+      expect(document.querySelector('.palette-empty').textContent).toBe('No results');
+      expect(field().hasAttribute('aria-activedescendant')).toBe(false);
+      field().dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+      expect(isOpen()).toBe(true);
     });
   });
 

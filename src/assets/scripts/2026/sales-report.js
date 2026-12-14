@@ -139,6 +139,17 @@ export function initSalesReport() {
     find('export').disabled = !report.rows.length;
   }
 
+  function revealLinkedOrder() {
+    const id = new URLSearchParams(location.search).get('order');
+    if (!id) return;
+    const button = [...find('rows').querySelectorAll('[data-sales-order]')].find(row => row.dataset.salesOrder === id);
+    if (!button) return;
+    button.setAttribute('aria-expanded', 'true');
+    document.getElementById(button.getAttribute('aria-controls')).hidden = false;
+    button.focus({ preventScroll: true });
+    button.scrollIntoView?.({ block: 'center', inline: 'nearest' });
+  }
+
   function update(next) {
     filters = normalizeFilters(next);
     const url = salesUrl('sales.html', filters) + location.hash;
@@ -165,6 +176,11 @@ export function initSalesReport() {
     const detail = document.getElementById(button.getAttribute('aria-controls'));
     detail.hidden = !detail.hidden;
     button.setAttribute('aria-expanded', String(!detail.hidden));
+    const url = new URL(location.href);
+    if (detail.hidden && url.searchParams.get('order') === button.dataset.salesOrder) {
+      url.searchParams.delete('order');
+      history.replaceState(history.state, '', url);
+    }
   });
   find('save').addEventListener('click', () => {
     try {
@@ -182,7 +198,9 @@ export function initSalesReport() {
   window.addEventListener('popstate', () => {
     filters = normalizeFilters(new URLSearchParams(location.search));
     render();
+    revealLinkedOrder();
   });
   render();
+  revealLinkedOrder();
   root.dataset.ready = 'true';
 }

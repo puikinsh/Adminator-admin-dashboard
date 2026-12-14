@@ -1,8 +1,8 @@
 /**
  * Command palette (⌘K / Ctrl+K).
  *
- * Builds a searchable modal of every NAV item plus a few global actions
- * (toggle theme, view docs/repo). Opens via:
+ * Pages and actions are available immediately. Workspace records are loaded
+ * after the user enters two characters. Opens via:
  *   - Click on any [data-palette-open] element (the topbar .cmd button)
  *   - Cmd/Ctrl + K keyboard shortcut, anywhere on the page
  *   - "/" keypress when no input is focused
@@ -27,10 +27,12 @@ const PANEL_HTML = `
         <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/>
         <path d="m21 21-4.3-4.3" fill="none" stroke="currentColor" stroke-width="2"/>
       </svg>
-      <input class="palette-input" type="text" placeholder="Search pages, actions…" role="combobox" aria-label="Search pages and actions" aria-expanded="true" aria-controls="palette-results" autocomplete="off" spellcheck="false">
+      <input class="palette-input" type="search" placeholder="Search workspace" enterkeyhint="go" role="combobox" aria-label="Search workspace" aria-autocomplete="list" aria-describedby="palette-scope" aria-expanded="true" aria-controls="palette-results" autocomplete="off" spellcheck="false">
       <button type="button" class="palette-esc" aria-label="Close search">esc</button>
     </div>
+    <p id="palette-scope" class="palette-scope">Pages, actions, orders, mail, chat, members, tasks and events</p>
     <div id="palette-results" class="palette-results" role="listbox" aria-label="Search results"></div>
+    <p class="palette-empty" role="status"></p>
     <p class="palette-status" role="status"></p>
     <div class="palette-foot">
       <button class="palette-pin" type="button" hidden>Pin this page</button>
@@ -51,6 +53,10 @@ let cursor = 0;
 let returnFocus;
 let pinButton;
 let currentPage;
+let searchTimer;
+let searchVersion = 0;
+let submitWhenReady = false;
+const groupIcons = { Orders: 'sales', Mail: 'email', Chat: 'chat', Members: 'workspace', Events: 'calendar' };
 const pinPrefix = 'adminator-palette-pin:';
 const pins = new Set();
 
@@ -118,6 +124,13 @@ function buildItems() {
 
   // Static actions
   items.push({
+    kind: 'link',
+    label: 'Customize dashboard',
+    section: 'Action',
+    href: 'index.html#customize',
+    icon: '<path d="M3 7h3m4 0h11M3 17h11m4 0h3"/><circle cx="8" cy="7" r="2.5"/><circle cx="16" cy="17" r="2.5"/>',
+  });
+  items.push({
     kind: 'action',
     label: 'Toggle theme (light / dark)',
     section: 'Action',
@@ -157,30 +170,97 @@ function score(item, query) {
   return 0;
 }
 
-function renderResults() {
-  resultsEl.innerHTML = filtered.length === 0
-    ? '<div class="palette-empty">No results</div>'
-    : filtered.map((item, i) => `
-      <div class="palette-result${i === cursor ? ' is-selected' : ''}" role="option" id="palette-option-${i}" data-index="${i}" aria-selected="${i === cursor}">
-        <span class="palette-result-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">${item.icon || ''}</svg></span>
-        <span class="palette-result-label">${item.label}</span>
-        <span class="palette-result-section">${pins.has(item.key) ? 'Pinned' : item.section}</span>
-      </div>
-    `).join('');
-  if (filtered[cursor]) input.setAttribute('aria-activedescendant', `palette-option-${cursor}`);
-  else input.removeAttribute('aria-activedescendant');
+function renderRow(item, index) {
+  const row = document.createElement('div');
+  row.className = 'palette-result';
+  row.id = `palette-option-${index}`;
+  row.dataset.index = index;
+  row.setAttribute('role', 'option');
+  row.setAttribute('aria-selected', 'false');
+
+  // Icons come only from the static manifest. Names and snippets can be
+  // written by the user, so keep them out of the HTML template.
+  let icon = item.icon;
+  if (item.group) {
+    row.dataset.group = item.group;
+    icon = allItems.find(page => page.key === groupIcons[item.group])?.icon;
+    if (item.group === 'Tasks') icon = '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="m7 12 3 3 7-7"/>';
+  }
+  row.innerHTML = `
+    <span class="palette-result-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">${icon}</svg></span>
+    <span class="palette-result-copy"><span class="palette-result-label"></span></span>
+    <span class="palette-result-section"></span>`;
+  row.querySelector('.palette-result-label').textContent = item.label;
+  row.querySelector('.palette-result-section').textContent = pins.has(item.key) ? 'Pinned' : item.group || item.section;
+  if (item.detail) {
+    const detail = document.createElement('span');
+    detail.className = 'palette-result-detail';
+    detail.textContent = item.detail;
+    row.querySelector('.palette-result-copy').append(detail);
+  }
+  return row;
 }
 
-function update(query) {
-  filtered = allItems
-    .map((item) => ({ item, s: score(item, query) }))
-    .filter((x) => x.s > 0)
+function selectRow(index) {
+  const previous = resultsEl.children[cursor];
+  previous?.classList.remove('is-selected');
+  previous?.setAttribute('aria-selected', 'false');
+  cursor = Math.max(0, Math.min(index, filtered.length - 1));
+  const row = resultsEl.children[cursor];
+  if (!row) {
+    input.removeAttribute('aria-activedescendant');
+    return;
+  }
+  row.classList.add('is-selected');
+  row.setAttribute('aria-selected', 'true');
+  input.setAttribute('aria-activedescendant', row.id);
+}
+
+function renderResults(items, { busy = false, preserve = false, error = '' } = {}) {
+  const selected = preserve && filtered[cursor];
+  const scroll = preserve ? resultsEl.scrollTop : 0;
+  filtered = items;
+  resultsEl.replaceChildren(...items.map(renderRow));
+  resultsEl.setAttribute('aria-busy', String(busy));
+  resultsEl.hidden = !items.length;
+  input.setAttribute('aria-expanded', String(Boolean(items.length)));
+  selectRow(selected ? items.findIndex(item => item.href === selected.href) : 0);
+  resultsEl.scrollTop = scroll;
+  const empty = modal.querySelector('.palette-empty');
+  empty.textContent = items.length ? '' : error || (busy ? 'Searching workspace…' : 'No results');
+  if (error && items.length) modal.querySelector('.palette-status').textContent = error;
+}
+
+function update(rawQuery, refresh = false) {
+  clearTimeout(searchTimer);
+  const version = ++searchVersion;
+  submitWhenReady = false;
+  const query = rawQuery.trim();
+  const searchRecords = /\S.*\S/.test(query);
+  modal.querySelector('.palette-scope').hidden = Boolean(query);
+  modal.querySelector('.palette-status').textContent = '';
+  const pages = allItems
+    .map(item => ({ item, s: score(item, query) }))
+    .filter(x => x.s > 0)
     .sort((a, b) => b.s - a.s || Number(pins.has(b.item.key)) - Number(pins.has(a.item.key)))
-    .slice(0, 12)
-    .map((x) => x.item);
-  cursor = 0;
-  resultsEl.scrollTop = 0;
-  renderResults();
+    .map(x => x.item);
+
+  if (!refresh || !searchRecords) renderResults(pages, { busy: searchRecords });
+  if (!searchRecords) return;
+  // Do not block page shortcuts while the search chunk is in flight.
+  // Ignore responses for an earlier query or a dismissed palette.
+  searchTimer = setTimeout(async () => {
+    try {
+      const { searchWorkspace } = await import(/* webpackChunkName: "workspace-search" */ './workspace-search.js');
+      if (version !== searchVersion) return;
+      const records = searchWorkspace(query);
+      renderResults([...pages, ...records], { preserve: true });
+    } catch {
+      if (version !== searchVersion) return;
+      renderResults(pages, { preserve: true, error: 'Workspace search unavailable. Try typing again.' });
+    }
+    if (submitWhenReady && document.activeElement === input) activate(filtered[cursor]);
+  }, 100);
 }
 
 function activate(item) {
@@ -216,6 +296,7 @@ function ensureMounted() {
   pinButton.addEventListener('click', toggleCurrentPin);
   modal.querySelector('.palette-esc').addEventListener('click', close);
   modal.addEventListener('keydown', event => {
+    if (event.isComposing) return;
     if (event.key === 'Escape') {
       event.preventDefault();
       close();
@@ -235,33 +316,23 @@ function ensureMounted() {
     if (e.target === backdrop) close();
   });
   input.addEventListener('input', () => update(input.value));
-  input.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowDown') {
+  input.addEventListener('keydown', e => {
+    if (e.isComposing) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
       e.preventDefault();
-      cursor = Math.min(cursor + 1, filtered.length - 1);
-      renderResults();
-      scrollCursorIntoView();
-    } else if (e.key === 'ArrowUp') {
-      e.preventDefault();
-      cursor = Math.max(cursor - 1, 0);
-      renderResults();
-      scrollCursorIntoView();
+      selectRow(cursor + (e.key === 'ArrowDown' ? 1 : -1));
+      resultsEl.children[cursor]?.scrollIntoView?.({ block: 'nearest' });
     } else if (e.key === 'Enter') {
       e.preventDefault();
-      activate(filtered[cursor]);
+      if (filtered[cursor]) activate(filtered[cursor]);
+      else submitWhenReady = resultsEl.getAttribute('aria-busy') === 'true';
     }
   });
+  input.addEventListener('blur', () => { submitWhenReady = false; });
   resultsEl.addEventListener('click', (e) => {
     const row = e.target.closest('.palette-result');
     if (row) activate(filtered[Number(row.getAttribute('data-index'))]);
   });
-}
-
-function scrollCursorIntoView() {
-  const sel = resultsEl.querySelector('.palette-result.is-selected');
-  if (sel && typeof sel.scrollIntoView === 'function') {
-    sel.scrollIntoView({ block: 'nearest' });
-  }
 }
 
 export function open(trigger = document.activeElement) {
@@ -271,7 +342,6 @@ export function open(trigger = document.activeElement) {
   currentPage = allItems.find(item => item.key && item.key === document.body.dataset.active);
   readPins();
   updatePinButton();
-  modal.querySelector('.palette-status').textContent = '';
   input.value = '';
   update('');
   document.body.classList.add('has-palette-open');
@@ -280,8 +350,13 @@ export function open(trigger = document.activeElement) {
 
 export function close() {
   if (!isOpen()) return;
+  clearTimeout(searchTimer);
+  searchVersion++;
   document.body.classList.remove('has-palette-open');
-  if (returnFocus?.isConnected) returnFocus.focus();
+  input.value = '';
+  resultsEl.replaceChildren();
+  filtered = [];
+  if (returnFocus?.isConnected) returnFocus.focus({ preventScroll: true });
 }
 
 export function isOpen() {
@@ -299,11 +374,14 @@ export function initPalette() {
   _initialized = true;
 
   window.addEventListener('storage', event => {
-    if (!isOpen() || (event.key !== null && !event.key.startsWith(pinPrefix))) return;
-    readPins();
-    updatePinButton();
-    update(input.value);
-    modal.querySelector('.palette-status').textContent = '';
+    if (!isOpen()) return;
+    if (event.key === null || event.key.startsWith(pinPrefix)) {
+      readPins();
+      updatePinButton();
+      update(input.value);
+    } else if (event.key.startsWith('adminator-') && input.value.trim().length >= 2) {
+      update(input.value, true);
+    }
   });
 
   document.addEventListener('click', (e) => {

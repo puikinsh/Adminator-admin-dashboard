@@ -1,3 +1,5 @@
+@use 'dashboard-layout';
+
 [data-dashboard-tasks] {
   container: dashboard-tasks / inline-size;
   scroll-margin-top: 85px;

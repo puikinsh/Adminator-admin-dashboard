@@ -79,10 +79,12 @@ export function initWorkspace() {
     if (event) currentLink.focus({ preventScroll: true });
     if (route === 'invite') directory.openInvite(currentLink);
     if (route === 'profile') directory.openMember(OWNER_ID, currentLink);
+    if (route.startsWith('member-')) directory.openMember(route.slice('member-'.length), currentLink);
   }
 
   function onDirectoryClose() {
-    if (['#invite', '#profile'].includes(window.location.hash)) {
+    const { hash } = window.location;
+    if (hash === '#invite' || hash === '#profile' || hash.startsWith('#member-')) {
       window.history.replaceState(window.history.state, '', '#members');
     }
   }

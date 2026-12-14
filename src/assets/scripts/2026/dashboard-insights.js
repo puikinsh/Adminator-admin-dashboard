@@ -1,4 +1,5 @@
 import { initCharts, monthlyRevenue, SEEDS } from './charts.js';
+import { initDashboardLayout } from './dashboard-layout.js';
 
 const weatherKey = 'adminator-weather-unit';
 const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 });
@@ -38,6 +39,7 @@ export async function initDashboardInsights() {
   const root = document.querySelector('[data-dashboard-insights]');
   if (!root || root.dataset.ready) return;
   root.dataset.ready = 'loading';
+  initDashboardLayout(root);
   initWeather(root);
 
   const month = root.querySelector('[data-report-month]');

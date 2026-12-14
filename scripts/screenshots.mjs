@@ -25,6 +25,8 @@ mkdirSync(OUT, { recursive: true });
 // Each entry → one screenshot. `dark: true` flips data-theme before capture.
 const SHOTS = [
   { slug: 'dashboard-light', path: '/index.html',     viewport: { width: 1440, height: 900 } },
+  { slug: 'dashboard-layout', path: '/index.html', viewport: { width: 1280, height: 860 } },
+  { slug: 'workspace-search', path: '/index.html', viewport: { width: 390, height: 844 }, dark: true },
   { slug: 'dashboard-insights', path: '/index.html#site-visits', viewport: { width: 1440, height: 1000 } },
   { slug: 'pinned-pages', path: '/calendar.html', viewport: { width: 390, height: 844 }, dark: true },
   { slug: 'inbox-selection', path: '/email.html?q=Finance', viewport: { width: 390, height: 844 } },
@@ -73,6 +75,19 @@ async function capture(browser, shot) {
   process.stdout.write(`  → ${url}${shot.dark ? ' (dark)' : ''} ... `);
 
   await page.goto(url, { waitUntil: 'networkidle', timeout: 30000 });
+  if (shot.slug === 'dashboard-layout') {
+    await page.getByRole('button', { name: 'Customize', exact: true }).click();
+    await page.getByLabel('Save as new layout').check();
+    await page.getByLabel('Layout name').fill('Weekly team review');
+    await page.getByRole('button', { name: 'Remove Weather' }).click();
+    await page.locator('[data-add="budget"]').click();
+    await page.getByRole('button', { name: 'Move AI spending up' }).click();
+  }
+  if (shot.slug === 'workspace-search') {
+    await page.getByRole('button', { name: 'Open command palette' }).click();
+    await page.getByRole('combobox', { name: 'Search workspace' }).fill('Sara');
+    await page.locator('.palette-result[data-group="Members"]').first().waitFor();
+  }
   if (shot.slug === 'pinned-pages') {
     await page.getByRole('button', { name: 'Open command palette' }).click();
     await page.getByRole('button', { name: 'Pin this page', exact: true }).click();

@@ -6,6 +6,8 @@ import { startPreview } from './preview.mjs';
 import { checkAnalystConversation, checkDashboardSalesLinks, checkSalesWorkflow } from './sales-smoke.mjs';
 import { checkCalendar, checkChat } from './communications-smoke.mjs';
 import { checkPagePins } from './page-pins-smoke.mjs';
+import { checkDashboardLayouts } from './dashboard-layout-smoke.mjs';
+import { checkWorkspaceSearch } from './workspace-search-smoke.mjs';
 import { checkDashboardInsights } from './dashboard-insights-smoke.mjs';
 import { checkTaskWorkflow } from './tasks-smoke.mjs';
 import { checkProfileForm, checkUiElements } from './components-smoke.mjs';
@@ -208,6 +210,8 @@ try {
       console.log(`Passed ${width}px ${theme}: ${pages.length} pages`);
     }
   }
+  await checkDashboardLayouts(browser, base);
+  await checkWorkspaceSearch(browser, base);
   await checkResponsiveLayouts(browser, base, pages);
   console.log(`Browser checks passed: ${count} page/theme/viewport combinations.`);
 } finally {

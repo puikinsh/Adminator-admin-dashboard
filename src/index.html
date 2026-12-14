@@ -28,11 +28,18 @@
         <!-- HERO -->
         <section class="hero">
           <div class="hero-text">
-            <span class="eyebrow" id="heroDate">Thursday · April 23 · 2026</span>
+            <div class="dash-meta">
+              <span class="eyebrow" id="heroDate">Thursday · April 23 · 2026</span>
+              <select class="select" aria-label="Dashboard layout" data-layout-switch hidden></select>
+            </div>
             <h1 class="hero-title">Welcome back, <span class="accent" data-account-greeting>John</span></h1>
             <p class="hero-sub">Visits rose <strong>10.7%</strong> this week while page views fell 7.1%. The bounce rate held at 33%.</p>
           </div>
           <div class="hero-actions">
+            <button type="button" class="btn btn--ghost" data-layout-edit aria-haspopup="dialog" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h3m4 0h11M3 17h11m4 0h3"/><circle cx="8" cy="7" r="2.5"/><circle cx="16" cy="17" r="2.5"/></svg>
+              Customize
+            </button>
             <a class="btn btn--ghost" href="analyst.html" data-analyst-open>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h18v13H9l-5 4v-4H3zM7 13v-3m5 3V7m5 6V9"/></svg>
               Ask sales analyst
@@ -44,8 +51,10 @@
           </div>
         </section>
 
+        <p data-layout-notice role="status"></p>
+        <div class="grid" data-widget-grid>
         <!-- KPI CARDS — Total Visits / Page Views / Unique Visitors / Bounce Rate -->
-        <section class="kpi-grid" aria-label="Key metrics">
+        <section class="kpi-grid col-12" data-widget="metrics" aria-label="Key metrics">
           <article class="kpi-card c-success">
             <div class="kpi-top">
               <div class="kpi-identity">
@@ -127,11 +136,8 @@
           </article>
         </section>
 
-        <!-- ============ PANEL GRID ============ -->
-        <div class="grid">
-
           <!-- SITE VISITS -->
-          <section class="col-12 card" id="site-visits" aria-labelledby="site-visits-title">
+          <section class="col-12 card" id="site-visits" data-widget="visits" aria-labelledby="site-visits-title">
             <div class="card-head">
               <div class="card-title-wrap">
                 <span class="eyebrow">Geography</span>
@@ -229,7 +235,7 @@
           </section>
 
           <!-- MONTHLY STATS -->
-          <section class="col-6 card" id="monthly-stats" aria-labelledby="monthly-stats-title">
+          <section class="col-6 card" id="monthly-stats" data-widget="monthly" aria-labelledby="monthly-stats-title">
             <div class="card-head">
               <div class="card-title-wrap">
                 <span class="eyebrow">Performance</span>
@@ -262,7 +268,7 @@
             </dl>
           </section>
 
-          <section class="col-6 card" id="tasks" data-dashboard-tasks aria-labelledby="dashboard-tasks-title">
+          <section class="col-6 card" id="tasks" data-widget="tasks" data-dashboard-tasks aria-labelledby="dashboard-tasks-title">
             <div class="card-head">
               <div class="card-title-wrap">
                 <h2 class="card-title" id="dashboard-tasks-title">Tasks</h2>
@@ -283,7 +289,7 @@
              const sales = getReport();
              const weekLabel = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' })
                .formatRange(new Date(sales.start), new Date(sales.end)); %>
-          <section class="col-6 card">
+          <section class="col-6 card" data-widget="sales">
             <div class="card-head">
               <div class="card-title-wrap">
                 <span class="eyebrow">Commerce</span>
@@ -324,7 +330,7 @@
           </section>
 
           <!-- WEATHER -->
-          <section class="col-6 card" id="weather" aria-labelledby="weather-title">
+          <section class="col-6 card" id="weather" data-widget="weather" aria-labelledby="weather-title">
             <div class="card-head">
               <div class="card-title-wrap">
                 <span class="eyebrow">Sample forecast</span>
@@ -410,7 +416,7 @@
             </div>
           </section>
 
-          <section class="col-12 card" data-quick-chat>
+          <section class="col-12 card" data-widget="chat" data-quick-chat>
             <div class="card-head">
               <div class="card-title-wrap">
                 <h2 class="card-title">Quick chat</h2>
@@ -426,6 +432,27 @@
             </div>
           </section>
 
+          <section class="col-6 card" data-widget="budget" aria-labelledby="dash-budget-title" hidden>
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <span class="eyebrow">Month to date</span>
+                <h2 class="card-title" id="dash-budget-title">AI spending</h2>
+              </div>
+              <a class="card-action" href="usage.html?period=month">View usage ↗</a>
+            </div>
+            <div data-budget-summary></div>
+          </section>
+
+          <section class="col-6 card" data-widget="inbox" aria-labelledby="dash-inbox-title" hidden>
+            <div class="card-head">
+              <div class="card-title-wrap">
+                <span class="eyebrow">Inbox</span>
+                <h2 class="card-title" id="dash-inbox-title">Unread mail</h2>
+              </div>
+              <a class="card-action" href="email.html?unread=1">View unread ↗</a>
+            </div>
+            <div data-unread-list></div>
+          </section>
         </div>
         </main>
         <div data-shell-footer></div>
