@@ -41,7 +41,18 @@ export function appearance() {
     }
   }
 
-  function apply(settings = read()) {
+  // A palette link previews only this dashboard URL until the visitor saves it.
+  function preview() {
+    if (!/\/(index\.html)?$/.test(location.pathname)) return;
+    const params = new URLSearchParams(location.search);
+    const accent = params.get('accent');
+    const mode = params.get('mode');
+    if (/^[0-9a-f]{6}$/i.test(accent) && ['light', 'dark'].includes(mode)) {
+      return { accent: `#${accent.toUpperCase()}`, mode };
+    }
+  }
+
+  function apply(settings = { ...read(), ...preview() }) {
     const root = document.documentElement;
     // This same bootstrap runs in the head of every template, including CLI pages.
     // Preview links apply to this tab. The picker saves a browser-wide default.
@@ -75,7 +86,7 @@ export function appearance() {
     return settings;
   }
 
-  return { key, themeKey, defaults, valid, read, apply };
+  return { key, themeKey, defaults, valid, read, preview, apply };
 }
 
 export const preferences = appearance();
@@ -99,11 +110,20 @@ export function setAppearance(settings, modeOnly = false) {
   }
   preferences.apply(settings);
   window.dispatchEvent(new CustomEvent('appearance-change', { detail: { settings, saved } }));
+  return saved;
 }
 
 export function toggleTheme() {
   const { theme, accent, font, density, sidebar } = document.documentElement.dataset;
   const mode = theme === 'dark' ? 'light' : 'dark';
+  if (preferences.preview()) {
+    const url = new URL(location.href);
+    url.searchParams.set('mode', mode);
+    history.replaceState(history.state, '', url);
+    const settings = preferences.apply();
+    window.dispatchEvent(new CustomEvent('appearance-change', { detail: { settings } }));
+    return;
+  }
   const brand = font ? { accent: accent || preferences.defaults.accent, font, density, sidebar } : preferences.read();
   setAppearance({ ...brand, mode }, true);
 }

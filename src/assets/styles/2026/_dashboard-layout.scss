@@ -69,3 +69,21 @@
   }
   span { color: var(--t-muted); overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 }
+
+.palette-preview:not([hidden]) {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+  background: var(--bg-card);
+  color: var(--t-base);
+  padding: 14px 18px;
+  border: 1px solid var(--border);
+  border-inline-start: 4px solid var(--primary);
+  border-radius: 12px;
+  margin-block-end: 20px;
+  font-size: 14px;
+
+  bdi { color: var(--primary); margin-inline-end: auto; }
+}
+[data-palette-result]:not(:empty) { margin-block-end: 12px; color: var(--t-base); }

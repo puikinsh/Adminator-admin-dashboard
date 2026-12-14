@@ -1,3 +1,4 @@
+import { preferences, setAppearance } from './appearance.mjs';
 import { t } from './i18n.js';
 import { getLocale, formatNumber } from './locale-format.mjs';
 import { initCharts, monthlyRevenue, SEEDS } from './charts.js';
@@ -37,10 +38,43 @@ function initWeather(root) {
   selector.disabled = false;
 }
 
+export function initPalettePreview(root) {
+  const panel = root.querySelector('[data-palette-preview]');
+  const preview = preferences.preview();
+  if (!panel || !preview) return;
+  panel.hidden = false;
+  panel.querySelector('bdi').textContent = preview.accent;
+
+  panel.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    const current = preferences.preview();
+    const result = root.querySelector('[data-palette-result]');
+    const url = new URL(location.href);
+    url.searchParams.delete('accent');
+    url.searchParams.delete('mode');
+    if (button.hasAttribute('data-save-palette') && current) {
+      if (!setAppearance({ ...preferences.read(), ...current })) {
+        result.textContent = t('Unable to save this theme in your browser.');
+        return;
+      }
+      result.textContent = t('Theme saved in this browser.');
+    } else {
+      const settings = preferences.apply(preferences.read());
+      window.dispatchEvent(new CustomEvent('appearance-change', { detail: { settings } }));
+      result.textContent = t('Previous theme restored.');
+    }
+    history.replaceState(history.state, '', url);
+    panel.hidden = true;
+    root.querySelector('[data-layout-edit]')?.focus({ preventScroll: true });
+  });
+}
+
 export async function initDashboardInsights() {
   const root = document.querySelector('[data-dashboard-insights]');
   if (!root || root.dataset.ready) return;
   root.dataset.ready = 'loading';
+  initPalettePreview(root);
   initDashboardLayout(root);
   initWeather(root);
 

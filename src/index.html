@@ -15,6 +15,13 @@
       <div class="main">
         <div data-shell-topbar></div>
         <main class="content" data-dashboard-insights>
+          <section class="palette-preview" data-palette-preview hidden>
+            <strong>Theme preview</strong>
+            <bdi dir="ltr"></bdi>
+            <button type="button" class="btn btn--ghost" data-revert-palette>Discard</button>
+            <button type="button" class="btn btn--primary" data-save-palette>Save theme</button>
+          </section>
+          <div role="status" data-palette-result></div>
         <!-- HERO -->
         <section class="hero">
           <div class="hero-text">

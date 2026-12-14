@@ -644,6 +644,8 @@ Keep IDs, input values, ISO dates and amounts in storage independent of display 
 
 ## Theming
 
+Try a palette on the [dashboard](http://localhost:4000/index.html?accent=0F766E&mode=dark). A six-digit hex `accent` without the hash and a `mode` of `light` or `dark` preview a theme on that dashboard URL. Use **Save theme** to keep it across pages or **Discard** to return to the saved settings. Switching modes during the preview leaves the saved theme untouched.
+
 Open [**Workspace → Theme customizer**](screenshots/adminator-2026-theme.png) or choose **Theme customizer** in the account menu. Try a preset, enter a six-digit hex color or use the color picker. The preview uses the same weekly data as the sales report. Choose a week, then select a day or channel to open its report.
 
 Pick **System**, **Light** or **Dark** and adjust typography, sidebar and density. The topbar toggle selects light or dark explicitly. Select **System** to follow the device again. Colors adjust for contrast and the settings apply to other tabs on the same origin. The browser stores explicit mode in `dash26-theme` and other choices in `adminator-appearance-v1`.

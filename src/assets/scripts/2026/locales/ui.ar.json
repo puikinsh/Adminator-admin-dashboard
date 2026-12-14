@@ -1,6 +1,11 @@
 {
   "404": "404",
   "500": "500",
+  "Theme preview": "معاينة المظهر",
+  "Save theme": "حفظ المظهر",
+  "Unable to save this theme in your browser.": "تعذّر حفظ المظهر في هذا المتصفح.",
+  "Theme saved in this browser.": "تم حفظ المظهر في هذا المتصفح.",
+  "Previous theme restored.": "تمت استعادة المظهر السابق.",
   "Language": "اللغة",
   "Choose the language for this browser.": "اختر لغة العرض في هذا المتصفح.",
   "Format preview": "معاينة التنسيق",

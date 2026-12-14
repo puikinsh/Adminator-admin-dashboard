@@ -1,6 +1,11 @@
 {
   "404": "404",
   "500": "500",
+  "Theme preview": "Vista previa del tema",
+  "Save theme": "Guardar tema",
+  "Unable to save this theme in your browser.": "No se ha podido guardar el tema en el navegador.",
+  "Theme saved in this browser.": "Tema guardado en este navegador.",
+  "Previous theme restored.": "Se ha restaurado el tema anterior.",
   "Language": "Idioma",
   "Choose the language for this browser.": "Elige el idioma de este navegador.",
   "Format preview": "Vista previa",
