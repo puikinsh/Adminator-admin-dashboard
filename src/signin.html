@@ -35,20 +35,23 @@
         </nav>
 
         <div class="auth-card">
-          <h1>Welcome back</h1>
-          <p class="sub">Use the Adminator demo account you created in this browser.</p>
+          <h1>Sign in to the demo</h1>
+          <p class="sub">
+            <span id="demo-account-help">Use the demo account you created in this browser.</span>
+            <strong id="demo-password-help">Never enter a password you use elsewhere.</strong>
+          </p>
           <p class="auth-notice" data-auth-notice hidden></p>
           <form class="auth-form" novalidate>
             <fieldset class="auth-fields" disabled>
               <div class="field">
                 <label class="field-label" for="email">Email</label>
-                <input class="input" type="email" id="email" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="alex@example.com" maxlength="254" aria-describedby="email-error" required>
+                <input class="input" type="email" id="email" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="alex@example.com" maxlength="254" aria-describedby="demo-account-help email-error" required>
                 <span class="field-error" id="email-error" hidden></span>
               </div>
               <div class="field">
                 <label class="field-label" for="password">Password</label>
                 <div class="auth-password">
-                  <input class="input" type="password" id="password" autocomplete="current-password" maxlength="128" aria-describedby="password-error" required>
+                  <input class="input" type="password" id="password" autocomplete="current-password" maxlength="128" aria-describedby="demo-password-help password-error" required>
                   <button type="button" class="auth-reveal" data-auth-reveal aria-label="Show password" aria-controls="password">Show</button>
                 </div>
                 <span class="field-error" id="password-error" hidden></span>

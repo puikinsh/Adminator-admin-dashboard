@@ -1,5 +1,14 @@
 # Changelog
 
+## [4.5.1] - 2026-12-15
+
+### Security and release checks
+
+- Explain the browser-only demo before visitors enter account details. Sign-in and sign-up now warn against password reuse in English, Spanish and Arabic.
+- Include a [security policy](https://github.com/puikinsh/Adminator-admin-dashboard/blob/v4.5.1/SECURITY.md), a [threat model](https://github.com/puikinsh/Adminator-admin-dashboard/blob/v4.5.1/THREAT-MODEL.md) and a checklist for connecting private data to a backend.
+- Audit development tools as well as production dependencies in pull requests and releases. High and critical advisories fail the checks.
+- Pin GitHub Actions to commit hashes. Build and verify the release with read-only repository access, then publish the two ZIPs and their SHA-256 checksums in a separate job.
+
 ## [4.5.0] - 2026-12-14
 
 ### Dashboard and workspace

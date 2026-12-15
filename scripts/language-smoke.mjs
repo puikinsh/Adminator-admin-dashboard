@@ -82,6 +82,14 @@ export async function checkLanguages(browser, base, pages) {
             const expected = width === 320 ? 'listWeek' : 'dayGridMonth';
             await page.locator(`[data-view="${expected}"][aria-pressed="true"]`).waitFor();
           }
+          if (width === 320 && (file === 'signin.html' || file === 'signup.html')) {
+            const warning = page.locator('#demo-password-help');
+            assert.match(await warning.innerText(), lang === 'es' ? /contraseña/ : /كلمة مرور/);
+            const box = await warning.boundingBox();
+            const first = await page.locator('.auth-form input').first().boundingBox();
+            assert(box && first && box.y >= 0 && box.y + box.height <= Math.min(first.y, 900),
+              `${lang}: show the demo warning before the first field on ${file}`);
+          }
           if (file === 'projects.html' && width === 320) {
             const options = page.locator('[data-project-assignee] option');
             assert.equal(await options.first().textContent(), lang === 'es' ? 'Todos' : 'الجميع');

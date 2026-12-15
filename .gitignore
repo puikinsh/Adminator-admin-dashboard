@@ -43,10 +43,9 @@ test-results/
 *.ts
 tsconfig.json
 .env
-.env.local
-.env.development
-.env.test
-.env.production
+.env.*
+!.env.example
+!.env.*.example
 
 # ----------------------------
 # Editor Directories
