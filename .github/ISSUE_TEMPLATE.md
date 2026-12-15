@@ -1,4 +1,7 @@
 <!--
+For a security issue, follow the private reporting instructions in SECURITY.md.
+Keep passwords, API keys, tokens and personal data out of public issues.
+
 PLEASE HELP US PROCESS GITHUB ISSUES FASTER BY PROVIDING THE FOLLOWING INFORMATION.
 ISSUES MISSING IMPORTANT INFORMATION MAY BE CLOSED WITHOUT INVESTIGATION.
 

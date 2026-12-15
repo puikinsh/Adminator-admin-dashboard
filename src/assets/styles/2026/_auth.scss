@@ -156,6 +156,12 @@
   margin: 0 0 24px;
   line-height: 1.55;
 }
+.auth-card .sub strong {
+  display: block;
+  margin-top: 4px;
+  color: var(--t-base);
+  font-weight: 600;
+}
 
 .auth-form { display: flex; flex-direction: column; gap: 14px; }
 .auth-form .field-row {

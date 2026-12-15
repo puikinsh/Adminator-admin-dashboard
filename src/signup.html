@@ -35,14 +35,17 @@
         </nav>
 
         <div class="auth-card">
-          <h1>Create your account</h1>
-          <p class="sub">Your Adminator demo account stays in this browser. Use a made-up name and email, and a password just for the demo.</p>
+          <h1>Create a demo account</h1>
+          <p class="sub">
+            <span id="demo-account-help">This account stays in this browser. Use a made-up name and email.</span>
+            <strong id="demo-password-help">Never enter a password you use elsewhere.</strong>
+          </p>
           <p class="auth-notice" data-auth-notice hidden></p>
           <form class="auth-form" novalidate>
             <fieldset class="auth-fields" disabled>
               <div class="field">
                 <label class="field-label" for="name">Full name</label>
-                <input class="input" type="text" id="name" autocomplete="off" placeholder="Alex Rivera" maxlength="80" aria-describedby="name-error" required>
+                <input class="input" type="text" id="name" autocomplete="off" placeholder="Alex Rivera" maxlength="80" aria-describedby="demo-account-help name-error" required>
                 <span class="field-error" id="name-error" hidden></span>
               </div>
               <div class="field">
@@ -59,7 +62,7 @@
               <div class="field">
                 <label class="field-label" for="password">Password</label>
                 <div class="auth-password">
-                  <input class="input" type="password" id="password" autocomplete="new-password" minlength="12" maxlength="128" aria-describedby="password-help password-error" required>
+                  <input class="input" type="password" id="password" autocomplete="new-password" minlength="12" maxlength="128" aria-describedby="demo-password-help password-help password-error" required>
                   <button type="button" class="auth-reveal" data-auth-reveal aria-label="Show password" aria-controls="password">Show</button>
                 </div>
                 <progress class="auth-length" max="12" value="0" aria-label="Password minimum length" data-auth-length></progress>

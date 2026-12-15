@@ -13,6 +13,8 @@
 
 [Live demo](https://preview.colorlib.com/theme/adminator/) · [Quick start](#quick-start) · [Documentation](https://adminator.colorlib.com/docs/getting-started/) · [Video tutorials](https://adminator.colorlib.com/tutorials/) · [Dashboard builder](https://adminator.colorlib.com/tools/dashboard-builder/)
 
+> **Use sample data only.** Anyone can open the dashboard as a guest. Demo sign-in and role controls do not protect private records. [Before using real data](#before-using-real-data) · [Threat model](THREAT-MODEL.md) · [Report a security issue privately](SECURITY.md)
+
 ### Choose a starting point
 
 | Goal | Start here | What you get |
@@ -23,7 +25,7 @@
 | Design visually | [Watch the builder lesson](https://adminator.colorlib.com/tutorials/#builder) | Export standalone HTML for viewing and save JSON to continue editing in the builder. |
 | Adapt an example | [Templates](https://adminator.colorlib.com/templates/) · [Components](https://adminator.colorlib.com/components/) · [Color palettes](https://adminator.colorlib.com/tools/dashboard-color-palette/) | Download examples or preview a palette in the dashboard and save the theme. |
 
-Use sample data in the demo. Account actions, mail delivery and billing run in your browser. Clearing site data removes local changes. Connect your own backend for authentication, permissions, delivery and payments. The [optional model connection](#optional-model-connection) keeps the API key on the server.
+The browser simulates mail delivery and billing. Clearing site data removes local changes. The sales analyst runs locally unless you enable the [optional model connection](#optional-model-connection).
 
 For the Bootstrap edition, see [legacy v3](https://github.com/puikinsh/Adminator-admin-dashboard/tree/legacy-v3).
 
@@ -125,8 +127,9 @@ Need advanced features, dedicated support, and production-ready code? Explore ou
 
 ## Table of Contents
 
-- [What's New in v4.5.0](#whats-new-in-v450)
+- [What's New in v4.5](#whats-new-in-v45)
 - [Quick Start](#quick-start)
+- [Before using real data](#before-using-real-data)
 - [Pages Included](#pages-included)
 - [Page templates and API adapters](#page-templates-and-api-adapters)
 - [Architecture](#architecture)
@@ -140,12 +143,13 @@ Need advanced features, dedicated support, and production-ready code? Explore ou
 - [Authors](#authors)
 - [License](#license)
 
-## What's New in v4.5.0
+## What's New in v4.5
 
 - **Build a workspace.** Save [dashboard layouts](#dashboard-layouts), pin pages and use [workspace search](#workspace-search-and-pinned-pages) to jump to people, messages or orders.
 - **Follow work across pages.** [Turn a message into a task](#from-a-message-to-a-task-or-event), check it on a [project timeline](#projects) or add a calendar event. [Resume drafts on mobile](#inbox-and-compose) and verify your reply in Sent.
 - **Explore the numbers.** Check [sales and contributing orders](#sales-report-and-analyst), ask the analyst a question and try [usage rules](#ai-usage-and-automations) or [plan changes](#plans-and-billing).
 - **Adapt the template.** [Customize and export a theme](https://adminator.colorlib.com/tutorials/#template), switch to [Spanish or Arabic](#language-and-rtl-support) or [build a team directory](https://adminator.colorlib.com/tutorials/#developer) from the source.
+- **Prepare for production.** The 4.5.1 source adds guidance on the sign-in and sign-up pages, a [security policy](SECURITY.md) and a [threat model](THREAT-MODEL.md).
 
 ### Bundle size
 
@@ -199,6 +203,15 @@ Start with the sample data in a fresh browser profile after [starting the dev se
 
 For more options, see [dashboard layouts](#dashboard-layouts), [workspace search](#workspace-search-and-pinned-pages), [Inbox and Compose](#inbox-and-compose), [theming](#theming) and [plans and billing](#plans-and-billing).
 
+### Before using real data
+
+1. **Replace demo sign-in.** Use your authentication service and enforce permissions on the server for every record, change and export. A hidden button or a browser profile cannot protect an API.
+2. **Treat build files as public.** Use fictional records in `src/api/`. Fetch private records from an [authenticated backend](#connect-your-data) and return only the fields and rows each user may see. Keep credentials out of client bundles and static files.
+3. **Check what persists.** Sign-out ends the demo session. Drafts, conversations and workspace edits can remain in the browser. Use separate test profiles when switching users and review what appears in shared links and downloads.
+4. **Review external services.** Handle delivery, invitations and payments on the server. Before enabling the [model connection](#optional-model-connection), review which questions and report data the provider will receive.
+
+Test with sample records in two workspaces. Confirm the backend denies guests access to private data, keeps each workspace's records separate and ends access after sign-out. See the [threat model](THREAT-MODEL.md) and [OWASP authorization guidance](https://cheatsheetseries.owasp.org/cheatsheets/Authorization_Cheat_Sheet.html).
+
 ### Build commands
 
 ```bash
@@ -233,7 +246,9 @@ npm run clean
 
 The development server binds to `127.0.0.1` by default. For deliberate LAN testing, run `npx cross-env HOST=0.0.0.0 npm start`. webpack caches compilations in `node_modules/.cache/webpack/`; minified, unminified, and development builds use separate caches.
 
-PR checks test Node 22/24, enforce production bundle budgets, and exercise Chromium on Node 24. For a release, update the package and lockfile versions together and add a dated changelog entry. Pushes to `master` validate every change and create archives only for an unreleased version. Dependabot checks npm and GitHub Actions weekly.
+PR checks test Node 22/24, audit production and development dependencies, enforce production bundle budgets and exercise Chromium on Node 24. High and critical advisories fail CI. For a release, update the package and lockfile versions together and add a dated changelog entry. Pushes to `master` validate every change and create archives only for an unreleased version. Dependabot checks npm and GitHub Actions weekly.
+
+Starting with 4.5.1, the release job publishes `SHA256SUMS` alongside the two ZIPs. Download all three files from the same GitHub release. In their directory, run `shasum -a 256 -c SHA256SUMS` on macOS or `sha256sum -c SHA256SUMS` on Linux. Both ZIPs should report `OK` before you extract them.
 
 ### Release and publication
 
@@ -324,7 +339,7 @@ With `npm start` or `npm run preview`, visiting a missing page shows the 404 at 
 
 Create a demo account with a made-up email, a workspace handle and a unique demo password. **Sign In** opens the sample dashboard with the account name and workspace in the account menu. Sign-in lasts for the tab unless you choose the 30-day option. **Sign out** ends the session. You can also explore the sample dashboard as a guest.
 
-Accounts live in this browser’s IndexedDB on the preview origin. The demo uses Web Crypto to derive a salted password verifier and runs on localhost or HTTPS. The dashboard’s sample data stays publicly accessible. A deployed app handling private data needs authentication and authorization on the server.
+Accounts live in this browser’s IndexedDB on the preview origin. The demo uses Web Crypto to derive a salted password verifier and runs on localhost or HTTPS. The dashboard’s sample data stays publicly accessible. Follow the [production checklist](#before-using-real-data) before connecting private records.
 
 ### Forms and UI Elements
 

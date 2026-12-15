@@ -16,89 +16,129 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    permissions:
-      contents: write
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      artifact_id: ${{ steps.upload.outputs.artifact-id }}
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-tags: true
 
       - name: Use Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
 
-      - name: Get version
+      - name: Check whether this version needs a release
         id: version
-        run: echo "version=v$(./ci/getVersion.sh)" >> "$GITHUB_OUTPUT"
-
-      - name: Check whether this version is already released
-        id: check
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
+        shell: bash
         run: |
-          [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] \
-            || { echo "::error::Invalid release version: $VERSION"; exit 1; }
-          if [ -n "$(git ls-remote --tags origin "refs/tags/$VERSION")" ]; then
-            echo "should_release=false" >> "$GITHUB_OUTPUT"
-            echo "::notice::$VERSION is already released; validating without rebuilding archives."
+          version="v$(./ci/getVersion.sh)"
+          [[ "$version" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] \
+            || { echo "::error::Invalid release version"; exit 1; }
+          existing=$(git tag --list "$version")
+          if [[ -n "$existing" ]]; then
+            echo "::notice::$version is already released. Running checks only."
           else
-            echo "should_release=true" >> "$GITHUB_OUTPUT"
+            echo "version=$version" >> "$GITHUB_OUTPUT"
           fi
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --no-audit
 
       - name: Audit production dependencies
         run: npm audit --omit=dev --audit-level=high
+
+      - name: Audit all dependencies including development tools
+        run: npm audit --include=dev --audit-level=high
 
       - name: Lint, test, and build minified assets
         run: npm run check
 
       - name: Install Chromium
-        if: steps.check.outputs.should_release == 'true'
+        if: steps.version.outputs.version
         run: npx playwright install --with-deps chromium
 
       - name: Verify production pages
-        if: steps.check.outputs.should_release == 'true'
+        if: steps.version.outputs.version
         run: npm run test:browser
 
-      - name: Archive minified release
-        if: steps.check.outputs.should_release == 'true'
-        run: (cd dist && zip -r ../static_minified.zip .)
-
-      - name: Build and archive unminified release
-        if: steps.check.outputs.should_release == 'true'
+      - name: Prepare release archives, checksums and notes
+        if: steps.version.outputs.version
+        shell: bash
         run: |
+          (cd dist && zip -qr ../static_minified.zip .)
           npm run release:unminified
-          (cd dist && zip -r ../static_unminified.zip .)
-
-      - name: Verify release archives
-        if: steps.check.outputs.should_release == 'true'
-        run: |
+          (cd dist && zip -qr ../static_unminified.zip .)
           for archive in static_minified.zip static_unminified.zip; do
-            unzip -t "$archive"
-            unzip -Z1 "$archive" | grep -x 'index.html' >/dev/null \
-              || { echo "::error::$archive is missing index.html"; exit 1; }
+            unzip -tq "$archive"
+            unzip -Z1 "$archive" | grep -Fx 'index.html'
           done
+          sha256sum static_minified.zip static_unminified.zip > SHA256SUMS
+          node scripts/release-notes.mjs > release-notes.md
+          test -s release-notes.md
 
-      - name: Prepare documented release notes
-        if: steps.check.outputs.should_release == 'true'
-        run: node scripts/release-notes.mjs > release-notes.md
-
-      - name: Create GitHub Release
-        if: steps.check.outputs.should_release == 'true'
-        uses: softprops/action-gh-release@v3
+      - name: Upload verified release files
+        if: steps.version.outputs.version
+        id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ${{ steps.version.outputs.version }}
-          tag_name: ${{ steps.version.outputs.version }}
-          target_commitish: ${{ github.sha }}
-          files: |
+          name: release-${{ github.run_attempt }}
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 7
+          path: |
             static_minified.zip
             static_unminified.zip
-          fail_on_unmatched_files: true
-          prerelease: false
-          draft: false
-          body_path: release-notes.md
-          generate_release_notes: true
+            SHA256SUMS
+            release-notes.md
+
+  # Only this job can write. It never checks out or executes project code.
+  publish:
+    needs: build
+    if: needs.build.outputs.version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Require this build's artifact ID
+        shell: bash
+        env:
+          ARTIFACT_ID: ${{ needs.build.outputs.artifact_id }}
+        run: |
+          [[ "$ARTIFACT_ID" =~ ^[0-9]+$ ]] \
+            || { echo "::error::Missing or invalid release artifact ID"; exit 1; }
+
+      - name: Download this build's release files
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact_id }}
+          merge-multiple: true
+          digest-mismatch: error
+          path: release
+
+      - name: Verify release files
+        working-directory: release
+        shell: bash
+        run: |
+          for file in static_minified.zip static_unminified.zip SHA256SUMS release-notes.md; do
+            test -s "$file" && test -f "$file" && test ! -L "$file" || exit 1
+          done
+          sha256sum static_minified.zip static_unminified.zip | diff -u SHA256SUMS -
+
+      - name: Create GitHub release
+        working-directory: release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+        run: |
+          [[ "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+          gh release create "$VERSION" static_minified.zip static_unminified.zip SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$VERSION" \
+            --notes-file release-notes.md --generate-notes

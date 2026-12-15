@@ -20,22 +20,32 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Both supported majors. jsdom 30 needs >= 22.22.2, so 22.x must
+        # Both supported majors. jsdom needs >= 22.22.2, so 22.x must
         # resolve to a recent 22 — see "engines" in package.json.
         node-version: [22.x, 24.x]
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Use Node.js ${{ matrix.node-version }}
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: ${{ matrix.node-version }}
           cache: 'npm'
 
       - name: Install dependencies
-        run: npm ci
+        run: npm ci --no-audit
+
+      - name: Audit production dependencies
+        if: matrix.node-version == '24.x'
+        run: npm audit --omit=dev --audit-level=high
+
+      - name: Audit all dependencies including development tools
+        if: matrix.node-version == '24.x'
+        run: npm audit --include=dev --audit-level=high
 
       - name: Run linting
         if: matrix.node-version == '24.x'
@@ -43,10 +53,6 @@ jobs:
 
       - name: Run tests
         run: npm run test:run
-
-      - name: Audit production dependencies
-        if: matrix.node-version == '24.x'
-        run: npm audit --omit=dev --audit-level=high
 
       - name: Build
         run: npm run release:minified

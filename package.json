@@ -1,6 +1,6 @@
 {
   "name": "adminator-admin-dashboard",
-  "version": "4.5.0",
+  "version": "4.5.1",
   "private": false,
   "description": "Adminator 2026 — vanilla-JS admin dashboard with a token-driven design system, dark mode, Chart.js, FullCalendar, and jsvectormap. No jQuery, no Bootstrap.",
   "main": "dist/index.html",
@@ -41,6 +41,8 @@
     "CLAUDE.md",
     "CHANGELOG.md",
     "README.md",
+    "SECURITY.md",
+    "THREAT-MODEL.md",
     "scripts/clean.mjs",
     "scripts/create-page.mjs",
     "scripts/preview.mjs",

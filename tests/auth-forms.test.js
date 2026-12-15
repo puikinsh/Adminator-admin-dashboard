@@ -37,6 +37,24 @@ beforeEach(() => {
 afterEach(() => history.replaceState(null, '', '/'));
 
 describe('local account forms', () => {
+  it('explains the demo before data entry and keeps the password warning alongside validation help', () => {
+    for (const page of [signup, signin]) {
+      mount(page);
+      const first = form().querySelector('input');
+      const warning = field('demo-password-help');
+      expect(document.querySelector('h1').textContent).toContain('demo');
+      expect(field('demo-account-help').textContent).toContain('this browser');
+      expect(first.getAttribute('aria-describedby').split(' ')).toContain('demo-account-help');
+      expect(warning.compareDocumentPosition(first) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      input('password', 'short');
+      submit();
+      expect(warning.textContent).toBe('Never enter a password you use elsewhere.');
+      expect(field('password').getAttribute('aria-describedby').split(' ')).toEqual([
+        'demo-password-help', ...(page === signup ? ['password-help'] : []), 'password-error',
+      ]);
+    }
+  });
+
   it('starts disabled in HTML and focuses the first invalid field, clearing errors as they are corrected', () => {
     for (const page of [signup, signin]) {
       const doc = new DOMParser().parseFromString(page, 'text/html');

@@ -213,9 +213,11 @@ npx vitest run -t 'renders the sidebar'    # one test by name
 
 ## CI / releasing
 
-`.github/workflows/merge.yml` runs lint, tests, `npm audit --omit=dev --audit-level=high`, and a build on PRs to `master`, across Node 22.x and 24.x. `release.yml` runs on push to `master`, builds both zips, verifies the archive structure, and cuts a GitHub release tagged `v<package.json version>`.
+`.github/workflows/merge.yml` tests and builds on Node 22.x and 24.x for PRs to `master`. The Node 24 job also runs lint, Chromium checks and two dependency audits. Both PRs and releases run `npm audit --omit=dev --audit-level=high` and `npm audit --include=dev --audit-level=high` and enforce minified bundle budgets.
 
-Routine PRs do not require version bumps. For a release, update both package files with `npm version <version> --no-git-tag-version`, add a dated entry to `CHANGELOG.md` and verify `node scripts/release-notes.mjs`. `release.yml` checks for an existing tag before installation, validates every push, and builds archives only for unreleased versions. Both workflows audit production dependencies and enforce minified bundle budgets; Chromium checks cover all pages, both themes, and desktop/mobile viewports.
+Routine PRs do not require version bumps. For a release, update both package files with `npm version <version> --no-git-tag-version`, add a dated entry to `CHANGELOG.md` and verify `node scripts/release-notes.mjs`.
+
+On each push to `master`, `release.yml` checks the version tag and validates the build. For an unreleased version the read-only build job runs browser checks, verifies both archives and prepares the notes and `SHA256SUMS`. Only the separate publishing job can write to the repository. It consumes the verified files from the same run without checking out the source.
 
 The shell reads its brand/footer version from `package.json`.
 
